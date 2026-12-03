@@ -17,9 +17,21 @@ API Documentation: https://developers.zenodo.org/
 from typing import Optional
 
 import httpx
+from httpx import HTTPError as _HTTPError
 from scitex_dev.decorators import supports_return_as
 
+from .._http import CatalogFetchError, flag_incomplete, send_with_retry
+
 ZENODO_API = "https://zenodo.org/api"
+
+#: Zenodo allows anonymous clients 30 search requests per minute
+#: (``X-RateLimit-Limit: 30``); one request every 2 s stays under it for an
+#: arbitrarily long walk. A 429 is still retried, honouring ``Retry-After``.
+MIN_REQUEST_INTERVAL = 2.0
+
+#: Zenodo's search serves only the first 10,000 hits of a query; asking for
+#: a page past that answers 400 "Invalid querystring parameters".
+RESULT_WINDOW = 10_000
 
 
 @supports_return_as
@@ -73,8 +85,11 @@ def fetch_datasets(
 
     url = f"{ZENODO_API}/records?{'&'.join(url_parts)}"
 
-    response = httpx.get(url, timeout=60)
-    response.raise_for_status()
+    response = send_with_retry(
+        lambda: httpx.get(url, timeout=60, follow_redirects=True),
+        source="zenodo",
+        min_interval=MIN_REQUEST_INTERVAL,
+    )
     return response.json()
 
 
@@ -104,8 +119,18 @@ def fetch_all_datasets(
 
     Returns
     -------
-    list[dict]
-        List of raw record dictionaries.
+    CatalogRecords
+        Raw record dictionaries (a ``list``). When the query matches more
+        than Zenodo's 10,000-hit search window, the walk stops at the window
+        and the result is flagged: ``.complete`` is False, ``.errors`` says
+        why, and an ``IncompleteCatalogWarning`` is emitted.
+
+    Raises
+    ------
+    CatalogFetchError
+        A page could not be fetched after bounded retries. The records read
+        before the failure are on the exception's ``.partial``; they are
+        never returned as if they were the catalog.
     """
     all_datasets = []
     page = 1
@@ -114,12 +139,17 @@ def fetch_all_datasets(
         if logger:
             logger.info(f"Fetching Zenodo page {page}...")
 
-        data = fetch_datasets(
-            query=query,
-            page=page,
-            size=page_size,
-            type_filter=type_filter,
-        )
+        try:
+            data = fetch_datasets(
+                query=query,
+                page=page,
+                size=page_size,
+                type_filter=type_filter,
+            )
+        except (CatalogFetchError, _HTTPError) as exc:
+            raise CatalogFetchError(
+                "zenodo", f"page {page} failed: {exc}", partial=all_datasets
+            ) from exc
 
         hits = data.get("hits", {}).get("hits", [])
         if not hits:
@@ -142,7 +172,16 @@ def fetch_all_datasets(
 
         page += 1
 
-    return all_datasets
+        # Zenodo will not serve a page past its result window; stop there and
+        # say so rather than ending on a 400 or passing a slice off as all.
+        if page * min(page_size, 25) > RESULT_WINDOW:
+            skipped = [
+                f"Zenodo serves only the first {RESULT_WINDOW:,} hits of a query;"
+                f" this query matches {total:,}. Narrow the query to reach the rest."
+            ]
+            return flag_incomplete("zenodo", all_datasets, skipped, logger=logger)
+
+    return flag_incomplete("zenodo", all_datasets, [], logger=logger)
 
 
 @supports_return_as

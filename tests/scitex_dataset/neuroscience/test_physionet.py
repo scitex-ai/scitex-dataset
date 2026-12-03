@@ -360,4 +360,49 @@ def test_fetch_all_datasets_keeps_only_the_latest_version_of_each_project():
     ]
 
 
+# ---------------------------------------------------------------------------
+# Failure is loud (real HTTP against a loopback server, no mocks)
+#
+# Regression: 0.14.0 queried the retired ``/rest/database-list/``, which
+# answers 404; the 404 was swallowed and ``physionet_fetch`` returned ``[]``
+# - "PhysioNet has no databases" instead of an error.
+# ---------------------------------------------------------------------------
+
+
+def _fetch_against(replies):
+    from scitex_dataset.neuroscience.physionet import fetch_all_datasets
+    from tests._scripted_http import scripted_server
+
+    with scripted_server(replies) as srv:
+        saved = _pn_mod.PHYSIONET_API
+        _pn_mod.PHYSIONET_API = srv["url"]
+        try:
+            return fetch_all_datasets()
+        except Exception as exc:  # noqa: BLE001 - the exception is the result
+            return exc
+        finally:
+            _pn_mod.PHYSIONET_API = saved
+
+
+def test_fetch_all_datasets_raises_when_the_listing_answers_404():
+    # Arrange
+    from scitex_dataset import CatalogFetchError
+
+    replies = [(404, {}, {"detail": "Not found."})]
+    # Act
+    outcome = _fetch_against(replies)
+    # Assert
+    assert isinstance(outcome, CatalogFetchError)
+
+
+def test_fetch_all_datasets_retries_a_503_then_returns_the_listing():
+    # Arrange
+    listing = [{"slug": "eegmmidb", "version": "1.0.0", "is_latest_version": True}]
+    replies = [(503, {"Retry-After": "0"}, {}), (200, {}, listing)]
+    # Act
+    outcome = _fetch_against(replies)
+    # Assert
+    assert [d["slug"] for d in outcome] == ["eegmmidb"]
+
+
 # EOF

@@ -4,6 +4,10 @@
 
 - Export/replay portable checksum-and-size-pinned file manifests across data roots, with offline verification and preserved provenance.
 - Configure subprocess coverage declaratively via coverage.py `patch = ["subprocess"]`; `tests/conftest.py` no longer writes `.pth` files into site-packages or overwrites caller-owned coverage environment variables.
+- Fixed: catalog fetches fail loudly instead of returning silently truncated results. A failed walk raises `CatalogFetchError`, with the records fetched so far on `.partial`. PhysioNet used to turn an HTTP error into `[]`; 0.14.0 hit a retired endpoint that way and reported zero databases.
+- Fixed: OpenML uses `https://openml.org` and follows redirects. `www.openml.org` now answers 301, which raised on the first page. OpenML paging now goes in the path (`/data/list/limit/N/offset/M/status/S`). As query parameters, offset and limit were ignored: the server returned the full list on every request and the walk never finished. A server that ignores the limit now raises `CatalogFetchError` instead of looping.
+- Fixed: Zenodo sends at most 30 requests a minute, matching its anonymous limit, and retries 429/5xx answers with bounded backoff that honours `Retry-After`. Before this, a walk hit 429 at about page 31.
+- Fixed: OpenNeuro keeps going past partial GraphQL pages, where a broken dataset's draft comes back `null` with an error. The walk used to stop there, at 1,100 of 1,969 datasets. The result is flagged: `CatalogRecords.complete` is False, the server's messages are on `.errors`, and an `IncompleteCatalogWarning` is emitted. `modalities` is the lower-cased union of all modality fields.
 
 All notable changes to this project will be documented in this file.
 

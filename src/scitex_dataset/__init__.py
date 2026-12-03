@@ -94,6 +94,7 @@ from ._api import (  # noqa: F401
     physionet_fetch,
     zenodo_fetch,
 )
+from ._fetch_file import FetchError, FetchRecord  # noqa: F401
 
 # Provenance record + error type returned/raised by ``fetch_file`` /
 # ``fetch_reference`` (importable from the root; not MCP tools).
@@ -102,7 +103,14 @@ from ._file_manifest import (
     replay_file_manifest,
     validate_file_manifest,
 )
-from ._fetch_file import FetchError, FetchRecord  # noqa: F401
+
+# Raised by the catalog walks (``<src>_fetch``) instead of returning a
+# silently truncated or empty catalog; see ``_http``.
+from ._http import (  # noqa: F401
+    CatalogFetchError,
+    CatalogRecords,
+    IncompleteCatalogWarning,
+)
 
 # The API operations as Python functions, 1:1 with the REST operations at
 # /api/v1/dataset/ and the MCP tools dataset_<resource>_<verb>.

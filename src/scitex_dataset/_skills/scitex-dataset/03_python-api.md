@@ -47,6 +47,24 @@ from scitex_dataset import (
 )
 ```
 
+Failure contract (OpenNeuro, PhysioNet, Zenodo, OpenML):
+
+- Requests are paced per source (Zenodo: one per 2 s, under its anonymous
+  30/minute limit). A 429 or 5xx answer is retried with bounded exponential
+  backoff, honouring `Retry-After` (capped at 120 s).
+- When retries run out, or a page fails, `CatalogFetchError` is raised. The
+  records read before the failure are on `exc.partial`; a truncated catalog
+  is never returned as if it were complete.
+- OpenNeuro returns a few broken datasets with a `null` draft (or node) and
+  a GraphQL error. The walk keeps going. The result is a `CatalogRecords`
+  list with `.complete == False` and the server messages on `.errors`, and
+  an `IncompleteCatalogWarning` is emitted. On 2026-12-03 that was 7
+  datasets out of 1,969.
+- OpenNeuro records carry `modalities`: the lower-cased union of OpenNeuro's
+  `modalities`, `primaryModality` and `secondaryModalities`. Filter with
+  `"eeg" in record["modalities"]` (also `ieeg`, `meg`, `mri`, `pet`, `nirs`,
+  `beh`, `motion`, ...), or use `search_datasets(records, modality="eeg")`.
+
 ### HuggingFace family
 
 | Symbol | Purpose |
