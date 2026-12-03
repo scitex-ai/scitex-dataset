@@ -22,7 +22,10 @@ from __future__ import annotations
 from typing import Optional
 
 import httpx as _httpx
+from httpx import HTTPError as _HTTPError
 from scitex_dev.decorators import supports_return_as
+
+from .._http import CatalogFetchError, send_with_retry
 
 PHYSIONET_API = "https://physionet.org"
 
@@ -49,8 +52,14 @@ def fetch_datasets(page: int = 1) -> list:
     """
     if page > 1:
         return []
-    response = _httpx.get(f"{PHYSIONET_API}{PUBLISHED_ENDPOINT}", timeout=60.0)
-    response.raise_for_status()
+    response = send_with_retry(
+        lambda: _httpx.get(
+            f"{PHYSIONET_API}{PUBLISHED_ENDPOINT}",
+            timeout=60.0,
+            follow_redirects=True,
+        ),
+        source="physionet",
+    )
     return [p for p in response.json() if p.get("is_latest_version", True)]
 
 
@@ -59,21 +68,28 @@ def fetch_all_datasets(
     max_datasets: Optional[int] = None,
     logger=None,
 ) -> list[dict]:
-    """Fetch all databases from PhysioNet with pagination."""
+    """Fetch all databases from PhysioNet with pagination.
+
+    Raises
+    ------
+    CatalogFetchError
+        The listing could not be fetched. An HTTP error used to end the walk
+        silently with ``[]`` - which is how a dead endpoint (the retired
+        ``/rest/database-list/`` answering 404) looked like "PhysioNet has
+        no databases" instead of a failure.
+    """
     all_datasets = []
     page = 1
 
     while True:
         try:
             result = fetch_datasets(page=page)
-        except _httpx.HTTPStatusError as exc:
+        except (CatalogFetchError, _HTTPError) as exc:
             if logger:
-                logger.error(f"HTTP Error: {exc}")
-            break
-        except _httpx.RequestError as exc:
-            if logger:
-                logger.error(f"Request Error: {exc}")
-            break
+                logger.error(f"PhysioNet fetch failed: {exc}")
+            raise CatalogFetchError(
+                "physionet", f"page {page} failed: {exc}", partial=all_datasets
+            ) from exc
 
         # PhysioNet returns a list directly or paginated dict
         if isinstance(result, list):
