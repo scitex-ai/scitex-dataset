@@ -306,9 +306,9 @@ def main(logger=scitex.INJECTED):
     return 0
 ```
 
-The SciTeX ecosystem follows the Four Freedoms for Research, inspired by [the Free Software Definition](https://www.gnu.org/philosophy/free-sw.en.html):
+The SciTeX ecosystem follows the Four Freedoms for Scientific Research, inspired by [the Free Software Definition](https://www.gnu.org/philosophy/free-sw.en.html):
 
->Four Freedoms for Research
+>Four Freedoms for Scientific Research
 >
 >0. The freedom to **run** your research anywhere -- your machine, your terms.
 >1. The freedom to **study** how every step works -- from raw data to final manuscript.
