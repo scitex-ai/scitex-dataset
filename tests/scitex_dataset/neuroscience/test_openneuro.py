@@ -194,17 +194,125 @@ def test_fetch_all_datasets_respects_max_datasets_cap_of_five():
     assert len(datasets) >= 5
 
 
-def test_fetch_all_datasets_graphql_error_returns_empty_list():
+def test_fetch_all_datasets_graphql_error_without_data_raises():
     # Arrange
+    from scitex_dataset import CatalogFetchError
     from scitex_dataset.neuroscience.openneuro import fetch_all_datasets
 
     payload = {"errors": [{"message": "Query too complex"}]}
     stub = _StubHttpx([_StubResponse(payload)])
     # Act
     with _swap_httpx(stub):
-        datasets = fetch_all_datasets()
+        try:
+            fetch_all_datasets()
+            raised = None
+        except CatalogFetchError as exc:
+            raised = exc
     # Assert
-    assert len(datasets) == 0
+    assert raised is not None and "Query too complex" in str(raised)
+
+
+# Recorded from the live API on 2026-12-03 (trimmed): page 12 of the
+# catalog answers ``data`` with one ``null`` node plus ``errors`` for it.
+# The walk used to stop here, cutting 1,969 datasets to 1,100.
+_PARTIAL_PAGE = {
+    "errors": [
+        {
+            "message": "Unexpected end of JSON input",
+            "path": ["datasets", "edges", 1, "node", "draft"],
+        },
+        {
+            "message": 'Failed to fetch snapshots for dataset "ds005401": 404 Not Found',
+            "path": ["datasets", "edges", 1, "node", "latestSnapshot"],
+        },
+    ],
+    "data": {
+        "datasets": {
+            "edges": [
+                {"node": {"id": "ds005400"}},
+                {"node": None},
+                {"node": {"id": "ds005402"}},
+            ],
+            "pageInfo": {"hasNextPage": True, "endCursor": "eyJvZmZzZXQiOjEyMDB9"},
+        }
+    },
+}
+_LAST_PAGE = {
+    "data": {
+        "datasets": {
+            "edges": [{"node": {"id": "ds005403"}}],
+            "pageInfo": {"hasNextPage": False, "endCursor": None},
+        }
+    }
+}
+
+
+def _walk_past_partial_page():
+    from scitex_dataset.neuroscience.openneuro import fetch_all_datasets
+
+    stub = _StubHttpx([_StubResponse(_PARTIAL_PAGE), _StubResponse(_LAST_PAGE)])
+    with _swap_httpx(stub):
+        import warnings
+
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            records = fetch_all_datasets()
+    return records, caught
+
+
+def test_fetch_all_datasets_continues_past_a_partial_graphql_page():
+    # Arrange
+    expected = ["ds005400", "ds005402", "ds005403"]
+    # Act
+    records, _caught = _walk_past_partial_page()
+    # Assert
+    assert [r["id"] for r in records] == expected
+
+
+def test_fetch_all_datasets_flags_skipped_records_as_incomplete():
+    # Arrange
+    expected_errors = 2
+    # Act
+    records, _caught = _walk_past_partial_page()
+    # Assert
+    assert (records.complete, len(records.errors)) == (False, expected_errors)
+
+
+def test_fetch_all_datasets_warns_when_records_were_skipped():
+    # Arrange
+    from scitex_dataset import IncompleteCatalogWarning
+
+    # Act
+    _records, caught = _walk_past_partial_page()
+    # Assert
+    assert IncompleteCatalogWarning in [w.category for w in caught]
+
+
+def test_format_dataset_modalities_union_primary_and_secondary_lowercased():
+    # Arrange
+    node = {
+        "id": "ds003478",
+        "draft": {
+            "summary": {
+                "modalities": ["EEG"],
+                "primaryModality": "eeg",
+                "secondaryModalities": ["Beh", "eeg"],
+            }
+        },
+    }
+    # Act
+    record = format_dataset(node)
+    # Assert
+    assert record["modalities"] == ["eeg", "beh"]
+
+
+def test_format_dataset_modalities_empty_when_summary_missing():
+    # Arrange
+    node = {"id": "ds009999", "draft": {"summary": None}}
+    # Act
+    record = format_dataset(node)
+    # Assert
+    assert (record["modalities"], record["primary_modality"]) == ([], None)
 
 
 _NODE_FULL = {

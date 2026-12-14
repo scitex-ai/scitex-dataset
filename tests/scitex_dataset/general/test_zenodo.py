@@ -16,6 +16,8 @@ from __future__ import annotations
 from contextlib import contextmanager
 from typing import Iterator
 
+import pytest
+
 import scitex_dataset.general.zenodo as _zenodo_mod
 from scitex_dataset.general.zenodo import ZENODO_API, format_dataset
 
@@ -59,6 +61,27 @@ def _swap_httpx(stub) -> Iterator[None]:
         yield
     finally:
         _zenodo_mod.httpx = saved  # type: ignore[assignment]
+
+
+@contextmanager
+def _swap_attr(name: str, value) -> Iterator[None]:
+    saved = getattr(_zenodo_mod, name)
+    setattr(_zenodo_mod, name, value)
+    try:
+        yield
+    finally:
+        setattr(_zenodo_mod, name, saved)
+
+
+#: The shipped pacing, captured before the autouse fixture zeroes it.
+_DEFAULT_INTERVAL = _zenodo_mod.MIN_REQUEST_INTERVAL
+
+
+@pytest.fixture(autouse=True)
+def _no_pacing():
+    """Tests exercise logic, not Zenodo's 2 s pacing between requests."""
+    with _swap_attr("MIN_REQUEST_INTERVAL", 0.0):
+        yield
 
 
 # ---------------------------------------------------------------------------
@@ -391,6 +414,104 @@ def test_fetch_all_datasets_empty_response_returns_empty_list():
         datasets = fetch_all_datasets()
     # Assert
     assert len(datasets) == 0
+
+
+# ---------------------------------------------------------------------------
+# Rate limiting (real HTTP against a loopback server, no mocks)
+# ---------------------------------------------------------------------------
+
+_PAGE = {"hits": {"hits": [{"id": 1}, {"id": 2}], "total": 4}}
+_PAGE_2 = {"hits": {"hits": [{"id": 3}, {"id": 4}], "total": 4}}
+_TOO_MANY = (429, {"Retry-After": "0"}, {"status": 429})
+
+
+def _walk(replies):
+    """fetch_all_datasets against a scripted server; (result|exception, srv)."""
+    from scitex_dataset.general.zenodo import fetch_all_datasets
+    from tests._scripted_http import scripted_server
+
+    with scripted_server(replies) as srv:
+        with _swap_attr("ZENODO_API", srv["url"]):
+            try:
+                outcome = fetch_all_datasets(page_size=2)
+            except Exception as exc:  # noqa: BLE001 - the exception is the result
+                outcome = exc
+    return outcome, srv
+
+
+def test_zenodo_paces_requests_under_the_anonymous_rate_limit():
+    # Arrange
+    limit_per_minute = 30  # Zenodo's X-RateLimit-Limit for anonymous search
+    # Act
+    requests_per_minute = 60 / _DEFAULT_INTERVAL
+    # Assert
+    assert requests_per_minute <= limit_per_minute
+
+
+def test_zenodo_retries_a_429_and_returns_the_full_catalog():
+    # Arrange
+    replies = [(200, {}, _PAGE), _TOO_MANY, (200, {}, _PAGE_2)]
+    # Act
+    outcome, _srv = _walk(replies)
+    # Assert
+    assert [r["id"] for r in outcome] == [1, 2, 3, 4]
+
+
+def test_zenodo_raises_catalog_fetch_error_when_429_persists():
+    # Arrange
+    from scitex_dataset import CatalogFetchError
+
+    replies = [(200, {}, _PAGE)] + [_TOO_MANY] * 10
+    # Act
+    outcome, _srv = _walk(replies)
+    # Assert
+    assert isinstance(outcome, CatalogFetchError)
+
+
+def _walk_into_result_window():
+    """Two 2-hit pages of a 100-hit query, with the window shrunk to 4."""
+    big = {"hits": {"hits": [{"id": 1}, {"id": 2}], "total": 100}}
+    with _swap_attr("RESULT_WINDOW", 4):
+        import warnings
+
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            outcome, srv = _walk([(200, {}, big), (200, {}, big)])
+    return outcome, srv, caught
+
+
+def test_zenodo_stops_at_the_result_window_without_requesting_past_it():
+    # Arrange
+    expected_requests = 2
+    # Act
+    _outcome, srv, _caught = _walk_into_result_window()
+    # Assert
+    assert srv["hits"] == expected_requests
+
+
+def test_zenodo_flags_a_walk_cut_by_the_result_window_as_incomplete():
+    # Arrange
+    from scitex_dataset import IncompleteCatalogWarning
+
+    # Act
+    outcome, _srv, caught = _walk_into_result_window()
+    # Assert
+    assert (
+        outcome.complete,
+        IncompleteCatalogWarning in [w.category for w in caught],
+    ) == (
+        False,
+        True,
+    )
+
+
+def test_zenodo_failure_carries_the_pages_already_fetched_as_partial():
+    # Arrange
+    replies = [(200, {}, _PAGE)] + [_TOO_MANY] * 10
+    # Act
+    outcome, _srv = _walk(replies)
+    # Assert
+    assert [r["id"] for r in outcome.partial] == [1, 2]
 
 
 # EOF
