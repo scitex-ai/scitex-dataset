@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add `scitex-dataset api list [--format json|csv|md] [--strict]` (shared scitex-sdk command): the declared `/api/v1/dataset` operations, the MCP tools and the API normalization findings for each. Requires scitex-sdk >= 0.4.1.
 - The Dataset app opens on the public search, also inside a project; the project's datasets are at `project/` (#135).
 - The project page no longer shows a provenance provider as "ok" when it was not asked, and no longer lets providers read another store when the host has none for the project; it shows the host's reason instead (#135).
 - A long button label in "Use in this project" no longer runs out of its button (#135).
