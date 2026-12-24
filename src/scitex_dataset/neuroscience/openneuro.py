@@ -17,7 +17,10 @@ from __future__ import annotations
 from typing import Optional
 
 import httpx as _httpx  # noqa: N812
+from httpx import HTTPError as _HTTPError
 from scitex_dev.decorators import supports_return_as
+
+from .._http import CatalogFetchError, flag_incomplete, send_with_retry
 
 OPENNEURO_API = "https://openneuro.org/crn/graphql"
 
@@ -66,13 +69,16 @@ query {{
 @supports_return_as
 def fetch_datasets(first: int = 10, after: Optional[str] = None) -> dict:
     """Fetch a single page of datasets from OpenNeuro."""
-    response = _httpx.post(
-        OPENNEURO_API,
-        json={"query": _make_query(first, after)},
-        headers={"Content-Type": "application/json"},
-        timeout=30.0,
+    response = send_with_retry(
+        lambda: _httpx.post(
+            OPENNEURO_API,
+            json={"query": _make_query(first, after)},
+            headers={"Content-Type": "application/json"},
+            timeout=60.0,
+            follow_redirects=True,
+        ),
+        source="openneuro",
     )
-    response.raise_for_status()
     return response.json()
 
 
@@ -98,14 +104,29 @@ def fetch_all_datasets(
         Stop after this many records. ``None`` (default) fetches the
         entire catalog.
     logger : logging.Logger, optional
-        If provided, HTTP and GraphQL errors are logged. Errors are
-        otherwise silent (the function returns whatever it has so far).
+        If provided, progress and server errors are logged.
 
     Returns
     -------
-    list[dict]
-        Raw GraphQL ``node`` dicts, in catalog order. Pass each through
-        ``format_dataset`` for the normalized schema.
+    CatalogRecords
+        Raw GraphQL ``node`` dicts, in catalog order (a ``list``). Pass each
+        through ``format_dataset`` for the normalized schema.
+
+        OpenNeuro answers some pages with a *partial* GraphQL result: for a
+        broken dataset the ``draft`` (or the whole node) comes back as
+        ``null`` with an ``errors`` entry (e.g. "Unexpected end of JSON
+        input"), while the rest of the page is intact. The walk keeps the
+        page's records (dropping only ``null`` nodes) and goes on, and the
+        result is flagged: ``.complete`` is False, ``.errors`` lists the
+        server's messages, and an ``IncompleteCatalogWarning`` is emitted.
+        (The walk used to stop at the first such page, which cut the
+        1,969-dataset catalog to 1,100 without saying so.)
+
+    Raises
+    ------
+    CatalogFetchError
+        A page failed outright (HTTP error after retries, or a GraphQL
+        answer with no data). Records read before it are on ``.partial``.
 
     Examples
     --------
@@ -113,32 +134,38 @@ def fetch_all_datasets(
     >>> len(records) <= 10
     True
     """
-    all_datasets = []
+    all_datasets: list = []
+    skipped: list = []
     cursor = None
 
     while True:
         try:
             result = fetch_datasets(first=batch_size, after=cursor)
-        except _httpx.HTTPStatusError as exc:
-            if logger:
-                logger.error(f"HTTP Error: {exc}")
-            break
-        except _httpx.RequestError as exc:
-            if logger:
-                logger.error(f"Request Error: {exc}")
-            break
+        except (CatalogFetchError, _HTTPError) as exc:
+            raise CatalogFetchError(
+                "openneuro",
+                f"page after cursor {cursor!r} failed: {exc}",
+                partial=all_datasets,
+            ) from exc
 
-        if "errors" in result:
-            if logger:
-                logger.error(f"GraphQL Errors: {result['errors']}")
-            break
-
-        datasets = result.get("data", {}).get("datasets", {})
-        edges = datasets.get("edges", [])
-        page_info = datasets.get("pageInfo", {})
+        datasets = (result.get("data") or {}).get("datasets")
+        if datasets is None:
+            raise CatalogFetchError(
+                "openneuro",
+                f"GraphQL answered without data: {result.get('errors')}",
+                partial=all_datasets,
+            )
+        edges = datasets.get("edges") or []
+        page_info = datasets.get("pageInfo") or {}
 
         for edge in edges:
-            all_datasets.append(edge["node"])
+            node = (edge or {}).get("node")
+            if node is not None:
+                all_datasets.append(node)
+        for error in result.get("errors") or []:
+            skipped.append(
+                error.get("message", str(error)) if isinstance(error, dict) else error
+            )
 
         if logger:
             logger.info(f"Fetched {len(all_datasets)} datasets...")
@@ -151,7 +178,28 @@ def fetch_all_datasets(
 
         cursor = page_info.get("endCursor")
 
-    return all_datasets
+    return flag_incomplete("openneuro", all_datasets, skipped, logger=logger)
+
+
+def _modalities(summary: dict) -> list[str]:
+    """Every modality OpenNeuro lists for a dataset, lower-cased, deduplicated.
+
+    The union of ``modalities``, ``primaryModality`` and
+    ``secondaryModalities``, so ``"eeg" in record["modalities"]`` is the one
+    test a caller needs (eeg, ieeg, meg, mri, pet, nirs, beh, motion, ...).
+    """
+    values = [
+        *(summary.get("modalities") or []),
+        summary.get("primaryModality"),
+        *(summary.get("secondaryModalities") or []),
+    ]
+    found: list[str] = []
+    for value in values:
+        if isinstance(value, str) and value.strip():
+            lowered = value.strip().lower()
+            if lowered not in found:
+                found.append(lowered)
+    return found
 
 
 @supports_return_as
@@ -182,7 +230,8 @@ def format_dataset(node: dict) -> dict:
     analytics = node.get("analytics") or {}
 
     size_bytes = summary.get("size") or 0
-    size_gb = size_bytes / (1024**3)
+    size_gb = size_bytes / (1024**3)  # stx-allow: STX-NL001
+    primary = summary.get("primaryModality")
 
     return {
         "id": node["id"],
@@ -205,8 +254,10 @@ def format_dataset(node: dict) -> dict:
         "funding": description.get("Funding"),
         "references_and_links": description.get("ReferencesAndLinks"),
         "ethics_approvals": description.get("EthicsApprovals"),
-        "modalities": summary.get("modalities", []),
-        "primary_modality": summary.get("primaryModality"),
+        # Lower-cased union of every modality field, for filtering:
+        # ``"eeg" in record["modalities"]``.
+        "modalities": _modalities(summary),
+        "primary_modality": primary.lower() if isinstance(primary, str) else primary,
         "secondary_modalities": summary.get("secondaryModalities", []),
         "sessions": summary.get("sessions", []),
         "n_subjects": len(summary.get("subjects") or []),
