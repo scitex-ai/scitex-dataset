@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Fixed: `openneuro_fetch(max_datasets=30)` returned a whole page of 100 records; it returns 30.
 - Fixed: `search_datasets("words")` returned the words themselves. It raises `TypeError` and names `db_search`.
+- Fixed: `scitex-dataset general reference list` stopped at the entry with several files (`KeyError`).
 - A refusal by Figshare (HTTP 403) raises `CatalogFetchError` with the reason.
 - The quick start and the README examples run: records pass through `format_dataset` before a filter.
 - CI: the tests run on GitHub's own machines when the organization

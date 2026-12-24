@@ -27,15 +27,18 @@ def _list_command() -> click.Command:
           $ scitex-dataset general reference list
           $ scitex-dataset general reference list --json
         """
-        from ..general.reference import list_references
+        from ..general.reference import list_references, reference_files
 
         entries = list_references()
         if as_json:
             click.echo(json.dumps(entries, indent=2))
             return
         for e in entries:
-            click.echo(f"  {e['id']:<12} {e['name']} ({e['size_bytes']:,} bytes)")
-            click.echo(f"  {'':<12} {e['url']}")
+            files = reference_files(e)
+            size = sum(f["size_bytes"] or 0 for f in files)
+            click.echo(f"  {e['id']:<14} {e['name']} ({size:,} bytes)")
+            for f in files:
+                click.echo(f"  {'':<14} {f['url']}")
         click.echo(f"\n{len(entries)} reference file(s)")
 
     return _cmd
