@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - CI: the tests run on GitHub's own machines when the organization
   variable `CI_CHECKS_RUNS_ON` says so. Releases stay on our runners.
+- CI: the release workflow also names its database service in `SCITEX_TEST_PG_DSN`.
+  The next scitex-dev takes a test server from that variable only.
 
 ## [0.17.0] - 2026-12-25
 
