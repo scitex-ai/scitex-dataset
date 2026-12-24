@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CLI Reference &mdash; scitex-dataset v0.16.0</title>
+  <title>CLI Reference &mdash; scitex-dataset v0.17.0</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
@@ -14,7 +14,7 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=7de89ed4"></script>
+      <script src="_static/documentation_options.js?v=0c3dd48d"></script>
       <script src="_static/doctools.js?v=9bcbadda"></script>
       <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -72,6 +72,7 @@
 <li class="toctree-l2"><a class="reference internal" href="#live-command-tree">Live command tree</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#scitex-dataset">scitex-dataset</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#scitex-dataset-ai-for-science">ai-for-science</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex-dataset-api">api</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#scitex-dataset-biology">biology</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#scitex-dataset-completion">completion</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#scitex-dataset-db">db</a></li>
@@ -186,7 +187,9 @@
 <li class="toctree-l4"><a class="reference internal" href="api/scitex_dataset.html#scitex_dataset.neuroscience.openneuro.fetch_datasets"><code class="docutils literal notranslate"><span class="pre">fetch_datasets()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="api/scitex_dataset.html#scitex_dataset.neuroscience.openneuro.fetch_all_datasets"><code class="docutils literal notranslate"><span class="pre">fetch_all_datasets()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="api/scitex_dataset.html#scitex_dataset.neuroscience.openneuro.format_dataset"><code class="docutils literal notranslate"><span class="pre">format_dataset()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="api/scitex_dataset.html#scitex_dataset.neuroscience.openneuro._HTTPError"><code class="docutils literal notranslate"><span class="pre">_HTTPError</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="api/scitex_dataset.html#scitex_dataset.neuroscience.openneuro._log_dataset"><code class="docutils literal notranslate"><span class="pre">_log_dataset()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="api/scitex_dataset.html#scitex_dataset.neuroscience.openneuro._modalities"><code class="docutils literal notranslate"><span class="pre">_modalities()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="api/scitex_dataset.html#module-scitex_dataset.neuroscience.dandi">DANDI</a><ul>
@@ -199,6 +202,7 @@
 <li class="toctree-l4"><a class="reference internal" href="api/scitex_dataset.html#scitex_dataset.neuroscience.physionet.fetch_datasets"><code class="docutils literal notranslate"><span class="pre">fetch_datasets()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="api/scitex_dataset.html#scitex_dataset.neuroscience.physionet.fetch_all_datasets"><code class="docutils literal notranslate"><span class="pre">fetch_all_datasets()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="api/scitex_dataset.html#scitex_dataset.neuroscience.physionet.format_dataset"><code class="docutils literal notranslate"><span class="pre">format_dataset()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="api/scitex_dataset.html#scitex_dataset.neuroscience.physionet._HTTPError"><code class="docutils literal notranslate"><span class="pre">_HTTPError</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="api/scitex_dataset.html#scitex_dataset.neuroscience.physionet._plain_text"><code class="docutils literal notranslate"><span class="pre">_plain_text()</span></code></a></li>
 </ul>
 </li>
@@ -206,6 +210,8 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="api/scitex_dataset.html#general-sources">General Sources</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="api/scitex_dataset.html#module-scitex_dataset.general.zenodo">Zenodo</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="api/scitex_dataset.html#scitex_dataset.general.zenodo.MIN_REQUEST_INTERVAL"><code class="docutils literal notranslate"><span class="pre">MIN_REQUEST_INTERVAL</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="api/scitex_dataset.html#scitex_dataset.general.zenodo.RESULT_WINDOW"><code class="docutils literal notranslate"><span class="pre">RESULT_WINDOW</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="api/scitex_dataset.html#scitex_dataset.general.zenodo.fetch_datasets"><code class="docutils literal notranslate"><span class="pre">fetch_datasets()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="api/scitex_dataset.html#scitex_dataset.general.zenodo.fetch_all_datasets"><code class="docutils literal notranslate"><span class="pre">fetch_all_datasets()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="api/scitex_dataset.html#scitex_dataset.general.zenodo.format_dataset"><code class="docutils literal notranslate"><span class="pre">format_dataset()</span></code></a></li>
@@ -218,6 +224,7 @@
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="api/scitex_dataset.html#module-scitex_dataset.general.openml">OpenML</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="api/scitex_dataset.html#scitex_dataset.general.openml.OPENML_API"><code class="docutils literal notranslate"><span class="pre">OPENML_API</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="api/scitex_dataset.html#scitex_dataset.general.openml.fetch_datasets"><code class="docutils literal notranslate"><span class="pre">fetch_datasets()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="api/scitex_dataset.html#scitex_dataset.general.openml.fetch_all_datasets"><code class="docutils literal notranslate"><span class="pre">fetch_all_datasets()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="api/scitex_dataset.html#scitex_dataset.general.openml.format_dataset"><code class="docutils literal notranslate"><span class="pre">format_dataset()</span></code></a></li>
@@ -1517,6 +1524,61 @@ remains pending.</p>
 </dd></dl>
 
 </section>
+</section>
+</section>
+<section id="scitex-dataset-api">
+<h4>api<a class="headerlink" href="#scitex-dataset-api" title="Link to this heading"></a></h4>
+<p>Inspect the API surface of scitex-dataset (operations, MCP tools, rules).</p>
+<p class="rubric">Usage</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>scitex-dataset<span class="w"> </span>api<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span><span class="w"> </span><span class="o">[</span>COMMAND<span class="o">]</span><span class="w"> </span><span class="o">[</span>ARGS<span class="o">]</span>...
+</pre></div>
+</div>
+<section id="scitex-dataset-api-list">
+<h5>list<a class="headerlink" href="#scitex-dataset-api-list" title="Link to this heading"></a></h5>
+<p>List scitex-dataset’s API operations and MCP tools with rule findings.</p>
+<div class="line-block">
+<div class="line">Example:</div>
+<div class="line-block">
+<div class="line">$ scitex-dataset api list</div>
+<div class="line">$ scitex-dataset api list –format json</div>
+</div>
+</div>
+<p class="rubric">Usage</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>scitex-dataset<span class="w"> </span>api<span class="w"> </span>list<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span>
+</pre></div>
+</div>
+<p class="rubric">Options</p>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-scitex-dataset-api-list-format">
+<span class="sig-name descname"><span class="pre">--format</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;fmt&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-dataset-api-list-format" title="Link to this definition"></a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Default<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">'md'</span></code></p>
+</dd>
+<dt class="field-even">Options<span class="colon">:</span></dt>
+<dd class="field-even"><p>csv | json | md</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-scitex-dataset-api-list-o">
+<span id="cmdoption-scitex-dataset-api-list-output"></span><span class="sig-name descname"><span class="pre">-o</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--output</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;output&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-dataset-api-list-o" title="Link to this definition"></a></dt>
+<dd><p>Write to a file.</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-scitex-dataset-api-list-strict">
+<span class="sig-name descname"><span class="pre">--strict</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-scitex-dataset-api-list-strict" title="Link to this definition"></a></dt>
+<dd><p>Exit 1 when any entry violates a rule.</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-scitex-dataset-api-list-json">
+<span class="sig-name descname"><span class="pre">--json</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-scitex-dataset-api-list-json" title="Link to this definition"></a></dt>
+<dd><p>Same as –format json.</p>
+</dd></dl>
+
 </section>
 </section>
 <section id="scitex-dataset-biology">
@@ -2969,7 +3031,7 @@ Signatures are expanded by default; use -c/–compact for single line.</p>
 <dd><p>Destination directory.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Default<span class="colon">:</span></dt>
-<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">'/home/ywatanabe/.claude/skills/scitex/scitex-dataset'</span></code></p>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">'/home/user/.claude/skills/scitex/scitex-dataset'</span></code></p>
 </dd>
 </dl>
 </dd></dl>

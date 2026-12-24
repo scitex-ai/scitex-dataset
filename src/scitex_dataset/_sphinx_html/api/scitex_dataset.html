@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_dataset API Reference &mdash; scitex-dataset v0.16.0</title>
+  <title>scitex_dataset API Reference &mdash; scitex-dataset v0.17.0</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -14,7 +14,7 @@
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=7de89ed4"></script>
+      <script src="../_static/documentation_options.js?v=0c3dd48d"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -71,6 +71,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../cli_reference.html#live-command-tree">Live command tree</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../cli_reference.html#scitex-dataset">scitex-dataset</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../cli_reference.html#scitex-dataset-ai-for-science">ai-for-science</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../cli_reference.html#scitex-dataset-api">api</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../cli_reference.html#scitex-dataset-biology">biology</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../cli_reference.html#scitex-dataset-completion">completion</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../cli_reference.html#scitex-dataset-db">db</a></li>
@@ -185,7 +186,9 @@
 <li class="toctree-l4"><a class="reference internal" href="#scitex_dataset.neuroscience.openneuro.fetch_datasets"><code class="docutils literal notranslate"><span class="pre">fetch_datasets()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#scitex_dataset.neuroscience.openneuro.fetch_all_datasets"><code class="docutils literal notranslate"><span class="pre">fetch_all_datasets()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#scitex_dataset.neuroscience.openneuro.format_dataset"><code class="docutils literal notranslate"><span class="pre">format_dataset()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_dataset.neuroscience.openneuro._HTTPError"><code class="docutils literal notranslate"><span class="pre">_HTTPError</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#scitex_dataset.neuroscience.openneuro._log_dataset"><code class="docutils literal notranslate"><span class="pre">_log_dataset()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_dataset.neuroscience.openneuro._modalities"><code class="docutils literal notranslate"><span class="pre">_modalities()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="#module-scitex_dataset.neuroscience.dandi">DANDI</a><ul>
@@ -198,6 +201,7 @@
 <li class="toctree-l4"><a class="reference internal" href="#scitex_dataset.neuroscience.physionet.fetch_datasets"><code class="docutils literal notranslate"><span class="pre">fetch_datasets()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#scitex_dataset.neuroscience.physionet.fetch_all_datasets"><code class="docutils literal notranslate"><span class="pre">fetch_all_datasets()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#scitex_dataset.neuroscience.physionet.format_dataset"><code class="docutils literal notranslate"><span class="pre">format_dataset()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_dataset.neuroscience.physionet._HTTPError"><code class="docutils literal notranslate"><span class="pre">_HTTPError</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#scitex_dataset.neuroscience.physionet._plain_text"><code class="docutils literal notranslate"><span class="pre">_plain_text()</span></code></a></li>
 </ul>
 </li>
@@ -205,6 +209,8 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#general-sources">General Sources</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#module-scitex_dataset.general.zenodo">Zenodo</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_dataset.general.zenodo.MIN_REQUEST_INTERVAL"><code class="docutils literal notranslate"><span class="pre">MIN_REQUEST_INTERVAL</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_dataset.general.zenodo.RESULT_WINDOW"><code class="docutils literal notranslate"><span class="pre">RESULT_WINDOW</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#scitex_dataset.general.zenodo.fetch_datasets"><code class="docutils literal notranslate"><span class="pre">fetch_datasets()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#scitex_dataset.general.zenodo.fetch_all_datasets"><code class="docutils literal notranslate"><span class="pre">fetch_all_datasets()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#scitex_dataset.general.zenodo.format_dataset"><code class="docutils literal notranslate"><span class="pre">format_dataset()</span></code></a></li>
@@ -217,6 +223,7 @@
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="#module-scitex_dataset.general.openml">OpenML</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_dataset.general.openml.OPENML_API"><code class="docutils literal notranslate"><span class="pre">OPENML_API</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#scitex_dataset.general.openml.fetch_datasets"><code class="docutils literal notranslate"><span class="pre">fetch_datasets()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#scitex_dataset.general.openml.fetch_all_datasets"><code class="docutils literal notranslate"><span class="pre">fetch_all_datasets()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#scitex_dataset.general.openml.format_dataset"><code class="docutils literal notranslate"><span class="pre">format_dataset()</span></code></a></li>
@@ -473,16 +480,29 @@ common dataset schema.</p>
 function does not validate the upper bound.</p></li>
 <li><p><strong>max_datasets</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>optional</em>) – Stop after this many records. <code class="docutils literal notranslate"><span class="pre">None</span></code> (default) fetches the
 entire catalog.</p></li>
-<li><p><strong>logger</strong> (<a class="reference external" href="https://docs.python.org/3/library/logging.html#logging.Logger" title="(in Python v3.15)"><em>logging.Logger</em></a><em>, </em><em>optional</em>) – If provided, HTTP and GraphQL errors are logged. Errors are
-otherwise silent (the function returns whatever it has so far).</p></li>
+<li><p><strong>logger</strong> (<a class="reference external" href="https://docs.python.org/3/library/logging.html#logging.Logger" title="(in Python v3.15)"><em>logging.Logger</em></a><em>, </em><em>optional</em>) – If provided, progress and server errors are logged.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Raw GraphQL <code class="docutils literal notranslate"><span class="pre">node</span></code> dicts, in catalog order. Pass each through
-<code class="docutils literal notranslate"><span class="pre">format_dataset</span></code> for the normalized schema.</p>
+<dd class="field-even"><p><p>Raw GraphQL <code class="docutils literal notranslate"><span class="pre">node</span></code> dicts, in catalog order (a <code class="docutils literal notranslate"><span class="pre">list</span></code>). Pass each
+through <code class="docutils literal notranslate"><span class="pre">format_dataset</span></code> for the normalized schema.</p>
+<p>OpenNeuro answers some pages with a <em>partial</em> GraphQL result: for a
+broken dataset the <code class="docutils literal notranslate"><span class="pre">draft</span></code> (or the whole node) comes back as
+<code class="docutils literal notranslate"><span class="pre">null</span></code> with an <code class="docutils literal notranslate"><span class="pre">errors</span></code> entry (e.g. “Unexpected end of JSON
+input”), while the rest of the page is intact. The walk keeps the
+page’s records (dropping only <code class="docutils literal notranslate"><span class="pre">null</span></code> nodes) and goes on, and the
+result is flagged: <code class="docutils literal notranslate"><span class="pre">.complete</span></code> is False, <code class="docutils literal notranslate"><span class="pre">.errors</span></code> lists the
+server’s messages, and an <code class="docutils literal notranslate"><span class="pre">IncompleteCatalogWarning</span></code> is emitted.
+(The walk used to stop at the first such page, which cut the
+1,969-dataset catalog to 1,100 without saying so.)</p>
+</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a>]</p>
+<dd class="field-odd"><p>CatalogRecords</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>CatalogFetchError</strong> – A page failed outright (HTTP error after retries, or a GraphQL
+    answer with no data). Records read before it are on <code class="docutils literal notranslate"><span class="pre">.partial</span></code>.</p>
 </dd>
 </dl>
 <div class="admonition-examples admonition">
@@ -511,8 +531,14 @@ otherwise silent (the function returns whatever it has so far).</p></li>
 <span class="sig-prename descclassname"><span class="pre">scitex_dataset.</span></span><span class="sig-name descname"><span class="pre">physionet_fetch</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">max_datasets</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">logger</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#scitex_dataset.physionet_fetch" title="Link to this definition"></a></dt>
 <dd><p>Fetch all databases from PhysioNet with pagination.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>]</span></p>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>CatalogFetchError</strong> – The listing could not be fetched. An HTTP error used to end the walk
+    silently with <code class="docutils literal notranslate"><span class="pre">[]</span></code> - which is how a dead endpoint (the retired
+    <code class="docutils literal notranslate"><span class="pre">/rest/database-list/</span></code> answering 404) looked like “PhysioNet has
+    no databases” instead of a failure.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>]</span></p>
 </dd>
 </dl>
 </dd></dl>
@@ -629,10 +655,18 @@ containing <code class="docutils literal notranslate"><span class="pre">path</sp
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>List of raw record dictionaries.</p>
+<dd class="field-even"><p>Raw record dictionaries (a <code class="docutils literal notranslate"><span class="pre">list</span></code>). When the query matches more
+than Zenodo’s 10,000-hit search window, the walk stops at the window
+and the result is flagged: <code class="docutils literal notranslate"><span class="pre">.complete</span></code> is False, <code class="docutils literal notranslate"><span class="pre">.errors</span></code> says
+why, and an <code class="docutils literal notranslate"><span class="pre">IncompleteCatalogWarning</span></code> is emitted.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a>]</p>
+<dd class="field-odd"><p>CatalogRecords</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>CatalogFetchError</strong> – A page could not be fetched after bounded retries. The records read
+    before the failure are on the exception’s <code class="docutils literal notranslate"><span class="pre">.partial</span></code>; they are
+    never returned as if they were the catalog.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -676,6 +710,10 @@ containing <code class="docutils literal notranslate"><span class="pre">path</sp
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a>]</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>CatalogFetchError</strong> – A page failed after bounded retries; records read before it are on
+    the exception’s <code class="docutils literal notranslate"><span class="pre">.partial</span></code>.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -915,9 +953,10 @@ in full. <code class="docutils literal notranslate"><span class="pre">force</spa
 <dd><p>Read <code class="docutils literal notranslate"><span class="pre">raw_dir/problems.csv</span></code>, build the for_solver + eval views.</p>
 <p>Each CSV row becomes one leak-safe task (<code class="docutils literal notranslate"><span class="pre">{task_id,</span> <span class="pre">benchmark,</span>
 <span class="pre">prompt,</span> <span class="pre">data}</span></code>) + one answer (<code class="docutils literal notranslate"><span class="pre">{rubric}</span></code>). A task’s <code class="docutils literal notranslate"><span class="pre">data</span></code>
-points at <code class="docutils literal notranslate"><span class="pre">data/&lt;id&gt;.zip</span></code> when that environment exists under
-<code class="docutils literal notranslate"><span class="pre">raw/data</span></code>, else <code class="docutils literal notranslate"><span class="pre">null</span></code>. The rubric stays in operator-only
-<code class="docutils literal notranslate"><span class="pre">eval/answers.jsonl</span></code>.</p>
+points at <code class="docutils literal notranslate"><span class="pre">data/&lt;id&gt;.zip</span></code> or, for the preview’s packed <code class="docutils literal notranslate"><span class="pre">data.zip</span></code>,
+at <code class="docutils literal notranslate"><span class="pre">unpacked/&lt;id&gt;.zip</span></code>; a problem in neither has <code class="docutils literal notranslate"><span class="pre">null</span></code> and is
+listed in <code class="docutils literal notranslate"><span class="pre">without_data</span></code>. Raises <code class="docutils literal notranslate"><span class="pre">FileNotFoundError</span></code> when no problem
+has data. The rubric stays in operator-only <code class="docutils literal notranslate"><span class="pre">eval/answers.jsonl</span></code>.</p>
 <p><code class="docutils literal notranslate"><span class="pre">for_solver</span></code> is written in the PER-CAPSULE shape: one self-contained
 <code class="docutils literal notranslate"><span class="pre">capsule-NNN/</span></code> dir per problem that ships a <code class="docutils literal notranslate"><span class="pre">data/&lt;id&gt;.zip</span></code>
 environment (friendly id), each holding the EXTRACTED archive in
@@ -1097,7 +1136,7 @@ see <code class="xref py py-func docutils literal notranslate"><span class="pre"
 
 <dl class="py function">
 <dt class="sig sig-object py" id="scitex_dataset.project_datasets_list">
-<span class="sig-prename descclassname"><span class="pre">scitex_dataset.</span></span><span class="sig-name descname"><span class="pre">project_datasets_list</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">project</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">store</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">record_store</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cache</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#scitex_dataset.project_datasets_list" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">scitex_dataset.</span></span><span class="sig-name descname"><span class="pre">project_datasets_list</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">project</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">store</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">record_store</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">record_store_error</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cache</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#scitex_dataset.project_datasets_list" title="Link to this definition"></a></dt>
 <dd><p>The public datasets the project at <code class="docutils literal notranslate"><span class="pre">project</span></code> uses (see <code class="docutils literal notranslate"><span class="pre">project_datasets</span></code>).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
@@ -1532,16 +1571,29 @@ common dataset schema.</p>
 function does not validate the upper bound.</p></li>
 <li><p><strong>max_datasets</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>optional</em>) – Stop after this many records. <code class="docutils literal notranslate"><span class="pre">None</span></code> (default) fetches the
 entire catalog.</p></li>
-<li><p><strong>logger</strong> (<a class="reference external" href="https://docs.python.org/3/library/logging.html#logging.Logger" title="(in Python v3.15)"><em>logging.Logger</em></a><em>, </em><em>optional</em>) – If provided, HTTP and GraphQL errors are logged. Errors are
-otherwise silent (the function returns whatever it has so far).</p></li>
+<li><p><strong>logger</strong> (<a class="reference external" href="https://docs.python.org/3/library/logging.html#logging.Logger" title="(in Python v3.15)"><em>logging.Logger</em></a><em>, </em><em>optional</em>) – If provided, progress and server errors are logged.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Raw GraphQL <code class="docutils literal notranslate"><span class="pre">node</span></code> dicts, in catalog order. Pass each through
-<code class="docutils literal notranslate"><span class="pre">format_dataset</span></code> for the normalized schema.</p>
+<dd class="field-even"><p><p>Raw GraphQL <code class="docutils literal notranslate"><span class="pre">node</span></code> dicts, in catalog order (a <code class="docutils literal notranslate"><span class="pre">list</span></code>). Pass each
+through <code class="docutils literal notranslate"><span class="pre">format_dataset</span></code> for the normalized schema.</p>
+<p>OpenNeuro answers some pages with a <em>partial</em> GraphQL result: for a
+broken dataset the <code class="docutils literal notranslate"><span class="pre">draft</span></code> (or the whole node) comes back as
+<code class="docutils literal notranslate"><span class="pre">null</span></code> with an <code class="docutils literal notranslate"><span class="pre">errors</span></code> entry (e.g. “Unexpected end of JSON
+input”), while the rest of the page is intact. The walk keeps the
+page’s records (dropping only <code class="docutils literal notranslate"><span class="pre">null</span></code> nodes) and goes on, and the
+result is flagged: <code class="docutils literal notranslate"><span class="pre">.complete</span></code> is False, <code class="docutils literal notranslate"><span class="pre">.errors</span></code> lists the
+server’s messages, and an <code class="docutils literal notranslate"><span class="pre">IncompleteCatalogWarning</span></code> is emitted.
+(The walk used to stop at the first such page, which cut the
+1,969-dataset catalog to 1,100 without saying so.)</p>
+</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a>]</p>
+<dd class="field-odd"><p>CatalogRecords</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>CatalogFetchError</strong> – A page failed outright (HTTP error after retries, or a GraphQL
+    answer with no data). Records read before it are on <code class="docutils literal notranslate"><span class="pre">.partial</span></code>.</p>
 </dd>
 </dl>
 <div class="admonition-examples admonition">
@@ -1578,6 +1630,12 @@ fields fall back to <code class="docutils literal notranslate"><span class="pre"
 </dl>
 </dd></dl>
 
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_dataset.neuroscience.openneuro._HTTPError">
+<span class="sig-prename descclassname"><span class="pre">scitex_dataset.neuroscience.openneuro.</span></span><span class="sig-name descname"><span class="pre">_HTTPError</span></span><a class="headerlink" href="#scitex_dataset.neuroscience.openneuro._HTTPError" title="Link to this definition"></a></dt>
+<dd><p>alias of <code class="xref py py-class docutils literal notranslate"><span class="pre">HTTPError</span></code></p>
+</dd></dl>
+
 <dl class="py function">
 <dt class="sig sig-object py" id="scitex_dataset.neuroscience.openneuro._log_dataset">
 <span class="sig-prename descclassname"><span class="pre">scitex_dataset.neuroscience.openneuro.</span></span><span class="sig-name descname"><span class="pre">_log_dataset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">logger</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/scitex_dataset/neuroscience/openneuro.html#_log_dataset"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#scitex_dataset.neuroscience.openneuro._log_dataset" title="Link to this definition"></a></dt>
@@ -1585,6 +1643,20 @@ fields fall back to <code class="docutils literal notranslate"><span class="pre"
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="scitex_dataset.neuroscience.openneuro._modalities">
+<span class="sig-prename descclassname"><span class="pre">scitex_dataset.neuroscience.openneuro.</span></span><span class="sig-name descname"><span class="pre">_modalities</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">summary</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/scitex_dataset/neuroscience/openneuro.html#_modalities"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#scitex_dataset.neuroscience.openneuro._modalities" title="Link to this definition"></a></dt>
+<dd><p>Every modality OpenNeuro lists for a dataset, lower-cased, deduplicated.</p>
+<p>The union of <code class="docutils literal notranslate"><span class="pre">modalities</span></code>, <code class="docutils literal notranslate"><span class="pre">primaryModality</span></code> and
+<code class="docutils literal notranslate"><span class="pre">secondaryModalities</span></code>, so <code class="docutils literal notranslate"><span class="pre">&quot;eeg&quot;</span> <span class="pre">in</span> <span class="pre">record[&quot;modalities&quot;]</span></code> is the one
+test a caller needs (eeg, ieeg, meg, mri, pet, nirs, beh, motion, …).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]</span></p>
 </dd>
 </dl>
 </dd></dl>
@@ -1670,8 +1742,14 @@ pagination loop of <a class="reference internal" href="#scitex_dataset.neuroscie
 <span class="sig-prename descclassname"><span class="pre">scitex_dataset.neuroscience.physionet.</span></span><span class="sig-name descname"><span class="pre">fetch_all_datasets</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">max_datasets</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">logger</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/scitex_dataset/neuroscience/physionet.html#fetch_all_datasets"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#scitex_dataset.neuroscience.physionet.fetch_all_datasets" title="Link to this definition"></a></dt>
 <dd><p>Fetch all databases from PhysioNet with pagination.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>]</span></p>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>CatalogFetchError</strong> – The listing could not be fetched. An HTTP error used to end the walk
+    silently with <code class="docutils literal notranslate"><span class="pre">[]</span></code> - which is how a dead endpoint (the retired
+    <code class="docutils literal notranslate"><span class="pre">/rest/database-list/</span></code> answering 404) looked like “PhysioNet has
+    no databases” instead of a failure.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>]</span></p>
 </dd>
 </dl>
 </dd></dl>
@@ -1685,6 +1763,12 @@ pagination loop of <a class="reference internal" href="#scitex_dataset.neuroscie
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a></span></p>
 </dd>
 </dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_dataset.neuroscience.physionet._HTTPError">
+<span class="sig-prename descclassname"><span class="pre">scitex_dataset.neuroscience.physionet.</span></span><span class="sig-name descname"><span class="pre">_HTTPError</span></span><a class="headerlink" href="#scitex_dataset.neuroscience.physionet._HTTPError" title="Link to this definition"></a></dt>
+<dd><p>alias of <code class="xref py py-class docutils literal notranslate"><span class="pre">HTTPError</span></code></p>
 </dd></dl>
 
 <dl class="py function">
@@ -1710,6 +1794,21 @@ OpenAIRE program and operated by CERN. It allows researchers to deposit
 research papers, data sets, research software, reports, and any other
 research related digital artifacts.</p>
 <p>API Documentation: <a class="reference external" href="https://developers.zenodo.org/">https://developers.zenodo.org/</a></p>
+<dl class="py data">
+<dt class="sig sig-object py" id="scitex_dataset.general.zenodo.MIN_REQUEST_INTERVAL">
+<span class="sig-prename descclassname"><span class="pre">scitex_dataset.general.zenodo.</span></span><span class="sig-name descname"><span class="pre">MIN_REQUEST_INTERVAL</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2.0</span></em><a class="headerlink" href="#scitex_dataset.general.zenodo.MIN_REQUEST_INTERVAL" title="Link to this definition"></a></dt>
+<dd><p>Zenodo allows anonymous clients 30 search requests per minute
+(<code class="docutils literal notranslate"><span class="pre">X-RateLimit-Limit:</span> <span class="pre">30</span></code>); one request every 2 s stays under it for an
+arbitrarily long walk. A 429 is still retried, honouring <code class="docutils literal notranslate"><span class="pre">Retry-After</span></code>.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="scitex_dataset.general.zenodo.RESULT_WINDOW">
+<span class="sig-prename descclassname"><span class="pre">scitex_dataset.general.zenodo.</span></span><span class="sig-name descname"><span class="pre">RESULT_WINDOW</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">10000</span></em><a class="headerlink" href="#scitex_dataset.general.zenodo.RESULT_WINDOW" title="Link to this definition"></a></dt>
+<dd><p>Zenodo’s search serves only the first 10,000 hits of a query; asking for
+a page past that answers 400 “Invalid querystring parameters”.</p>
+</dd></dl>
+
 <dl class="py function">
 <dt class="sig sig-object py" id="scitex_dataset.general.zenodo.fetch_datasets">
 <span class="sig-prename descclassname"><span class="pre">scitex_dataset.general.zenodo.</span></span><span class="sig-name descname"><span class="pre">fetch_datasets</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">query</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">page</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">25</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sort</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'mostrecent'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">type_filter</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'dataset'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/scitex_dataset/general/zenodo.html#fetch_datasets"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#scitex_dataset.general.zenodo.fetch_datasets" title="Link to this definition"></a></dt>
@@ -1748,10 +1847,18 @@ research related digital artifacts.</p>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>List of raw record dictionaries.</p>
+<dd class="field-even"><p>Raw record dictionaries (a <code class="docutils literal notranslate"><span class="pre">list</span></code>). When the query matches more
+than Zenodo’s 10,000-hit search window, the walk stops at the window
+and the result is flagged: <code class="docutils literal notranslate"><span class="pre">.complete</span></code> is False, <code class="docutils literal notranslate"><span class="pre">.errors</span></code> says
+why, and an <code class="docutils literal notranslate"><span class="pre">IncompleteCatalogWarning</span></code> is emitted.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a>]</p>
+<dd class="field-odd"><p>CatalogRecords</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>CatalogFetchError</strong> – A page could not be fetched after bounded retries. The records read
+    before the failure are on the exception’s <code class="docutils literal notranslate"><span class="pre">.partial</span></code>; they are
+    never returned as if they were the catalog.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1849,6 +1956,14 @@ outputs available in a citable, shareable and discoverable manner.</p>
 <p>OpenML is an open platform for sharing machine learning datasets,
 tasks, and experiments. It hosts thousands of curated ML datasets.</p>
 <p>API Documentation: <a class="reference external" href="https://www.openml.org/apis">https://www.openml.org/apis</a></p>
+<dl class="py data">
+<dt class="sig sig-object py" id="scitex_dataset.general.openml.OPENML_API">
+<span class="sig-prename descclassname"><span class="pre">scitex_dataset.general.openml.</span></span><span class="sig-name descname"><span class="pre">OPENML_API</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'https://openml.org/api/v1/json'</span></em><a class="headerlink" href="#scitex_dataset.general.openml.OPENML_API" title="Link to this definition"></a></dt>
+<dd><p>The canonical host. <code class="docutils literal notranslate"><span class="pre">www.openml.org</span></code> now answers every API call with
+<code class="docutils literal notranslate"><span class="pre">301</span> <span class="pre">Moved</span> <span class="pre">Permanently</span></code> to <code class="docutils literal notranslate"><span class="pre">openml.org</span></code>; redirects are followed too so
+a future move does not break the walk again.</p>
+</dd></dl>
+
 <dl class="py function">
 <dt class="sig sig-object py" id="scitex_dataset.general.openml.fetch_datasets">
 <span class="sig-prename descclassname"><span class="pre">scitex_dataset.general.openml.</span></span><span class="sig-name descname"><span class="pre">fetch_datasets</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">offset</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">limit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">100</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">status</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'active'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/scitex_dataset/general/openml.html#fetch_datasets"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#scitex_dataset.general.openml.fetch_datasets" title="Link to this definition"></a></dt>
@@ -1887,6 +2002,10 @@ tasks, and experiments. It hosts thousands of curated ML datasets.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a>]</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>CatalogFetchError</strong> – A page failed after bounded retries; records read before it are on
+    the exception’s <code class="docutils literal notranslate"><span class="pre">.partial</span></code>.</p>
 </dd>
 </dl>
 </dd></dl>
