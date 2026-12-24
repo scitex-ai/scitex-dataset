@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fixed: BioMysteryBench preparation reads the preview's packed `data.zip` (one `<id>/` folder per problem) as well as `data/<id>.zip`; before, every preview task was written without data and without an error. It now raises when no problem has data, and lists problems without data in `without_data` (#124).
 - Export/replay portable checksum-and-size-pinned file manifests across data roots, with offline verification and preserved provenance.
 - Configure subprocess coverage declaratively via coverage.py `patch = ["subprocess"]`; `tests/conftest.py` no longer writes `.pth` files into site-packages or overwrites caller-owned coverage environment variables.
 - Fixed: catalog fetches fail loudly instead of returning silently truncated results. A failed walk raises `CatalogFetchError`, with the records fetched so far on `.partial`. PhysioNet used to turn an HTTP error into `[]`; 0.14.0 hit a retired endpoint that way and reported zero databases.
