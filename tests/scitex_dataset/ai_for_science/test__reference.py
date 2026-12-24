@@ -16,6 +16,7 @@ import csv
 import json
 import subprocess
 import sys
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -99,6 +100,9 @@ def _standardize_biomysterybench(tmp_path: Path, rubric) -> Path:
                 "human_solvable": "True",
             }
         )
+    (raw / "data").mkdir()
+    with zipfile.ZipFile(raw / "data" / "syn1.zip", "w") as zf:
+        zf.writestr("env/reads.fastq", "@r1\nACGT\n+\n!!!!\n")
     biomysterybench.standardize(
         raw_dir=raw, for_solver_dir=tmp_path / "for_solver", eval_dir=tmp_path / "eval"
     )

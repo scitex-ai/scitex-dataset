@@ -94,6 +94,7 @@ from ._api import (  # noqa: F401
     physionet_fetch,
     zenodo_fetch,
 )
+from ._fetch_file import FetchError, FetchRecord  # noqa: F401
 
 # Provenance record + error type returned/raised by ``fetch_file`` /
 # ``fetch_reference`` (importable from the root; not MCP tools).
@@ -102,7 +103,28 @@ from ._file_manifest import (
     replay_file_manifest,
     validate_file_manifest,
 )
-from ._fetch_file import FetchError, FetchRecord  # noqa: F401
+
+# Raised by the catalog walks (``<src>_fetch``) instead of returning a
+# silently truncated or empty catalog; see ``_http``.
+from ._http import (  # noqa: F401
+    CatalogFetchError,
+    CatalogRecords,
+    IncompleteCatalogWarning,
+)
+
+# The API operations as Python functions, 1:1 with the REST operations at
+# /api/v1/dataset/ and the MCP tools dataset_<resource>_<verb>.
+from ._operations import (  # noqa: F401
+    cache_entries_get,
+    curated_datasets_get,
+    curated_datasets_list,
+    datasets_get,
+    datasets_list,
+    jobs_get,
+    project_datasets_create,
+    project_datasets_fetch,
+    project_datasets_list,
+)
 
 # DB-level aliases for MCP parity (`dataset_db_*` tools).
 from .database import build as db_build  # noqa: F401
@@ -199,6 +221,16 @@ __all__ = [
     "replay_file_manifest",
     "fetch_reference",
     "list_references",
+    # The v1 API operations (REST /api/v1/dataset/, MCP dataset_*_*)
+    "datasets_list",
+    "datasets_get",
+    "cache_entries_get",
+    "project_datasets_list",
+    "project_datasets_create",
+    "project_datasets_fetch",
+    "jobs_get",
+    "curated_datasets_list",
+    "curated_datasets_get",
 ]
 
 # EOF

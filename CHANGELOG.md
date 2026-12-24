@@ -1,15 +1,73 @@
 # Changelog
 
-## Unreleased
-
-- Export/replay portable checksum-and-size-pinned file manifests across data roots, with offline verification and preserved provenance.
-
 All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [0.17.0] - 2026-12-25
+
+- **Behaviour change:** a catalog fetch that fails partway now raises `CatalogFetchError` instead of returning a short list; the records fetched so far are on `.partial`.
+- New reference file `ninapro-db2-s1` (NinaPro DB2 subject 1), pinned by URL, size and SHA-256 (#139).
+- Add `scitex-dataset api list [--format json|csv|md] [--strict]` (shared scitex-sdk command): the declared `/api/v1/dataset` operations, the MCP tools and the API normalization findings for each. Requires scitex-sdk >= 0.4.1.
+- The Dataset app opens on the public search, also inside a project; the project's datasets are at `project/` (#135).
+- The project page no longer shows a provenance provider as "ok" when it was not asked, and no longer lets providers read another store when the host has none for the project; it shows the host's reason instead (#135).
+- A long button label in "Use in this project" no longer runs out of its button (#135).
+- The shared cache verifies checksums on reuse and downloads a changed file again. Cached files are hard-linked into projects, so an edit there used to change the shared copy unnoticed.
+- Fixed: BioMysteryBench preparation reads the preview's packed `data.zip` (one `<id>/` folder per problem) as well as `data/<id>.zip`; before, every preview task was written without data and without an error. It now raises when no problem has data, and lists problems without data in `without_data` (#124).
+- Export/replay portable checksum-and-size-pinned file manifests across data roots, with offline verification and preserved provenance.
+- Configure subprocess coverage declaratively via coverage.py `patch = ["subprocess"]`; `tests/conftest.py` no longer writes `.pth` files into site-packages or overwrites caller-owned coverage environment variables.
+- Fixed: catalog fetches fail loudly instead of returning silently truncated results. A failed walk raises `CatalogFetchError`, with the records fetched so far on `.partial`. PhysioNet used to turn an HTTP error into `[]`; 0.14.0 hit a retired endpoint that way and reported zero databases.
+- Fixed: OpenML uses `https://openml.org` and follows redirects. `www.openml.org` now answers 301, which raised on the first page. OpenML paging now goes in the path (`/data/list/limit/N/offset/M/status/S`). As query parameters, offset and limit were ignored: the server returned the full list on every request and the walk never finished. A server that ignores the limit now raises `CatalogFetchError` instead of looping.
+- Fixed: Zenodo sends at most 30 requests a minute, matching its anonymous limit, and retries 429/5xx answers with bounded backoff that honours `Retry-After`. Before this, a walk hit 429 at about page 31.
+- Fixed: OpenNeuro keeps going past partial GraphQL pages, where a broken dataset's draft comes back `null` with an error. The walk used to stop there, at 1,100 of 1,969 datasets. The result is flagged: `CatalogRecords.complete` is False, the server's messages are on `.errors`, and an `IncompleteCatalogWarning` is emitted. `modalities` is the lower-cased union of all modality fields.
+
+## [0.16.0] - 2026-11-27
+
+The Dataset app is now about OPEN datasets: find them, cite them, use them in a
+project with version and checksums pinned. Project files are no longer its
+business (they belong to the host's file browser).
+
+- Search and browse public datasets across every repository
+  (`scitex_dataset.catalog`: one card shape — title, repository, DOI or
+  accession, licence, human-readable size, last update, citation, snippet);
+  filters for repository, domain, modality, licence and size. Reference files
+  are searched without the index; an unavailable index is reported, never
+  shown as "no results".
+- `database.search` gains `sources`, `license`, `min_size_gb`/`max_size_gb`;
+  `search_page`, `get_record`, `facets`. Records that state bytes (Zenodo,
+  DANDI) now index their size; NUL characters no longer fail a whole source.
+- Fixed: the PhysioNet fetcher used `/rest/database-list/` (404 since
+  PhysioNet's API move) and indexed nothing; it reads
+  `/api/v1/project/published/` (latest versions, version DOI, size, topics,
+  access policy). GIN is now buildable into the index.
+- New reference `mnist-idx` (the four original IDX files, sha256 and md5
+  verified); multi-file reference entries (`files`); `match_reference`.
+- Project manifest `.scitex/dataset/sources.json` (`scitex_dataset.project`):
+  record a dataset with version, DOI, licence, citation and file checksums;
+  detect pinned public bytes already under `data/`; migrate 0.15
+  `registry.json` URL registrations. Upload and path registration are removed
+  (the old endpoints answer 410).
+- Shared local dataset cache (`scitex_dataset.cache`): fetched once, reused
+  across projects and users, hard-linked into projects; cached / partial /
+  not-cached status; LRU eviction to `cache.max_bytes`; operator page.
+- Background fetch jobs with progress; `fetch_file(progress=)`.
+- Curated AI-for-science datasets (`scitex_dataset.curated`): source and
+  version, derivation chain, masking policies and held-out counts; held-out
+  names for operators only, content never served. `read_manifest`.
+- REST + MCP from ONE declaration (`scitex_dataset._rest`, scitex-sdk
+  operation layer, `scitex.apis` entry point `dataset`): `/api/v1/dataset/…`
+  with derived scopes `dataset:<resource>:<read|write>`, problem+json errors,
+  cursor pagination, idempotency keys; MCP tools `dataset_<resource>_<verb>`;
+  the same operations as Python functions (`datasets_list`, …,
+  `project_datasets_fetch`).
+- Provenance-readers contract 1.1.0: providers may receive the host's
+  `store` routing to the project's record store; results carry `sources`
+  (the public dataset, version, DOI and sha256 of each path).
+- Fetching into a hosted project is admitted by the host storage gate
+  (`scitex_sdk.host.require_storage_write`); requires scitex-sdk >= 0.3.26.
 
 ## [0.15.0] - 2026-11-26
 

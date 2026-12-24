@@ -1,9 +1,9 @@
 ---
 name: scitex-dataset
 description: |
-  [WHAT] Dataset discovery across 11 catalog sources and HuggingFace, plus preparation and evaluation tools for three agentic-science benchmarks.
-  [WHEN] Use when the user asks to "find an EEG dataset", "list BIDS datasets on topic X", "search DANDI for Neuropixels", "get GEO series for Alzheimer's", "find a ChEMBL target / bioassay".
-  [HOW] `import scitex_dataset` then call `fetch_all_datasets()`.
+  [WHAT] Discover open scientific datasets and track their source, licence, and cached files.
+  [WHEN] Use for public catalog searches, project dataset receipts, and masked AI-for-science inputs.
+  [HOW] Search the catalog, inspect the dataset card, then fetch and verify the versioned files.
 tags: [scitex-dataset]
 allowed-tools: mcp__scitex__dataset_*
 primary_interface: python
@@ -13,7 +13,7 @@ interfaces:
   mcp: 2
   skills: 2
   hook: 0
-  http: 0
+  http: 2
 ---
 
 
@@ -60,7 +60,7 @@ See [03_python-api.md](03_python-api.md) for the package's Python interfaces.
 
 ### Workflows
 - [17_portable-file-manifests.md](17_portable-file-manifests.md) — export and replay pinned files under another data root
-- [18_project-datasets.md](18_project-datasets.md) — a project's datasets, the Hub Dataset app, provenance-readers contract
+- [18_project-datasets.md](18_project-datasets.md) — find open datasets, use them in a project (sources.json, shared cache), the Dataset app, the /api/v1/dataset REST + MCP operations, provenance-readers 1.1
 - [15_ai-for-science.md](15_ai-for-science.md) — preparation, public validation,
   reference identity and scoring boundaries for agentic benchmarks
 - [16_eligibility-screening.md](16_eligibility-screening.md) — declarative
