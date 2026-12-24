@@ -10,7 +10,7 @@ PA-306 compliance: no ``unittest.mock``, no ``monkeypatch``.
 ``index.jsonl`` mapper plus one self-contained ``capsule-NNN/`` dir per
 problem that ships a ``data/<id>.zip`` environment (holding the EXTRACTED
 archive under ``input/``). A problem with no environment has ``data: null``
-and materializes no capsule. Fixtures therefore stage REAL ``.zip``
+and materializes no capsule; no data for any problem is an error. Fixtures therefore stage REAL ``.zip``
 archives under ``raw/data/`` for the problems that should materialize.
 """
 
@@ -150,6 +150,20 @@ def _stage_env_zips(raw_dir: Path, ids: list[str]) -> None:
         _write_env_zip(raw_dir / "data" / f"{rid}.zip")
 
 
+def _stage_packed_zip(raw_dir: Path, ids: list[str]) -> None:
+    """Stage the preview layout: one ``data.zip`` with a folder per problem."""
+    with zipfile.ZipFile(raw_dir / "data.zip", "w") as zf:
+        for rid in ids:
+            zf.writestr(f"{rid}/env/own.txt", f"data of {rid}")
+
+
+def _standardize(raw_dir: Path) -> dict:
+    root = raw_dir.parent
+    return biomysterybench.standardize(
+        raw_dir=raw_dir, for_solver_dir=root / "for_solver", eval_dir=root / "eval"
+    )
+
+
 def _read_jsonl(path):
     return [json.loads(line) for line in path.read_text().splitlines() if line]
 
@@ -171,6 +185,7 @@ def _all_task_ids(for_solver_dir):
 class TestStandardize:
     def test_writes_index_mapper(self, staged_raw_dir):
         # Arrange
+        _stage_env_zips(staged_raw_dir, ["p1"])
         root = staged_raw_dir.parent
         # Act
         biomysterybench.standardize(
@@ -238,20 +253,74 @@ class TestStandardize:
         # Assert
         assert "biomysterybench/p1" in ids
 
-    def test_no_capsule_materialized_when_no_environment(self, staged_raw_dir):
-        # Arrange — no raw/data dir staged, so each task's data is null and
-        # no capsule is materialized (the mapper is written empty).
-        root = staged_raw_dir.parent
-        biomysterybench.standardize(
-            raw_dir=staged_raw_dir,
-            for_solver_dir=root / "for_solver",
-            eval_dir=root / "eval",
-        )
+    def test_only_problems_with_an_environment_get_a_capsule(self, staged_raw_dir):
+        # Arrange — p2 has no environment, so only p1 materializes.
+        _stage_env_zips(staged_raw_dir, ["p1"])
         # Act
-        index = _read_jsonl(root / "for_solver" / "index.jsonl")
-        capsule_dirs = list((root / "for_solver").glob("capsule-*"))
+        out = _standardize(staged_raw_dir)
         # Assert
-        assert index == [] and capsule_dirs == []
+        assert (
+            out["without_data"] == ["p2"]
+            and len(list((staged_raw_dir.parent / "for_solver").glob("capsule-*"))) == 1
+        )
+
+    def test_raises_when_no_problem_has_data(self, staged_raw_dir):
+        # Arrange — neither data/<id>.zip nor data.zip is staged (#124).
+        # Act
+        # Assert
+        with pytest.raises(FileNotFoundError, match="no problem data"):
+            _standardize(staged_raw_dir)
+
+    def test_raises_when_packed_archive_holds_no_listed_problem(self, staged_raw_dir):
+        # Arrange
+        _stage_packed_zip(staged_raw_dir, ["other"])
+        # Act
+        # Assert
+        with pytest.raises(FileNotFoundError, match="no problem data"):
+            _standardize(staged_raw_dir)
+
+    def test_packed_preview_gives_every_problem_a_capsule(self, staged_raw_dir):
+        # Arrange — the preview packs all problems in one data.zip (#124).
+        _stage_packed_zip(staged_raw_dir, ["p1", "p2"])
+        # Act
+        _standardize(staged_raw_dir)
+        # Assert
+        assert _all_task_ids(staged_raw_dir.parent / "for_solver") == {
+            "biomysterybench/p1",
+            "biomysterybench/p2",
+        }
+
+    def test_packed_preview_keeps_problems_apart(self, staged_raw_dir):
+        # Arrange
+        _stage_packed_zip(staged_raw_dir, ["p1", "p2"])
+        # Act
+        _standardize(staged_raw_dir)
+        inputs = [
+            (staged_raw_dir.parent / "for_solver" / c / "input/own.txt").read_text()
+            for c in ("capsule-001", "capsule-002")
+        ]
+        # Assert
+        assert inputs == ["data of p1", "data of p2"]
+
+    def test_packed_preview_rerun_keeps_the_same_archive_bytes(self, staged_raw_dir):
+        # Arrange
+        _stage_packed_zip(staged_raw_dir, ["p1", "p2"])
+        _standardize(staged_raw_dir)
+        archive = staged_raw_dir / "unpacked" / "p1.zip"
+        first = (archive.read_bytes(), archive.stat().st_mtime_ns)
+        # Act
+        _standardize(staged_raw_dir)
+        # Assert
+        assert (archive.read_bytes(), archive.stat().st_mtime_ns) == first
+
+    def test_per_problem_archive_wins_over_packed(self, staged_raw_dir):
+        # Arrange
+        _stage_packed_zip(staged_raw_dir, ["p1", "p2"])
+        _stage_env_zips(staged_raw_dir, ["p1"])
+        # Act
+        _standardize(staged_raw_dir)
+        # Assert
+        assert not (staged_raw_dir / "unpacked" / "p1.zip").exists()
 
     def test_environment_extracted_into_input_when_present(self, staged_raw_dir):
         # Arrange — stage raw/data/p1.zip so p1's capsule materializes.
@@ -315,6 +384,7 @@ class TestStandardize:
 
     def test_answers_carry_rubric(self, staged_raw_dir):
         # Arrange
+        _stage_env_zips(staged_raw_dir, ["p1"])
         root = staged_raw_dir.parent
         biomysterybench.standardize(
             raw_dir=staged_raw_dir,
@@ -329,6 +399,7 @@ class TestStandardize:
 
     def test_evaluate_py_written(self, staged_raw_dir):
         # Arrange
+        _stage_env_zips(staged_raw_dir, ["p1"])
         root = staged_raw_dir.parent
         # Act
         biomysterybench.standardize(
@@ -356,6 +427,7 @@ class TestStandardize:
 class TestEvaluatePyRubricMode:
     def test_rubric_mode_marks_tasks_for_grading(self, staged_raw_dir):
         # Arrange — rubric mode is not auto-scorable; each task is flagged.
+        _stage_env_zips(staged_raw_dir, ["p1"])
         root = staged_raw_dir.parent
         biomysterybench.standardize(
             raw_dir=staged_raw_dir,
