@@ -102,6 +102,35 @@ REFERENCES: Dict[str, Dict[str, Any]] = {
         ),
         "homepage": "http://yann.lecun.com/exdb/mnist/",
     },
+    "ninapro-db2-s1": {
+        "name": "NinaPro DB2, subject 1 (sparse forearm sEMG + accelerometers)",
+        "description": (
+            "One ZIP with three MATLAB files (exercises 1-3) of an intact "
+            "subject: emg (12 Delsys Trigno electrodes, 2 kHz), acc (36 "
+            "accelerometer axes), glove (22), inclin (2), force (exercise 3), "
+            "stimulus/restimulus and repetition labels."
+        ),
+        "url": "https://ninapro.hevs.ch/files/DB2_Preproc/DB2_s1.zip",
+        "filename": "DB2_s1.zip",
+        # Verified 2026-12-04 by downloading the URL above (anonymous HTTPS,
+        # no login or form); md5 d8dd07cb3a31b345bcaa13b0f3372bcc. The HES-SO
+        # file is a 2016 revision and differs from the 2014 Dryad copy.
+        "sha256": "299d04b7d2af3619e8b4682d52c12e952d89fc68c3e984086b7222fabb818490",
+        "size_bytes": 470_253_519,
+        "format": "zip of MATLAB v5 .mat",
+        "license": (
+            "CC0-1.0 per the Dryad record of the same dataset "
+            "(doi:10.5061/dryad.1k84r); the HES-SO page states no licence "
+            "and asks for citation"
+        ),
+        "citation": (
+            "Atzori, M., Gijsberts, A., Castellini, C., et al. (2014). "
+            "Electromyography data for non-invasive naturally-controlled "
+            "robotic hand prostheses. Scientific Data, 1, 140053. "
+            "doi:10.1038/sdata.2014.53"
+        ),
+        "homepage": "https://ninapro.hevs.ch/instructions/DB2.html",
+    },
 }
 
 
