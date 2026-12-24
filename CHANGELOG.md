@@ -1,7 +1,16 @@
 # Changelog
 
-## Unreleased
+All notable changes to this project will be documented in this file.
 
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.17.0] - 2026-12-25
+
+- **Behaviour change:** a catalog fetch that fails partway now raises `CatalogFetchError` instead of returning a short list; the records fetched so far are on `.partial`.
+- New reference file `ninapro-db2-s1` (NinaPro DB2 subject 1), pinned by URL, size and SHA-256 (#139).
 - Add `scitex-dataset api list [--format json|csv|md] [--strict]` (shared scitex-sdk command): the declared `/api/v1/dataset` operations, the MCP tools and the API normalization findings for each. Requires scitex-sdk >= 0.4.1.
 - The Dataset app opens on the public search, also inside a project; the project's datasets are at `project/` (#135).
 - The project page no longer shows a provenance provider as "ok" when it was not asked, and no longer lets providers read another store when the host has none for the project; it shows the host's reason instead (#135).
@@ -14,13 +23,6 @@
 - Fixed: OpenML uses `https://openml.org` and follows redirects. `www.openml.org` now answers 301, which raised on the first page. OpenML paging now goes in the path (`/data/list/limit/N/offset/M/status/S`). As query parameters, offset and limit were ignored: the server returned the full list on every request and the walk never finished. A server that ignores the limit now raises `CatalogFetchError` instead of looping.
 - Fixed: Zenodo sends at most 30 requests a minute, matching its anonymous limit, and retries 429/5xx answers with bounded backoff that honours `Retry-After`. Before this, a walk hit 429 at about page 31.
 - Fixed: OpenNeuro keeps going past partial GraphQL pages, where a broken dataset's draft comes back `null` with an error. The walk used to stop there, at 1,100 of 1,969 datasets. The result is flagged: `CatalogRecords.complete` is False, the server's messages are on `.errors`, and an `IncompleteCatalogWarning` is emitted. `modalities` is the lower-cased union of all modality fields.
-
-All notable changes to this project will be documented in this file.
-
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
-
-## [Unreleased]
 
 ## [0.16.0] - 2026-11-27
 
