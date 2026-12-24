@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- The Dataset app opens on the public search, also inside a project; the project's datasets are at `project/` (#135).
+- The project page no longer shows a provenance provider as "ok" when it was not asked, and no longer lets providers read another store when the host has none for the project; it shows the host's reason instead (#135).
+- A long button label in "Use in this project" no longer runs out of its button (#135).
+- The shared cache verifies checksums on reuse and downloads a changed file again. Cached files are hard-linked into projects, so an edit there used to change the shared copy unnoticed.
 - Fixed: BioMysteryBench preparation reads the preview's packed `data.zip` (one `<id>/` folder per problem) as well as `data/<id>.zip`; before, every preview task was written without data and without an error. It now raises when no problem has data, and lists problems without data in `without_data` (#124).
 - Export/replay portable checksum-and-size-pinned file manifests across data roots, with offline verification and preserved provenance.
 - Configure subprocess coverage declaratively via coverage.py `patch = ["subprocess"]`; `tests/conftest.py` no longer writes `.pth` files into site-packages or overwrites caller-owned coverage environment variables.

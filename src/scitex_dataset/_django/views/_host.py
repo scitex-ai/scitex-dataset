@@ -23,7 +23,6 @@ for the catalogue index), ``SCITEX_DATASET_CACHE_DIR`` (the shared cache) and
 from __future__ import annotations
 
 from functools import wraps
-from typing import Optional
 from urllib.parse import urlencode
 
 try:
@@ -38,7 +37,6 @@ try:
         authenticated_user,
         project_access,
         storage_budget,
-        store_access,
     )
     from scitex_sdk.ui.branding import shell_context
 except ImportError as exc:
@@ -184,25 +182,6 @@ def guarded_api(view):
             return error(exc.status, str(exc))
 
     return wrapper
-
-
-def record_store(request, access) -> Optional[dict]:
-    """The host's routing to the project's record store, when it keeps one.
-
-    A host without per-project stores answers ``CapabilityUnavailable``; the
-    providers then read the store they are configured with, which on such a
-    host IS the project's store.
-    """
-    try:
-        store = store_access(request, access.id)
-    except (CapabilityUnavailable, AccessError):
-        return None
-    return {
-        "tenant_id": str(store.tenant_id),
-        "dsn": store.dsn,
-        "project_scope": store.project_scope,
-        "owner_role": store.owner_role,
-    }
 
 
 def budget(request, access) -> dict:

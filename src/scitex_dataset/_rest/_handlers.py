@@ -70,21 +70,12 @@ def _username(call):
 
 
 def _record_store(call):
-    """The host's routing to the project's record store (provenance contract 1.1)."""
+    """``(routing, error)`` for the project's record store (provenance contract 1.1)."""
     if call.request is None:
-        return None
-    from scitex_sdk.host import AccessError, CapabilityUnavailable, store_access
+        return None, None
+    from .._django._record_store import host_record_store
 
-    try:
-        store = store_access(call.request, call.project.id)
-    except (AccessError, CapabilityUnavailable):
-        return None
-    return {
-        "tenant_id": str(store.tenant_id),
-        "dsn": store.dsn,
-        "project_scope": store.project_scope,
-        "owner_role": store.owner_role,
-    }
+    return host_record_store(call.request, call.project.id)
 
 
 # --- public datasets ----------------------------------------------------------
@@ -170,10 +161,12 @@ def _row(view: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def list_project_datasets(call):
+    record_store, record_store_error = _record_store(call)
     views = ops.project_datasets_list(
         call.project.root,
         store=_index_store(),
-        record_store=_record_store(call),
+        record_store=record_store,
+        record_store_error=record_store_error,
         cache=_cache(),
     )
     return _page([_row(v) for v in views], call)

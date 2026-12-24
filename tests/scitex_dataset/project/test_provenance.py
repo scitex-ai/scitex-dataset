@@ -154,6 +154,26 @@ def test_the_schema_rejects_a_record_without_a_script():
     assert not jsonschema.Draft202012Validator(schema).is_valid(answer)
 
 
+def test_a_provider_with_nothing_to_look_up_is_not_called_ok(tmp_path):
+    # Arrange
+    provider = StaticReaders()
+    # Act
+    result = readers_of(tmp_path, [], providers=[provider])
+    # Assert
+    assert (result["providers"][0]["status"], provider.asked) == ("not-asked", [])
+
+
+def test_a_project_without_a_record_store_never_reads_another_store(tmp_path):
+    # Arrange
+    provider = StaticReaders()
+    # Act
+    result = readers_of(
+        tmp_path, ["data/a.csv"], providers=[provider], store_error="no store yet"
+    )
+    # Assert
+    state = result["providers"][0]
+    assert (state["status"], state["error"], provider.asked) == ("error", "no store yet", [])
+
 # EOF
 
 

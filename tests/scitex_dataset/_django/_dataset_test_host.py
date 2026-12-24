@@ -20,10 +20,16 @@ names in :data:`STAFF` are operators.
 from __future__ import annotations
 
 from types import SimpleNamespace
+from uuid import UUID
 
 from scitex_sdk.app.api_exec import ApiCaller
 from scitex_sdk.app.api_serve import InMemoryIdempotencyStore
-from scitex_sdk.host import StorageBudget, StorageRefused
+from scitex_sdk.host import (
+    CapabilityUnavailable,
+    StorageBudget,
+    StorageRefused,
+    StoreAccess,
+)
 from scitex_sdk.ui.project_scope import ProjectEntry
 
 #: ``{project_id: {"root": Path, "roles": {username: "read" | "write"}}}``.
@@ -103,6 +109,27 @@ class RoleTableProjectStorage:
 
     def can_write(self, project_id, request):
         return _role(project_id, request) == "write"
+
+
+class PerProjectStores:
+    """A host with one record store per project: alpha has one, the others not."""
+
+    def store_access(self, project_id, request):
+        if project_id != "owner/alpha":
+            raise CapabilityUnavailable("Private store is not configured")
+        return StoreAccess(
+            tenant_id=UUID(int=7),
+            dsn="postgresql://store.invalid/alpha",
+            project_scope="owner/alpha",
+            owner_role="alpha_owner",
+        )
+
+
+class NoStores:
+    """A host with project stores that has none for any project yet."""
+
+    def store_access(self, project_id, request):
+        raise CapabilityUnavailable("Private store is not configured")
 
 
 class QuotaStorageGate:

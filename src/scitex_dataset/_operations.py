@@ -124,13 +124,17 @@ def cache_entries_get(dataset: str, *, store=None, cache=None) -> Dict[str, Any]
 
 
 def project_datasets_list(
-    project, *, store=None, record_store=None, cache=None
+    project, *, store=None, record_store=None, record_store_error=None, cache=None
 ) -> List[Dict[str, Any]]:
     """The public datasets the project at ``project`` uses (see ``project_datasets``)."""
     from .project import project_datasets
 
     return project_datasets(
-        project, store=store, record_store=record_store, cache=_cache(cache)
+        project,
+        store=store,
+        record_store=record_store,
+        record_store_error=record_store_error,
+        cache=_cache(cache),
     )["datasets"]
 
 

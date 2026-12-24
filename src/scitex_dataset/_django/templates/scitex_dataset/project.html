@@ -62,7 +62,7 @@
   {% if listing.provenance.providers %}
   <ul class="dataset-providers">
     {% for p in listing.provenance.providers %}
-    <li><strong>{{ p.name }}</strong>: {{ p.status }}{% if p.store_routed %} · reading this project's record store{% endif %}{% if p.error %} — <span class="dataset-hint">{{ p.error }}</span>{% endif %}</li>
+    <li><strong>{{ p.name }}</strong>: {% if p.status == "not-asked" %}installed, nothing to look up yet{% else %}{{ p.status }}{% endif %}{% if p.store_routed %} · reading this project's record store{% endif %}{% if p.error %} — <span class="dataset-hint">{{ p.error }}</span>{% endif %}</li>
     {% endfor %}
   </ul>
   {% else %}

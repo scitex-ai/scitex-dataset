@@ -240,6 +240,22 @@ class DatasetCache:
             entry["last_used_at"] = _now()
             _write_json(path, entry)
 
+    def _drop_damaged(self, key: str, version: Optional[str]) -> List[str]:
+        """Unlink cached files whose bytes changed; return their paths.
+
+        Cached files are hard-linked into projects, so an edit in one project
+        changes the shared bytes too. Unlinking frees the cache of them and
+        leaves the project's own copy as the user edited it.
+        """
+        files_dir = self.files_dir(key, version)
+        damaged = []
+        for item in self.read_entry(key, version)["files"]:
+            path = files_dir / item["path"]
+            if sha256_of(path) != item["sha256"]:
+                path.unlink()
+                damaged.append(item["path"])
+        return damaged
+
     def fetch(
         self, card: Dict[str, Any], progress: Optional[Progress] = None
     ) -> Dict[str, Any]:
@@ -254,9 +270,11 @@ class DatasetCache:
         report = progress or (lambda done, total, message: None)
         with self._locked(entry_dir):
             if self.status(card)["state"] == "cached":
-                self.touch(key, version)
-                report(1, 1, "already in the shared cache")
-                return self.read_entry(key, version)
+                if not self._drop_damaged(key, version):
+                    self.touch(key, version)
+                    report(1, 1, "already in the shared cache")
+                    return self.read_entry(key, version)
+                report(0, None, "a cached file has changed; downloading it again")
             files_dir = entry_dir / "files"
             files_dir.mkdir(parents=True, exist_ok=True)
             entry = {

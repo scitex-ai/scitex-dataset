@@ -123,18 +123,22 @@ def readers_of(
     providers: Optional[list] = None,
     *,
     store: Optional[Mapping] = None,
+    store_error: Optional[str] = None,
     sources: Optional[Mapping[str, Mapping]] = None,
 ) -> dict:
     """Ask every provider which scripts read ``paths`` (project-relative).
 
     ``providers`` defaults to the installed entry points; pass loaded
     provider objects to use specific ones. ``store`` is the host's routing to
-    the project's record store (see the module docstring); ``sources`` maps a
+    the project's record store (see the module docstring); ``store_error``
+    says why the host has none for this project, and then no provider is asked
+    (it would read a store that is not the project's). ``sources`` maps a
     path to the public dataset it belongs to and is echoed in the result.
     Returns::
 
         {"contract": CONTRACT_NAME, "contract_version": CONTRACT_VERSION,
-         "providers": [{"name", "status": "ok"|"error"|"incompatible",
+         "providers": [{"name", "status": "ok"|"error"|"incompatible"
+                                  |"not-asked" (there was no path to ask about),
                         "error", "store_routed": bool}],
          "readers": {path: [{"provider", "script", "run_id", "started_at", "status"}]},
          "sources": {path: {"key", "repository", "accession", "version",
@@ -187,9 +191,14 @@ def readers_of(
             )
             continue
         routed = store is not None and _minor(provider.contract_version) >= _STORE_MINOR
-        if not paths:
+        if store_error or not paths:
             result["providers"].append(
-                {"name": name, "status": "ok", "error": None, "store_routed": routed}
+                {
+                    "name": name,
+                    "status": "error" if store_error else "not-asked",
+                    "error": store_error or None,
+                    "store_routed": routed,
+                }
             )
             continue
         try:
