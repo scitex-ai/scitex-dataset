@@ -102,6 +102,19 @@ def test_mnist_idx_entry_pins_the_four_verified_idx_files():
     }
 
 
+def test_ninapro_db2_s1_entry_pins_the_official_hes_so_file():
+    # Arrange
+    entry = _ref.REFERENCES["ninapro-db2-s1"]
+    # Act
+    (pinned,) = _ref.reference_files(entry)
+    # Assert
+    assert (pinned["url"], pinned["sha256"][:12], pinned["size_bytes"]) == (
+        "https://ninapro.hevs.ch/files/DB2_Preproc/DB2_s1.zip",
+        "299d04b7d2af",
+        470_253_519,
+    )
+
+
 def test_multi_file_reference_fetches_one_record_per_file(
     tmp_path, loopback_server, loopback_payload_sha256
 ):
