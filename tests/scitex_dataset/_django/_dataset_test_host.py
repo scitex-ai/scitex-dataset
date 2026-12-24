@@ -35,7 +35,31 @@ GATE: dict = {}
 _LAST: dict = {}
 #: Personal access tokens: ``{token: (username, scopes)}``.
 TOKENS: dict = {}
-IDEMPOTENCY = InMemoryIdempotencyStore()
+
+
+class _ResettableIdempotencyStore:
+    """One stable store object whose contents :func:`reset` empties.
+
+    The SDK resolves ``SCITEX_API_IDEMPOTENCY_STORE`` once per setting value
+    and caches the object, so rebinding the module global would leave the
+    SDK holding the old store: keys reused across tests (``"r-1"``,
+    ``"f-1"``) then replay or answer 409 ``api.idempotency_mismatch``.
+    """
+
+    def __init__(self):
+        self.clear()
+
+    def clear(self):
+        self._inner = InMemoryIdempotencyStore()
+
+    def get(self, key):
+        return self._inner.get(key)
+
+    def put(self, key, digest, status, body):
+        self._inner.put(key, digest, status, body)
+
+
+IDEMPOTENCY = _ResettableIdempotencyStore()
 
 
 def _username(request):
@@ -130,11 +154,16 @@ def api_caller(request):
             return None
         name, scopes = found
         user = SimpleNamespace(
-            username=name, is_authenticated=True, is_staff=name in STAFF,
-            is_superuser=False, pk=name,
+            username=name,
+            is_authenticated=True,
+            is_staff=name in STAFF,
+            is_superuser=False,
+            pk=name,
         )
         request.user = user
-        return ApiCaller(user=user, scopes=tuple(scopes), via="token", token_id=header[7:12])
+        return ApiCaller(
+            user=user, scopes=tuple(scopes), via="token", token_id=header[7:12]
+        )
     user = getattr(request, "user", None)
     if not getattr(user, "is_authenticated", False):
         return None
@@ -142,8 +171,7 @@ def api_caller(request):
 
 
 def reset():
-    global IDEMPOTENCY
-    IDEMPOTENCY = InMemoryIdempotencyStore()
+    IDEMPOTENCY.clear()
     TOKENS.clear()
     PROJECTS.clear()
     STAFF.clear()
