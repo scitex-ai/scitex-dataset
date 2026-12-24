@@ -69,6 +69,7 @@ dev = [
     "django>=4.2",
     "scitex-sdk[gui]>=0.4.1",
     "jsonschema>=4.0",
+    "openapi-spec-validator>=0.8",
     "fastmcp>=2.0.0",
     "huggingface-hub>=0.20.0",
     "pre-commit>=3.5.0",
