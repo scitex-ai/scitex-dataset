@@ -12,7 +12,7 @@ import pytest
 from conftest import get
 from django.test import override_settings
 
-from scitex_dataset._record_store import host_record_store
+from scitex_dataset._django._record_store import host_record_store
 
 STORES = "_dataset_test_host.PerProjectStores"
 

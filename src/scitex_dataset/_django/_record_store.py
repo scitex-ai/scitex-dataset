@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# File: src/scitex_dataset/_record_store.py
+# File: src/scitex_dataset/_django/_record_store.py
 
 """The host's routing to a project's provenance record store."""
 
@@ -21,8 +21,11 @@ def host_record_store(request, project_id: str) -> Tuple[Optional[dict], Optiona
       ``(None, None)``. The store the providers are configured with IS the
       project's store there.
     """
-    from django.conf import settings
-    from scitex_sdk.host import AccessError, CapabilityUnavailable, store_access
+    try:
+        from django.conf import settings
+        from scitex_sdk.host import AccessError, CapabilityUnavailable, store_access
+    except ImportError:  # the server extra is absent: no host, no project stores
+        return None, None
 
     if not getattr(settings, "SCITEX_PROJECT_STORE", None):
         return None, None

@@ -20,7 +20,7 @@ except ImportError as exc:
         "Install the optional stack: pip install 'scitex-dataset[server]'"
     ) from exc
 
-from ..._record_store import host_record_store
+from .._record_store import host_record_store
 from ..._rest._handlers import begin_fetch
 from ...project import DatasetError, default_local_dir, project_datasets, record_dataset
 from ._host import (

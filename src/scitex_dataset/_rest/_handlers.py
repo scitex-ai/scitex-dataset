@@ -73,7 +73,7 @@ def _record_store(call):
     """``(routing, error)`` for the project's record store (provenance contract 1.1)."""
     if call.request is None:
         return None, None
-    from .._record_store import host_record_store
+    from .._django._record_store import host_record_store
 
     return host_record_store(call.request, call.project.id)
 
