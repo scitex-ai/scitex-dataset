@@ -52,6 +52,7 @@ def project_datasets(
     *,
     store=None,
     record_store=None,
+    record_store_error: Optional[str] = None,
     providers: Optional[list] = None,
     cache=None,
     with_readers: bool = True,
@@ -60,7 +61,8 @@ def project_datasets(
 
     ``store`` is the catalogue index (for metadata of recorded keys);
     ``record_store`` the host's routing to the project's provenance store,
-    passed to providers (contract 1.1). Returns::
+    passed to providers (contract 1.1); ``record_store_error`` why the host
+    has none for this project (the providers are then not asked). Returns::
 
         {"datasets": [view...], "provenance": {...}, "manifest_error": str|None}
 
@@ -138,9 +140,14 @@ def project_datasets(
         paths.extend(view_paths)
 
     provenance = {"providers": [], "readers": {}, "sources": sources}
-    if with_readers and paths:
+    if with_readers:
         provenance = readers_of(
-            root, paths, providers=providers, store=record_store, sources=sources
+            root,
+            paths,
+            providers=providers,
+            store=record_store,
+            store_error=record_store_error,
+            sources=sources,
         )
     for view in views.values():
         records = [
