@@ -53,6 +53,8 @@
 .dataset-use-form { display: grid; gap: 8px; }
 .dataset-use-form label { display: grid; gap: 4px; font-size: 0.875rem; }
 .dataset-use-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+/* A long label wraps in the narrow panel: let the button grow with it. */
+.dataset-use-actions .stx-button { height: auto; min-height: var(--button-height, 36px); padding-block: 6px; }
 .dataset-progress-bar { height: 8px; border-radius: 4px; background: var(--stx-border, rgba(127, 127, 127, 0.25)); overflow: hidden; }
 .dataset-progress-bar span { display: block; height: 100%; width: 2%; background: var(--stx-accent, #2563eb); transition: width 0.4s ease; }
 

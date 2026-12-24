@@ -24,8 +24,9 @@ Pipeline (raw → {for_solver, eval} contract — see :mod:`._base`):
    README — plus a root ``index.jsonl`` MAPPER of friendly_id ↔ native_id,
    no rubric) and an operator-side ``eval/answers.jsonl`` (carrying the
    rubric) + ``eval/evaluate.py``. A problem's ``data`` points at
-   ``data/<id>.zip`` when present (extracted into its ``capsule-NNN/
-   input/``), else ``null`` (no capsule materialized). An agent binds
+   ``data/<id>.zip``, or at its folder of the preview's packed
+   ``data.zip`` (extracted into its ``capsule-NNN/input/``), else ``null``
+   (no capsule materialized). An agent binds
    exactly one ``capsule-NNN/`` dir; ``eval`` is operator-only.
 
 NOTE on compute: the preview is small (~11 MB), the full set is multi-
@@ -36,6 +37,9 @@ CSV plus per-capsule archive extraction and safe to run anywhere.
 from __future__ import annotations
 
 import csv
+import io
+import os
+import zipfile
 from pathlib import Path
 
 from ._base import BenchmarkPaths, resolve_paths
@@ -75,6 +79,69 @@ DEFAULT_MODE = "rubric"
 # Subdir under raw_dir holding per-problem zipped environments.
 _DATA_SUBDIR = "data"
 
+# The preview ships every environment in ONE archive, a top-level ``<id>/``
+# folder per problem. Each folder is repacked as ``unpacked/<id>.zip``, apart
+# from ``data/`` so a derived archive is never mistaken for an upstream one.
+_PACKED_DATA = "data.zip"
+_UNPACKED_SUBDIR = "unpacked"
+
+
+def _repack_problem(packed: zipfile.ZipFile, rid: str, dest: Path) -> bool:
+    """Write the ``<rid>/`` members of ``packed`` to ``dest``; False if none.
+
+    The bytes depend only on the members (order, times and modes are fixed),
+    so a re-run leaves an unchanged archive alone and its checksum stays valid.
+    """
+    prefix = f"{rid}/"
+    members = [
+        info
+        for info in packed.infolist()
+        if info.filename.startswith(prefix) and not info.is_dir()
+    ]
+    if not members:
+        return False
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as out:
+        for info in sorted(members, key=lambda member: member.filename):
+            fixed = zipfile.ZipInfo(info.filename[len(prefix) :])
+            fixed.compress_type = zipfile.ZIP_DEFLATED
+            out.writestr(fixed, packed.read(info))
+    content = buffer.getvalue()
+    if not dest.is_file() or dest.read_bytes() != content:
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        part = dest.with_name(dest.name + ".part")
+        part.write_bytes(content)
+        os.replace(part, dest)
+    return True
+
+
+def _locate_environments(raw_dir: Path, ids: list[str]) -> dict[str, str]:
+    """Map problem id to its archive, relative to ``raw_dir`` (#124).
+
+    ``data/<id>.zip`` (full set) wins; otherwise the ``<id>/`` folder of the
+    packed ``data.zip`` (preview) is used. Raises when neither layout holds
+    data for any problem, instead of writing tasks without data.
+    """
+    found = {
+        rid: f"./{_DATA_SUBDIR}/{rid}.zip"
+        for rid in ids
+        if (raw_dir / _DATA_SUBDIR / f"{rid}.zip").is_file()
+    }
+    packed_path = raw_dir / _PACKED_DATA
+    if packed_path.is_file():
+        with zipfile.ZipFile(packed_path) as packed:
+            for rid in ids:
+                dest = raw_dir / _UNPACKED_SUBDIR / f"{rid}.zip"
+                if rid not in found and _repack_problem(packed, rid, dest):
+                    found[rid] = f"./{_UNPACKED_SUBDIR}/{rid}.zip"
+    if ids and not found:
+        raise FileNotFoundError(
+            f"biomysterybench: no problem data under {raw_dir}: expected "
+            f"{_DATA_SUBDIR}/<id>.zip or {_PACKED_DATA} with <id>/ folders. "
+            "Did download(...) finish?"
+        )
+    return found
+
 
 # ---------------------------------------------------------------------------
 # Standardize — pure-Python, network-free.
@@ -95,9 +162,10 @@ def standardize(
 
     Each CSV row becomes one leak-safe task (``{task_id, benchmark,
     prompt, data}``) + one answer (``{rubric}``). A task's ``data``
-    points at ``data/<id>.zip`` when that environment exists under
-    ``raw/data``, else ``null``. The rubric stays in operator-only
-    ``eval/answers.jsonl``.
+    points at ``data/<id>.zip`` or, for the preview's packed ``data.zip``,
+    at ``unpacked/<id>.zip``; a problem in neither has ``null`` and is
+    listed in ``without_data``. Raises ``FileNotFoundError`` when no problem
+    has data. The rubric stays in operator-only ``eval/answers.jsonl``.
 
     ``for_solver`` is written in the PER-CAPSULE shape: one self-contained
     ``capsule-NNN/`` dir per problem that ships a ``data/<id>.zip``
@@ -119,36 +187,30 @@ def standardize(
             "Did you run download(...)?"
         )
 
-    data_dir = raw_dir / _DATA_SUBDIR
+    with src.open("r", encoding="utf-8", newline="") as fh_in:
+        rows = list(csv.DictReader(fh_in))
+    environments = _locate_environments(raw_dir, [row["id"] for row in rows])
     tasks: list[dict] = []
     answers: list[dict] = []
-    with src.open("r", encoding="utf-8", newline="") as fh_in:
-        reader = csv.DictReader(fh_in)
-        for row in reader:
-            rid = row["id"]
-            task_id = f"biomysterybench/{rid}"
-            zip_path = data_dir / f"{rid}.zip"
-            tasks.append(
-                {
-                    "task_id": task_id,
-                    "benchmark": BENCHMARK,
-                    "prompt": row["question"],
-                    "data": f"./data/{rid}.zip" if zip_path.exists() else None,
-                }
+    for row in rows:
+        rid = row["id"]
+        task_id = f"biomysterybench/{rid}"
+        tasks.append(
+            {
+                "task_id": task_id,
+                "benchmark": BENCHMARK,
+                "prompt": row["question"],
+                "data": environments.get(rid),
+            }
+        )
+        rubric = row.get(ORACLE_FIELD)
+        if not isinstance(rubric, str) or not rubric.strip():
+            # Refuse loudly instead of writing an ungradeable reference.
+            raise ValueError(
+                f"biomysterybench: {src.name} row {rid!r}: reference column "
+                f"{ORACLE_FIELD!r} is missing or empty"
             )
-            rubric = row.get(ORACLE_FIELD)
-            if not isinstance(rubric, str) or not rubric.strip():
-                # Refuse loudly instead of writing an ungradeable reference.
-                raise ValueError(
-                    f"biomysterybench: {src.name} row {rid!r}: reference column "
-                    f"{ORACLE_FIELD!r} is missing or empty"
-                )
-            answers.append(
-                {
-                    "task_id": task_id,
-                    "answer": {REFERENCE_FIELD: rubric},
-                }
-            )
+        answers.append({"task_id": task_id, "answer": {REFERENCE_FIELD: rubric}})
 
     fs = write_for_solver_per_capsule(
         for_solver_dir=for_solver_dir,
@@ -170,6 +232,7 @@ def standardize(
         "eval": ev,
         "sources": sr,
         "n_tasks": len(tasks),
+        "without_data": [r["id"] for r in rows if r["id"] not in environments],
         "default_mode": DEFAULT_MODE,
     }
 

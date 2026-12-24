@@ -20,6 +20,7 @@ except ImportError as exc:
         "Install the optional stack: pip install 'scitex-dataset[server]'"
     ) from exc
 
+from .._record_store import host_record_store
 from ..._rest._handlers import begin_fetch
 from ...project import DatasetError, default_local_dir, project_datasets, record_dataset
 from ._host import (
@@ -30,7 +31,6 @@ from ._host import (
     guarded_page,
     index_store,
     page_access,
-    record_store,
     render,
 )
 from ._public import card_or_404
@@ -43,10 +43,12 @@ def project_page(request):
     access = page_access(request)
     if access is None:
         return HttpResponseRedirect(reverse("scitex_dataset:search"))
+    record_store, record_store_error = host_record_store(request, access.id)
     listing = project_datasets(
         access.root,
         store=index_store(),
-        record_store=record_store(request, access),
+        record_store=record_store,
+        record_store_error=record_store_error,
         cache=dataset_cache(),
     )
     return render(
