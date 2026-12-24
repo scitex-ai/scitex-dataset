@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The Dataset app opens on the public search, also inside a project; the project's datasets are at `project/` (#135).
+- The shared cache verifies checksums on reuse and downloads a changed file again. Cached files are hard-linked into projects, so an edit there used to change the shared copy unnoticed.
 - Export/replay portable checksum-and-size-pinned file manifests across data roots, with offline verification and preserved provenance.
 - Configure subprocess coverage declaratively via coverage.py `patch = ["subprocess"]`; `tests/conftest.py` no longer writes `.pth` files into site-packages or overwrites caller-owned coverage environment variables.
 
