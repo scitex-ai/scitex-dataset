@@ -1,37 +1,35 @@
 ---
 description: |
   [TOPIC] Quick start
-  [DETAILS] Smallest example — search across all sources, fetch from OpenNeuro, sort by downloads.
+  [DETAILS] Smallest examples — fetch from OpenNeuro and filter; search the index by words.
 tags: [scitex-dataset-quick-start]
 ---
 
 # Quick Start
 
-## Search all sources
+## Fetch, filter and rank
+
+A fetch returns the records of the source. `format_dataset` gives them the common
+fields that the filter reads.
 
 ```python
-from scitex_dataset import search_datasets
+from scitex_dataset import filter_results, format_dataset, openneuro_fetch
 
-results = search_datasets("EEG epilepsy")
-for ds in results:
-    print(f"{ds.id}: {ds.title}")
+records = [format_dataset(r) for r in openneuro_fetch(max_datasets=200)]
+for ds in filter_results(records, modality="eeg", min_subjects=20, limit=5):
+    print(ds["id"], ds["name"], ds["n_subjects"])
 ```
 
-## Fetch from a specific source
+## Search the index by words
 
 ```python
-from scitex_dataset import fetch_datasets, fetch_all_datasets
+from scitex_dataset import db_search
 
-eeg = fetch_datasets(query="resting state EEG")     # OpenNeuro
-all_ds = fetch_all_datasets()                       # cached locally
+for ds in db_search("EEG epilepsy", limit=5):
+    print(ds["id"], ds["name"])
 ```
 
-## Sort
-
-```python
-from scitex_dataset import sort_datasets
-top = sort_datasets(results, by="downloads")
-```
+The index must exist first: `scitex-dataset db build`.
 
 ## CLI
 

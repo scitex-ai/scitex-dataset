@@ -60,10 +60,10 @@
 flowchart LR
     Q["query<br/>'eeg motor imagery'"] --> A["scitex_dataset"]
     A --> N["neuroscience/<br/>openneuro · dandi · physionet"]
-    A --> B["biology/<br/>geo · figshare · zenodo"]
+    A --> B["biology/<br/>geo"]
     A --> M["medical/<br/>clinicaltrials.gov"]
     A --> P["pharmacology/<br/>chembl · moleculenet"]
-    A --> G["general/<br/>huggingface · openml"]
+    A --> G["general/<br/>zenodo · figshare · openml · huggingface"]
     N & B & M & P & G --> F["filter_results()"]
     F --> D["shared SciTeX store<br/>(database.py)"]
     D --> O["DataFrame · JSON · download"]
@@ -160,6 +160,7 @@ exposes a `<source>_fetch(query, ...)` entry point registered in
 
 ```python
 from scitex_dataset import (
+    format_dataset,
     openneuro_fetch, dandi_fetch, huggingface_search,
     filter_results, list_sources,
     db_build, db_search,
@@ -167,7 +168,7 @@ from scitex_dataset import (
 
 # 1) Fetch from any catalog source — every <src>_fetch alias is 1:1
 #    with the dataset_<src>_fetch MCP tool.
-records = openneuro_fetch(max_datasets=100)
+records = [format_dataset(r) for r in openneuro_fetch(max_datasets=100)]
 
 # 2) Filter + rank in memory.
 top = filter_results(

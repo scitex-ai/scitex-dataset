@@ -9,21 +9,11 @@ tags: [scitex-dataset-quick-start, scitex-dataset]
 # Quick Start
 
 ```python
-from scitex_dataset import search_datasets, fetch_datasets
+from scitex_dataset import filter_results, format_dataset, openneuro_fetch
 
-# Search across all sources
-results = search_datasets("EEG epilepsy")
-for ds in results:
-    print(f"{ds.id}: {ds.title}")
-
-# Fetch from OpenNeuro
-datasets = fetch_datasets(query="resting state EEG")
-
-# Fetch all datasets (cached locally)
-from scitex_dataset import fetch_all_datasets
-all_ds = fetch_all_datasets()
-
-# Sort results
-from scitex_dataset import sort_datasets
-sorted_ds = sort_datasets(results, by="downloads")
+records = [format_dataset(r) for r in openneuro_fetch(max_datasets=200)]
+for ds in filter_results(records, modality="eeg", min_subjects=20, limit=5):
+    print(ds["id"], ds["name"], ds["n_subjects"])
 ```
+
+More: [02_quick-start.md](02_quick-start.md).

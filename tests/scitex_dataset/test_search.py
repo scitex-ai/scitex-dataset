@@ -5,6 +5,8 @@
 
 """Tests for search functionality."""
 
+import pytest
+
 from scitex_dataset import search_datasets, sort_datasets
 
 SAMPLE_DATASETS = [
@@ -177,3 +179,12 @@ def test_sort_by_n_subjects_ascending_places_highest_last():
 
 
 # EOF
+
+
+def test_search_datasets_refuses_words_instead_of_records():
+    # Arrange
+    words = "EEG epilepsy"
+    # Act
+    # Assert
+    with pytest.raises(TypeError, match="db_search"):
+        search_datasets(words)
