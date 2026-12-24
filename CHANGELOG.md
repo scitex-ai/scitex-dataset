@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- CI: the tests run on GitHub's own machines when the organization
+  variable `CI_CHECKS_RUNS_ON` says so. Releases stay on our runners.
+
 ## [0.17.0] - 2026-12-25
 
 - **Behaviour change:** a catalog fetch that fails partway now raises `CatalogFetchError` instead of returning a short list; the records fetched so far are on `.partial`.
