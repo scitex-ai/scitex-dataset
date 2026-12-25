@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.17.1] - 2026-12-25
+
 - Fixed: `openneuro_fetch(max_datasets=30)` returned a whole page of 100 records; it returns 30.
 - Fixed: `search_datasets("words")` returned the words themselves. It raises `TypeError` and names `db_search`.
 - Fixed: `scitex-dataset general reference list` stopped at the entry with several files (`KeyError`).

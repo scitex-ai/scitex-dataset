@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_dataset.general.figshare &mdash; scitex-dataset v0.17.0</title>
+  <title>scitex_dataset.general.figshare &mdash; scitex-dataset v0.17.1</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -13,7 +13,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=0c3dd48d"></script>
+      <script src="../../../_static/documentation_options.js?v=a8455094"></script>
       <script src="../../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -338,6 +338,8 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">httpx</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_dev.decorators</span><span class="w"> </span><span class="kn">import</span> <span class="n">supports_return_as</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">.._http</span><span class="w"> </span><span class="kn">import</span> <span class="n">CatalogFetchError</span>
+
 <span class="n">FIGSHARE_API</span> <span class="o">=</span> <span class="s2">"https://api.figshare.com/v2"</span>
 
 
@@ -387,6 +389,12 @@
         <span class="n">json</span><span class="o">=</span><span class="n">params</span><span class="p">,</span>
         <span class="n">timeout</span><span class="o">=</span><span class="mi">60</span><span class="p">,</span>
     <span class="p">)</span>
+    <span class="k">if</span> <span class="n">response</span><span class="o">.</span><span class="n">status_code</span> <span class="o">==</span> <span class="mi">403</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">CatalogFetchError</span><span class="p">(</span>
+            <span class="s2">"figshare"</span><span class="p">,</span>
+            <span class="s2">"the server refused this client (HTTP 403). This is a rule of the "</span>
+            <span class="s2">"service, not a fault of the query; use https://figshare.com/search"</span><span class="p">,</span>
+        <span class="p">)</span>
     <span class="n">response</span><span class="o">.</span><span class="n">raise_for_status</span><span class="p">()</span>
     <span class="k">return</span> <span class="n">response</span><span class="o">.</span><span class="n">json</span><span class="p">()</span></div>
 
