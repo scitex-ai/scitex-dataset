@@ -15,6 +15,8 @@ from typing import Optional
 import httpx
 from scitex_dev.decorators import supports_return_as
 
+from .._http import CatalogFetchError
+
 FIGSHARE_API = "https://api.figshare.com/v2"
 
 
@@ -62,6 +64,12 @@ def fetch_datasets(
         json=params,
         timeout=60,
     )
+    if response.status_code == 403:
+        raise CatalogFetchError(
+            "figshare",
+            "the server refused this client (HTTP 403). This is a rule of the "
+            "service, not a fault of the query; use https://figshare.com/search",
+        )
     response.raise_for_status()
     return response.json()
 

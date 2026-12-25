@@ -48,6 +48,9 @@ from scitex_dataset.general import figshare
 datasets = figshare.fetch_all_datasets(query="biology")
 ```
 
+Figshare refused this client with HTTP 403 on 2026-12-25; the call then raises
+`CatalogFetchError`.
+
 ### OpenML — ML datasets / benchmarks
 ```python
 from scitex_dataset.general import openml

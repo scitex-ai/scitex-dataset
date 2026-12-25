@@ -64,6 +64,15 @@ def test_reference_list_human_output_names_mnist(cli_runner):
     assert "mnist" in result.output
 
 
+def test_reference_list_human_output_covers_every_entry(cli_runner):
+    # Arrange
+    args = ["general", "reference", "list"]
+    # Act
+    result = cli_runner.invoke(main, args)
+    # Assert
+    assert f"{len(_ref.REFERENCES)} reference file(s)" in result.output
+
+
 def test_reference_fetch_json_emits_verified_record(
     cli_runner, tmp_path, loopback_entry
 ):

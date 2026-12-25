@@ -191,7 +191,7 @@ def test_fetch_all_datasets_respects_max_datasets_cap_of_five():
     with _swap_httpx(stub):
         datasets = fetch_all_datasets(max_datasets=5)
     # Assert
-    assert len(datasets) >= 5
+    assert len(datasets) == 5
 
 
 def test_fetch_all_datasets_graphql_error_without_data_raises():

@@ -145,12 +145,13 @@ Each domain module exposes per-source modules with the standard
 
 ```python
 from scitex_dataset import (
+    format_dataset,
     openneuro_fetch, huggingface_search, filter_results, list_sources,
     db_build, db_search,
 )
 
 # 1) Fetch from any source via the alias.
-records = openneuro_fetch(max_datasets=200)
+records = [format_dataset(r) for r in openneuro_fetch(max_datasets=200)]
 
 # 2) Filter + rank in memory.
 top = filter_results(records, modality="eeg", min_subjects=20, sort_by="downloads", limit=10)

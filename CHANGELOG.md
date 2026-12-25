@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.17.1] - 2026-12-25
+
+- Fixed: `openneuro_fetch(max_datasets=30)` returned a whole page of 100 records; it returns 30.
+- Fixed: `search_datasets("words")` returned the words themselves. It raises `TypeError` and names `db_search`.
+- Fixed: `scitex-dataset general reference list` stopped at the entry with several files (`KeyError`).
+- A refusal by Figshare (HTTP 403) raises `CatalogFetchError` with the reason.
+- The quick start and the README examples run: records pass through `format_dataset` before a filter.
+- CI: the tests run on GitHub's own machines when the organization
+  variable `CI_CHECKS_RUNS_ON` says so. Releases stay on our runners.
+- CI: the release workflow also names its database service in `SCITEX_TEST_PG_DSN`.
+  The next scitex-dev takes a test server from that variable only.
+
 ## [0.17.0] - 2026-12-25
 
 - **Behaviour change:** a catalog fetch that fails partway now raises `CatalogFetchError` instead of returning a short list; the records fetched so far are on `.partial`.

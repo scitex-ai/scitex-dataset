@@ -107,6 +107,7 @@ jobs:
             exit 1
           fi
           printf 'SCITEX_STORE_DSN=postgresql://scitex:scitex@127.0.0.1:%s/scitex\n' "$POSTGRES_SERVICE_PORT" >> "$GITHUB_ENV"
+          printf 'SCITEX_TEST_PG_DSN=postgresql://scitex:scitex@127.0.0.1:%s/scitex\n' "$POSTGRES_SERVICE_PORT" >> "$GITHUB_ENV"
       - name: Install the complete test profile
         env:
           RELEASE_TEST_PYTHON: ${{ matrix.python-version }}
