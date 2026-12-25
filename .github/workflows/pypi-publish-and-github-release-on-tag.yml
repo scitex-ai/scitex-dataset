@@ -46,10 +46,10 @@ jobs:
         image: postgres:16
         env:
           POSTGRES_USER: scitex
-          POSTGRES_PASSWORD: scitex
+          POSTGRES_PASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
           POSTGRES_DB: scitex
         ports:
-          - 5432
+          - '127.0.0.1::5432'
         options: >-
           --health-cmd "pg_isready -U scitex"
           --health-interval 5s
@@ -100,14 +100,15 @@ jobs:
       - name: Point the store at the owned service
         env:
           POSTGRES_SERVICE_PORT: ${{ job.services.postgres.ports['5432'] }}
+          POSTGRES_SERVICE_PASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
         run: |
           set -euo pipefail
           if ! [[ "${POSTGRES_SERVICE_PORT:-}" =~ ^[1-9][0-9]{0,4}$ ]] || (( POSTGRES_SERVICE_PORT > 65535 )); then
             echo '::error::Release PostgreSQL has no valid allocated port.' >&2
             exit 1
           fi
-          printf 'SCITEX_STORE_DSN=postgresql://scitex:scitex@127.0.0.1:%s/scitex\n' "$POSTGRES_SERVICE_PORT" >> "$GITHUB_ENV"
-          printf 'SCITEX_TEST_PG_DSN=postgresql://scitex:scitex@127.0.0.1:%s/scitex\n' "$POSTGRES_SERVICE_PORT" >> "$GITHUB_ENV"
+          printf 'SCITEX_STORE_DSN=postgresql://scitex:%s@127.0.0.1:%s/scitex\n' "$POSTGRES_SERVICE_PASSWORD" "$POSTGRES_SERVICE_PORT" >> "$GITHUB_ENV"
+          printf 'SCITEX_TEST_PG_DSN=postgresql://scitex:%s@127.0.0.1:%s/scitex\n' "$POSTGRES_SERVICE_PASSWORD" "$POSTGRES_SERVICE_PORT" >> "$GITHUB_ENV"
       - name: Install the complete test profile
         env:
           RELEASE_TEST_PYTHON: ${{ matrix.python-version }}

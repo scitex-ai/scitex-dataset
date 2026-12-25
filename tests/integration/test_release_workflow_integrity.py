@@ -70,6 +70,7 @@ def _run(tmp_path, script, **values):
         RELEASE_TEST_PYTHON="3.12",
         GITHUB_ENV=str(tmp_path / "github.env"),
         POSTGRES_SERVICE_PORT="32678",
+        POSTGRES_SERVICE_PASSWORD="ci-7-1",
     )
     environment.update(values)
     result = subprocess.run(
@@ -185,8 +186,8 @@ def test_allocated_service_port_is_the_only_exported_store(tmp_path):
     assert (result.returncode, calls, (tmp_path / "github.env").read_text()) == (
         0,
         [],
-        "SCITEX_STORE_DSN=postgresql://scitex:scitex@127.0.0.1:32678/scitex\n"
-        "SCITEX_TEST_PG_DSN=postgresql://scitex:scitex@127.0.0.1:32678/scitex\n",
+        "SCITEX_STORE_DSN=postgresql://scitex:ci-7-1@127.0.0.1:32678/scitex\n"
+        "SCITEX_TEST_PG_DSN=postgresql://scitex:ci-7-1@127.0.0.1:32678/scitex\n",
     )
 
 
