@@ -53,7 +53,7 @@ def search_datasets(
         >>> from scitex_dataset.search import search_datasets
         >>> raw = fetch_all_datasets(max_datasets=100)
         >>> datasets = [format_dataset(d) for d in raw]
-        >>> eeg_data = search_datasets(datasets, modality="eeg", min_subjects=20)
+        >>> mri_data = search_datasets(datasets, modality="mri", min_subjects=20)
     """
     if isinstance(datasets, str):
         raise TypeError(

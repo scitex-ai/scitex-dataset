@@ -172,7 +172,7 @@ records = [format_dataset(r) for r in openneuro_fetch(max_datasets=100)]
 
 # 2) Filter + rank in memory.
 top = filter_results(
-    records, modality="eeg", min_subjects=20,
+    records, modality="mri", min_subjects=20,
     sort_by="downloads", limit=10,
 )
 
@@ -244,7 +244,7 @@ AI agents can discover and query neuroscience datasets autonomously.
 
 | Tool | Description |
 |------|-------------|
-| `dataset_list_sources` | Enumerate the 11 supported sources |
+| `dataset_list_sources` | Enumerate the supported sources |
 | `dataset_filter_results` | Filter / rank fetched datasets in memory |
 | `dataset_<src>_fetch` | One per catalog source (10 total) |
 | `dataset_huggingface_fetch` / `_search` / `_info` / `_download_file` | HuggingFace family |
@@ -285,7 +285,7 @@ scitex-dev skills export --package scitex-dataset  # Export to Claude Code
 | `cli-reference` | CLI grammar, domains, flags, config precedence |
 | `mcp-tools` | MCP tools for AI agents |
 | `env-vars` | SCITEX_* environment variables |
-| `data-sources` | All 11 supported repositories |
+| `data-sources` | All supported repositories |
 
 </details>
 

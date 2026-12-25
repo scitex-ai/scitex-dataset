@@ -31,7 +31,7 @@ import scitex_dataset
 | `search_datasets(records, **filters)` | Filter an in-memory list |
 | `sort_datasets(records, by=...)` | Sort by `downloads`, `date`, … |
 | `filter_results(records, **filters, sort_by=...)` | Search + sort + slice (matches the ``dataset_filter_results`` MCP tool) |
-| `list_sources()` | Dict of the 11 supported sources (matches ``dataset_list_sources``) |
+| `list_sources()` | Dict of the supported sources (matches ``dataset_list_sources``) |
 
 ### Per-source `<src>_fetch` aliases
 
@@ -154,7 +154,7 @@ from scitex_dataset import (
 records = [format_dataset(r) for r in openneuro_fetch(max_datasets=200)]
 
 # 2) Filter + rank in memory.
-top = filter_results(records, modality="eeg", min_subjects=20, sort_by="downloads", limit=10)
+top = filter_results(records, modality="mri", min_subjects=20, sort_by="downloads", limit=10)
 
 # 3) Search HF Hub directly.
 hf_hits = huggingface_search("biology", limit=20)
