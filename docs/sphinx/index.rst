@@ -65,13 +65,15 @@ Python API:
 
 .. code-block:: python
 
-    from scitex_dataset import openneuro_fetch, filter_results, db_build, db_search
+    from scitex_dataset import (
+        db_build, db_search, filter_results, format_dataset, openneuro_fetch,
+    )
 
-    # Fetch from OpenNeuro
-    records = openneuro_fetch(max_datasets=100)
+    # Fetch from OpenNeuro, in the common shape that the filter reads
+    records = [format_dataset(r) for r in openneuro_fetch(max_datasets=100)]
 
     # Filter + rank in memory
-    top = filter_results(records, modality="eeg", min_subjects=20, sort_by="downloads", limit=10)
+    top = filter_results(records, modality="mri", min_subjects=20, sort_by="downloads", limit=10)
 
     # Build the full-text dataset index in the shared SciTeX store
     db_build()

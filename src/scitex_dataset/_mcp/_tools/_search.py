@@ -45,7 +45,7 @@ def register_search_tools(mcp) -> None:
 
     @mcp.tool()
     def list_sources() -> Dict[str, Any]:
-        """List every dataset repository scitex-dataset supports - use whenever the user asks "what sources are available?", "which scientific data hubs are covered?", or before calling a per-source fetcher. Returns the 11 supported sources (10 catalog + 1 on-demand HuggingFace) with URLs, formats, domain tags, and ``kind`` (``catalog`` vs ``ondemand``)."""
+        """List every dataset repository scitex-dataset supports - use whenever the user asks "what sources are available?", "which scientific data hubs are covered?", or before calling a per-source fetcher. Returns the supported sources (catalogs, on-demand HuggingFace, pinned reference files, agentic benchmarks) with URLs, formats, domain tags, and ``kind`` (``catalog``, ``ondemand``, ``reference``, ``agentic-bench``)."""
         from ..._sources import SOURCE_INFO
 
         return {"sources": SOURCE_INFO, "count": len(SOURCE_INFO)}

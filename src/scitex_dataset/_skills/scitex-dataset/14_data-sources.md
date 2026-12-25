@@ -1,7 +1,7 @@
 ---
 description: |
   [TOPIC] Data Sources
-  [DETAILS] All 11 supported repositories + the shared dataset index.
+  [DETAILS] All supported repositories + the shared dataset index.
 tags: [scitex-dataset-data-sources, scitex-dataset]
 ---
 

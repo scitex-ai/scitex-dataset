@@ -19,6 +19,7 @@ from pathlib import Path
 
 import click
 
+from .._http import CatalogFetchError
 from .._sources import DOMAIN_OF
 
 
@@ -66,7 +67,10 @@ def make_fetch_command(
         if verbose:
             click.echo(f"Fetching {label} from {source}...")
 
-        datasets = fetch_all_datasets(**kwargs)
+        try:
+            datasets = fetch_all_datasets(**kwargs)
+        except CatalogFetchError as exc:
+            raise click.ClickException(str(exc)) from exc
 
         if not datasets:
             click.echo("No datasets fetched", err=True)
@@ -83,6 +87,7 @@ def make_fetch_command(
                     name = ds.get("name", "")[:60]
                     click.echo(f"  {ds.get('id', '?')}: {name}")
             click.echo(f"Fetched {len(formatted)} {label}")
+            click.echo("Nothing was saved; -o FILE saves the records.", err=True)
 
     example = (
         f"\n\n\b\nExample:\n"

@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.17.2] - 2026-12-25
+
+- Fixed: the package holds its 14 skill pages again. They were missing in 0.17.0 and 0.17.1, so
+  `scitex-dataset skills list` was empty. The release now stops when a page is missing.
+- Fixed: a refused or failed `fetch` prints the reason in one line, not a traceback.
+- `fetch` without `-o` says that nothing was saved.
+- The examples that filter OpenNeuro records find something: the first records are MRI, not EEG. On two pages of the
+  documentation site and in the server instructions the records did not pass through `format_dataset`, so the filter
+  always gave an empty list.
+- The documentation no longer says "11 supported sources"; `list_sources()` gives the present ones.
+
 ## [0.17.1] - 2026-12-25
 
 - Fixed: `openneuro_fetch(max_datasets=30)` returned a whole page of 100 records; it returns 30.

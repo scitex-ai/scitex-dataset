@@ -75,12 +75,12 @@ scientific repositories:
 - physionet_fetch: Fetch PhysioNet databases
 - zenodo_fetch: Fetch Zenodo datasets
 - filter_results: Filter / rank fetched datasets in memory
-- list_sources: List the 11 supported sources
+- list_sources: List the supported sources
 - db_build / db_search / db_show_stats: Full-text dataset index in the shared store
 
 **Typical Workflow:**
-1. Fetch datasets: openneuro_fetch(max_datasets=100)
-2. Filter results: filter_results(datasets, modality="eeg", min_subjects=20)
+1. Fetch datasets: records = [format_dataset(r) for r in openneuro_fetch(max_datasets=100)]
+2. Filter results: filter_results(records, modality="mri", min_subjects=20)
 3. Or build the index: db_build() then db_search("alzheimer EEG")
 
 **Tips:**

@@ -10,7 +10,7 @@ tags: [scitex-dataset-mcp-tools, scitex-dataset]
 
 | Tool | Description |
 |------|-------------|
-| `dataset_list_sources` | List the 11 supported sources |
+| `dataset_list_sources` | List the supported sources |
 | `dataset_filter_results` | Filter / rank fetched datasets in memory |
 | `dataset_openneuro_fetch` | Fetch from OpenNeuro |
 | `dataset_dandi_fetch` | Fetch from DANDI |
