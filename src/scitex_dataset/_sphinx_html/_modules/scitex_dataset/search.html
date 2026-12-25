@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_dataset.search &mdash; scitex-dataset v0.17.1</title>
+  <title>scitex_dataset.search &mdash; scitex-dataset v0.17.2</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -13,7 +13,7 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=a8455094"></script>
+      <script src="../../_static/documentation_options.js?v=9fbddafe"></script>
       <script src="../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -378,7 +378,7 @@
 <span class="sd">        &gt;&gt;&gt; from scitex_dataset.search import search_datasets</span>
 <span class="sd">        &gt;&gt;&gt; raw = fetch_all_datasets(max_datasets=100)</span>
 <span class="sd">        &gt;&gt;&gt; datasets = [format_dataset(d) for d in raw]</span>
-<span class="sd">        &gt;&gt;&gt; eeg_data = search_datasets(datasets, modality="eeg", min_subjects=20)</span>
+<span class="sd">        &gt;&gt;&gt; mri_data = search_datasets(datasets, modality="mri", min_subjects=20)</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">datasets</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
         <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>

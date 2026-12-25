@@ -25,16 +25,16 @@ same name (under the ``dataset`` namespace).
 
     from scitex_dataset import (
         openneuro_fetch, dandi_fetch, huggingface_search,
-        filter_results, list_sources,
+        filter_results, format_dataset, list_sources,
         db_build, db_search,
     )
 
-    # 1) Fetch from a catalog source.
-    records = openneuro_fetch(max_datasets=200)
+    # 1) Fetch from a catalog source, in the common shape that the filter reads.
+    records = [format_dataset(r) for r in openneuro_fetch(max_datasets=200)]
 
     # 2) Filter + rank in memory.
     top = filter_results(
-        records, modality="eeg", min_subjects=20,
+        records, modality="mri", min_subjects=20,
         sort_by="downloads", limit=10,
     )
 

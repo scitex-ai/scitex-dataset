@@ -1,4 +1,4 @@
-"""Verify public documentation bytes in built artifacts before publication."""
+"""Verify documentation and skill page bytes in built artifacts before publication."""
 
 import json
 import pathlib
@@ -6,21 +6,31 @@ import tarfile
 import zipfile
 
 MARKERS = {".gitignore", ".buildinfo", ".nojekyll"}
+BUNDLES = {"_sphinx_html": "documentation", "_skills/scitex-dataset": "skill page"}
 
 
-def check(source_root, distribution_root):
-    root = pathlib.Path(source_root)
-    bundle = root / "src/scitex_dataset/_sphinx_html"
+def _read_bundle(bundle, label):
+    """Return the bytes of every public file of a source folder by relative name."""
     if bundle.is_symlink() or not bundle.is_dir():
-        raise ValueError("Source documentation directory is missing or symbolic")
+        raise ValueError(f"Source {label} directory is missing or symbolic")
     expected = {}
     for path in bundle.rglob("*"):
         if path.is_symlink():
-            raise ValueError("Symbolic documentation input is not admitted")
+            raise ValueError(f"Symbolic {label} input is not admitted")
         if path.is_file() and path.name not in MARKERS:
             expected[path.relative_to(bundle).as_posix()] = path.read_bytes()
     if not expected:
-        raise ValueError("No public source documentation was checked")
+        raise ValueError(f"No public source {label} was checked")
+    return expected
+
+
+def check(source_root, distribution_root):
+    package = pathlib.Path(source_root) / "src/scitex_dataset"
+    expected = {
+        (folder, name): content
+        for folder, label in BUNDLES.items()
+        for name, content in _read_bundle(package / folder, label).items()
+    }
     dist = pathlib.Path(distribution_root)
     wheels, archives = list(dist.glob("*.whl")), list(dist.glob("*.tar.gz"))
     if len(wheels) != 1 or len(archives) != 1:
@@ -28,27 +38,28 @@ def check(source_root, distribution_root):
     with zipfile.ZipFile(wheels[0]) as wheel:
         if len(wheel.namelist()) != len(set(wheel.namelist())):
             raise ValueError("Duplicate wheel members are not admitted")
-        for name, content in expected.items():
-            member = "scitex_dataset/_sphinx_html/" + name
+        for (folder, name), content in expected.items():
+            member = f"scitex_dataset/{folder}/{name}"
             if member not in wheel.namelist() or wheel.read(member) != content:
-                raise ValueError("Wheel documentation missing or changed: " + name)
+                raise ValueError(f"Wheel {BUNDLES[folder]} missing or changed: {name}")
     with tarfile.open(archives[0]) as archive:
         members = [member for member in archive.getmembers() if member.isfile()]
         names = [member.name for member in members]
         if len(names) != len(set(names)):
             raise ValueError("Duplicate source archive members are not admitted")
         by_path = {name.split("/", 1)[1]: name for name in names if "/" in name}
-        for name, content in expected.items():
-            member = "src/scitex_dataset/_sphinx_html/" + name
+        for (folder, name), content in expected.items():
+            member = f"src/scitex_dataset/{folder}/{name}"
             if (
                 member not in by_path
                 or archive.extractfile(by_path[member]).read() != content
             ):
                 raise ValueError(
-                    "Source archive documentation missing or changed: " + name
+                    f"Source archive {BUNDLES[folder]} missing or changed: {name}"
                 )
     return {
-        "public_docs_files": len(expected),
+        "public_docs_files": sum(folder == "_sphinx_html" for folder, _ in expected),
+        "skill_pages": sum(folder != "_sphinx_html" for folder, _ in expected),
         "wheel": wheels[0].name,
         "sdist": archives[0].name,
     }
