@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+SKILL_PAGE = ("_skills/scitex-dataset/SKILL.md", b"Dataset skill")
 ROOT = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location(
     "documentation_artifacts", ROOT / ".github/ci/check_documentation_artifacts.py"
@@ -29,19 +30,26 @@ def docs_tree(tmp_path):
         path = bundle / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data)
+    page = tmp_path / "src/scitex_dataset" / SKILL_PAGE[0]
+    page.parent.mkdir(parents=True)
+    page.write_bytes(SKILL_PAGE[1])
     dist = tmp_path / "dist"
     dist.mkdir()
     return tmp_path, dist, contents
 
 
-def _archives(dist, wheel_files, source_files):
+def _archives(dist, wheel_files, source_files, wheel_skills=True, source_skills=True):
+    wheel_files = {"_sphinx_html/" + k: v for k, v in wheel_files.items()}
+    source_files = {"_sphinx_html/" + k: v for k, v in source_files.items()}
+    wheel_files.update([SKILL_PAGE] if wheel_skills else [])
+    source_files.update([SKILL_PAGE] if source_skills else [])
     with zipfile.ZipFile(dist / "scitex_dataset-0.8.3-py3-none-any.whl", "w") as wheel:
         for name, data in wheel_files.items():
-            wheel.writestr("scitex_dataset/_sphinx_html/" + name, data)
+            wheel.writestr("scitex_dataset/" + name, data)
     with tarfile.open(dist / "scitex_dataset-0.8.3.tar.gz", "w:gz") as source:
         for name, data in source_files.items():
             info = tarfile.TarInfo(
-                "scitex_dataset-0.8.3/src/scitex_dataset/_sphinx_html/" + name
+                "scitex_dataset-0.8.3/src/scitex_dataset/" + name
             )
             info.size = len(data)
             source.addfile(info, io.BytesIO(data))
@@ -92,6 +100,26 @@ def test_missing_source_copy_is_refused(docs_tree):
         error
         == "Source archive documentation missing or changed: _sources/index.rst.txt"
     )
+
+
+def test_wheel_without_skill_pages_is_refused(docs_tree):
+    # Arrange
+    root, dist, contents = docs_tree
+    _archives(dist, contents, contents, wheel_skills=False)
+    # Act
+    error = _rejection(root, dist)
+    # Assert
+    assert error == "Wheel skill page missing or changed: SKILL.md"
+
+
+def test_source_archive_without_skill_pages_is_refused(docs_tree):
+    # Arrange
+    root, dist, contents = docs_tree
+    _archives(dist, contents, contents, source_skills=False)
+    # Act
+    error = _rejection(root, dist)
+    # Assert
+    assert error == "Source archive skill page missing or changed: SKILL.md"
 
 
 def test_changed_wheel_bytes_are_refused(docs_tree):
