@@ -129,7 +129,10 @@ def test_release_uses_an_allocated_postgres_service():
     # Act
     service = workflow["jobs"]["test"]["services"]["postgres"]
     # Assert
-    assert (service["image"], service["ports"]) == ("postgres:16", [5432])
+    assert (service["image"], service["ports"]) == (
+        "postgres:16",
+        ["127.0.0.1::5432"],
+    )
 
 
 def test_release_store_handoff_reads_the_service_mapping():
