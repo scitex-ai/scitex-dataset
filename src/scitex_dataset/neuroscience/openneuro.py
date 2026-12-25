@@ -171,6 +171,7 @@ def fetch_all_datasets(
             logger.info(f"Fetched {len(all_datasets)} datasets...")
 
         if max_datasets and len(all_datasets) >= max_datasets:
+            all_datasets = all_datasets[:max_datasets]
             break
 
         if not page_info.get("hasNextPage"):

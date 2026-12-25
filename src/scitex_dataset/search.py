@@ -55,6 +55,11 @@ def search_datasets(
         >>> datasets = [format_dataset(d) for d in raw]
         >>> eeg_data = search_datasets(datasets, modality="eeg", min_subjects=20)
     """
+    if isinstance(datasets, str):
+        raise TypeError(
+            "search_datasets() filters a list of records. To search the dataset "
+            "index by words, use db_search(query)."
+        )
     results = datasets
 
     if modality:
