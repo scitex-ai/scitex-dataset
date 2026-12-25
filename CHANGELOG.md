@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Fixed: GIN annex pointer files whose key ends in a file extension (`MD5E-...edf`,
+  `SHA256E-...nii.gz`) are recognised as pointers and fetched, not kept as small text files.
+
 ## [0.17.2] - 2026-12-25
 
 - Fixed: the package holds its 14 skill pages again. They were missing in 0.17.0 and 0.17.1, so

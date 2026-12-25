@@ -67,7 +67,7 @@ GIN_API_V1 = f"{GIN_HOST}/api/v1"
 #: We use the ``s<bytes>`` prefix as ground-truth declared file size.
 _ANNEX_POINTER_RE = re.compile(
     r"^/annex/objects/(?P<backend>[A-Z0-9]+)"
-    r"-s(?P<size>\d+)--(?P<key>[0-9a-f]+)$"
+    r"-s(?P<size>\d+)--(?P<key>[0-9a-f]+)(?:\.[A-Za-z0-9_-]+)*$"
 )
 
 __all__ = [
