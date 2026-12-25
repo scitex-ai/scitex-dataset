@@ -431,3 +431,26 @@ def test_list_sources_marks_gin_kind_as_catalog():
     info = list_sources()
     # Assert
     assert info["sources"]["gin"]["kind"] == "catalog"
+
+
+def test_parse_annex_pointer_recognises_key_with_file_extension(tmp_path):
+    # Arrange
+    pointer = tmp_path / "sub-02.edf"
+    pointer.write_text(
+        "/annex/objects/MD5E-s1000000--d41d8cd98f00b204e9800998ecf8427e.edf\n"
+    )
+    # Act
+    parsed = _gin_mod._parse_annex_pointer(pointer)
+    # Assert
+    assert parsed == ("d41d8cd98f00b204e9800998ecf8427e", 1000000)
+
+
+def test_compound_annex_extension(tmp_path):
+    # Arrange
+    pointer = tmp_path / "scan.nii.gz"
+    key = "ab" * 32
+    pointer.write_text(f"/annex/objects/SHA256E-s42--{key}.nii.gz\n")
+    # Act
+    parsed = _parse_annex_pointer(pointer)
+    # Assert
+    assert parsed == (key, 42)

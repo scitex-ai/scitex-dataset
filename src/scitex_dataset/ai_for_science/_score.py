@@ -132,7 +132,7 @@ def score_numeric(values: list[float], reported: float) -> bool:
         return False
     if _to_float(reported) is None or any(_to_float(v) is None for v in values):
         raise ValueError("numeric comparison requires finite representable values")
-    if n == 1:
+    if all(v == values[0] for v in values):
         return is_close_sigfig(reported, values[0])
     mean = sum(values) / n
     var = sum((v - mean) ** 2 for v in values) / (n - 1)
@@ -417,7 +417,11 @@ def score_submission(
                 rec["malformed_kind"] = "invalid_numeric_answer"
             else:
                 try:
-                    ok = score_numeric(nums, rep)
+                    # Float coercion would lose trailing zeros on a text reference.
+                    if isinstance(sample, str) and all(v == sample for v in values):
+                        ok = is_close_sigfig(rep, sample)
+                    else:
+                        ok = score_numeric(nums, rep)
                 except (ArithmeticError, ValueError):
                     rec["verdict"] = "invalid_reference"
                     rec["reference_error_kind"] = "numeric_reference_arithmetic"

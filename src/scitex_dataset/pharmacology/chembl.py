@@ -21,7 +21,10 @@ from __future__ import annotations
 from typing import Optional
 
 import httpx as _httpx
+from httpx import HTTPError as _HTTPError
 from scitex_dev.decorators import supports_return_as
+
+from .._http import CatalogFetchError, send_with_retry
 
 CHEMBL_API = "https://www.ebi.ac.uk/chembl/api/data"
 
@@ -39,15 +42,17 @@ def fetch_datasets(
     offset: int = 0,
 ) -> dict:
     """Fetch a single page of assays from ChEMBL."""
-    response = _httpx.get(
-        f"{CHEMBL_API}/assay.json",
-        params={
-            "limit": limit,
-            "offset": offset,
-        },
-        timeout=30.0,
+    response = send_with_retry(
+        lambda: _httpx.get(
+            f"{CHEMBL_API}/assay.json",
+            params={
+                "limit": limit,
+                "offset": offset,
+            },
+            timeout=30.0,
+        ),
+        source="chembl",
     )
-    response.raise_for_status()
     return response.json()
 
 
@@ -64,14 +69,10 @@ def fetch_all_datasets(
     while True:
         try:
             result = fetch_datasets(limit=limit, offset=offset)
-        except _httpx.HTTPStatusError as exc:
-            if logger:
-                logger.error(f"HTTP Error: {exc}")
-            break
-        except _httpx.RequestError as exc:
-            if logger:
-                logger.error(f"Request Error: {exc}")
-            break
+        except (CatalogFetchError, _HTTPError, ValueError) as exc:
+            raise CatalogFetchError(
+                "chembl", f"offset {offset} failed: {exc}", partial=all_datasets
+            ) from exc
 
         assays = result.get("assays", [])
         meta = result.get("page_meta", {})

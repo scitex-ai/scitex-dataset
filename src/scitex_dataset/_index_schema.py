@@ -163,9 +163,8 @@ def _clean(value: Any) -> Any:
 def row_values(dataset: Dict[str, Any], source: str) -> Dict[str, Any]:
     """One fetched dataset, shaped for :data:`SCHEMA`.
 
-    The numeric defaults are zeros rather than ``None`` because the sort
-    keys are built on them: a dataset with no recorded download count
-    should rank at the bottom of "most downloaded", not vanish from it.
+    Leave missing subject counts null so range filters skip unknown sizes.
+    Download and view counts still default to zero for ranking.
     """
     dataset = _clean(dataset)
     return {
@@ -174,7 +173,7 @@ def row_values(dataset: Dict[str, Any], source: str) -> Dict[str, Any]:
         "name": dataset.get("name"),
         "created": dataset.get("created"),
         "modified": dataset.get("modified"),
-        "n_subjects": dataset.get("n_subjects", 0),
+        "n_subjects": dataset.get("n_subjects"),
         "size_gb": _size_gb(dataset),
         "downloads": dataset.get("downloads", 0),
         "views": dataset.get("views", 0),
