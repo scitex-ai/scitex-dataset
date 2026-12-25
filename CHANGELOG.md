@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- GIN downloads fetch locked git-annex files, and unresolved links prevent downloads and cache entries from being marked complete.
+- GIN recognizes unlocked annex pointers with single or compound file extensions such as `.edf` and `.nii.gz`.
+- Masking an answer preserves non-UTF-8 bytes and line endings. Prepare affected tasks again to restore lost characters and units.
+- Numeric scoring now allows half a unit in the last written digit of a single or repeated reference.
+- DANDI, ClinicalTrials.gov, ChEMBL, GEO and GIN retry transient page failures and report incomplete walks with earlier records on `CatalogFetchError.partial`.
+- Subject-count filters exclude records with missing or null counts and still match recorded zeros. Rebuild existing indexes to update missing counts.
+- Figshare retries temporary article detail failures, reports persistent errors and retains listing metadata omitted from successful replies.
+- Manifest versions and identifiers such as `1.10` and `007` stay strings when read back.
 - The test database of the release check listens on the local machine only and gets a new password
   for each run.
 

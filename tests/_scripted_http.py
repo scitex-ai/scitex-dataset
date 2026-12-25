@@ -22,7 +22,7 @@ Reply = tuple[int, dict, object]
 
 
 @contextmanager
-def scripted_server(replies: list[Reply]) -> Iterator[dict]:
+def scripted_server(replies: list[Reply], *, tls=None) -> Iterator[dict]:
     """Serve ``replies`` in order; yield ``{'url', 'hits', 'paths'}``."""
     queue = list(replies)
     state: dict = {"hits": 0, "paths": []}
@@ -40,6 +40,16 @@ def scripted_server(replies: list[Reply]) -> Iterator[dict]:
                 self.send_header(key, value)
             self.end_headers()
             self.wfile.write(payload)
+
+        def do_CONNECT(self):
+            # Answer HTTPS locally. Never forward the tunnel to another host.
+            if tls is None:
+                self.send_error(405)
+                return
+            self.send_response(200)
+            self.end_headers()
+            with tls.wrap_socket(self.connection, server_side=True) as conn:
+                Handler(conn, self.client_address, self.server)
 
         def do_GET(self):  # noqa: N802 - http.server API
             self._answer()

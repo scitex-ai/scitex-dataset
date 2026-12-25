@@ -40,6 +40,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Dict, Iterator, List, Optional
 
+from .._fetch_file import FetchError
 from ..catalog import human_size
 from ..project._paths import sha256_of, slug
 
@@ -396,7 +397,15 @@ def _download_pinned(
 
 
 def _checksum_tree(files_dir: Path, report: Progress) -> List[dict]:
-    paths = sorted(p for p in files_dir.rglob("*") if p.is_file())
+    paths = []
+    for path in files_dir.rglob("*"):
+        if ".git" in path.relative_to(files_dir).parts:
+            continue
+        if path.is_symlink() and not path.exists():
+            raise FetchError(f"unresolved link in download: {path}")
+        if path.is_file():
+            paths.append(path)
+    paths.sort()
     total = sum(p.stat().st_size for p in paths) or None
     done = 0
     out = []

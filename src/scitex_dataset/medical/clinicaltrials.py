@@ -22,7 +22,10 @@ from __future__ import annotations
 from typing import Optional
 
 import httpx as _httpx
+from httpx import HTTPError as _HTTPError
 from scitex_dev.decorators import supports_return_as
+
+from .._http import CatalogFetchError, send_with_retry
 
 CLINICALTRIALS_API = "https://clinicaltrials.gov/api/v2"
 
@@ -44,12 +47,14 @@ def fetch_datasets(
     if page_token:
         params["pageToken"] = page_token
 
-    response = _httpx.get(
-        f"{CLINICALTRIALS_API}/studies",
-        params=params,
-        timeout=30.0,
+    response = send_with_retry(
+        lambda: _httpx.get(
+            f"{CLINICALTRIALS_API}/studies",
+            params=params,
+            timeout=30.0,
+        ),
+        source="clinicaltrials",
     )
-    response.raise_for_status()
     return response.json()
 
 
@@ -65,14 +70,10 @@ def fetch_all_datasets(
     while True:
         try:
             result = fetch_datasets(page_token=page_token)
-        except _httpx.HTTPStatusError as exc:
-            if logger:
-                logger.error(f"HTTP Error: {exc}")
-            break
-        except _httpx.RequestError as exc:
-            if logger:
-                logger.error(f"Request Error: {exc}")
-            break
+        except (CatalogFetchError, _HTTPError, ValueError) as exc:
+            raise CatalogFetchError(
+                "clinicaltrials", f"page token {page_token!r} failed: {exc}", partial=all_datasets
+            ) from exc
 
         studies = result.get("studies", [])
         next_page_token = result.get("nextPageToken")

@@ -188,3 +188,32 @@ def test_search_datasets_refuses_words_instead_of_records():
     # Assert
     with pytest.raises(TypeError, match="db_search"):
         search_datasets(words)
+
+
+def test_unknown_subjects_excluded_from_upper_bound():
+    # Arrange
+    records = [{"id": "unknown"}, {"id": "empty", "n_subjects": 0}]
+    # Act
+    matches = search_datasets(records, max_subjects=5)
+    # Assert
+    assert matches == [records[1]]
+
+
+def test_unknown_subjects_excluded_from_lower_bound():
+    # Arrange
+    records = [{}, {"n_subjects": None}, {"n_subjects": 0}]
+    # Act
+    matches = search_datasets(records, min_subjects=0)
+    # Assert
+    assert matches == [records[2]]
+
+
+def test_index_preserves_unknown_subject_count():
+    # Arrange
+    from scitex_dataset._index_schema import row_values
+
+    records = [{"id": "1"}, {"id": "2", "n_subjects": 0}]
+    # Act
+    counts = [row_values(record, "dandi")["n_subjects"] for record in records]
+    # Assert
+    assert counts == [None, 0]

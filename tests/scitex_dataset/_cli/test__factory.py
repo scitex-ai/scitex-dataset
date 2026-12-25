@@ -35,7 +35,8 @@ def test_refused_fetch_prints_the_reason_without_a_traceback(fetch_figshare):
 
 def test_fetch_without_output_file_says_that_nothing_was_saved(fetch_figshare):
     # Arrange
-    replies = [(200, {}, [{"id": 1, "title": "a"}, {"id": 2, "title": "b"}])]
+    articles = [{"id": 1, "title": "a"}, {"id": 2, "title": "b"}]
+    replies = [(200, {}, articles), (200, {}, articles[0]), (200, {}, articles[1])]
     # Act
     result = fetch_figshare(replies)
     # Assert
@@ -44,7 +45,8 @@ def test_fetch_without_output_file_says_that_nothing_was_saved(fetch_figshare):
 
 def test_fetch_with_output_file_does_not_mention_it(fetch_figshare, tmp_path):
     # Arrange
-    replies = [(200, {}, [{"id": 1, "title": "a"}, {"id": 2, "title": "b"}])]
+    articles = [{"id": 1, "title": "a"}, {"id": 2, "title": "b"}]
+    replies = [(200, {}, articles), (200, {}, articles[0]), (200, {}, articles[1])]
     # Act
     result = fetch_figshare(replies, "-o", str(tmp_path / "records.json"))
     # Assert

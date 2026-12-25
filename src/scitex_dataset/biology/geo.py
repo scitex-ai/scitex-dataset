@@ -21,7 +21,10 @@ from __future__ import annotations
 from typing import Optional
 
 import httpx as _httpx
+from httpx import HTTPError as _HTTPError
 from scitex_dev.decorators import supports_return_as
+
+from .._http import CatalogFetchError, send_with_retry
 
 GEO_API = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
 
@@ -41,18 +44,20 @@ def fetch_datasets(
 ) -> dict:
     """Fetch a single page of datasets from GEO via NCBI E-utilities."""
     # Step 1: Search for GDS IDs
-    search_response = _httpx.get(
-        f"{GEO_API}/esearch.fcgi",
-        params={
-            "db": "gds",
-            "term": term,
-            "retstart": retstart,
-            "retmax": retmax,
-            "retmode": "json",
-        },
-        timeout=30.0,
+    search_response = send_with_retry(
+        lambda: _httpx.get(
+            f"{GEO_API}/esearch.fcgi",
+            params={
+                "db": "gds",
+                "term": term,
+                "retstart": retstart,
+                "retmax": retmax,
+                "retmode": "json",
+            },
+            timeout=30.0,
+        ),
+        source="geo",
     )
-    search_response.raise_for_status()
     search_data = search_response.json()
 
     id_list = search_data.get("esearchresult", {}).get("idlist", [])
@@ -62,16 +67,18 @@ def fetch_datasets(
         return {"results": [], "total": total_count}
 
     # Step 2: Fetch summaries for those IDs
-    summary_response = _httpx.get(
-        f"{GEO_API}/esummary.fcgi",
-        params={
-            "db": "gds",
-            "id": ",".join(id_list),
-            "retmode": "json",
-        },
-        timeout=30.0,
+    summary_response = send_with_retry(
+        lambda: _httpx.get(
+            f"{GEO_API}/esummary.fcgi",
+            params={
+                "db": "gds",
+                "id": ",".join(id_list),
+                "retmode": "json",
+            },
+            timeout=30.0,
+        ),
+        source="geo",
     )
-    summary_response.raise_for_status()
     summary_data = summary_response.json()
 
     results = []
@@ -97,14 +104,10 @@ def fetch_all_datasets(
     while True:
         try:
             result = fetch_datasets(retstart=retstart, retmax=retmax)
-        except _httpx.HTTPStatusError as exc:
-            if logger:
-                logger.error(f"HTTP Error: {exc}")
-            break
-        except _httpx.RequestError as exc:
-            if logger:
-                logger.error(f"Request Error: {exc}")
-            break
+        except (CatalogFetchError, _HTTPError, ValueError) as exc:
+            raise CatalogFetchError(
+                "geo", f"offset {retstart} failed: {exc}", partial=all_datasets
+            ) from exc
 
         datasets = result.get("results", [])
         total = result.get("total", 0)

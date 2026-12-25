@@ -144,7 +144,8 @@ def _yaml_scalar(value) -> str:
     if value is None:
         return "null"
     s = str(value)
-    if s == "" or any(ch in s for ch in " :#\"'\\\n\t"):
+    ambiguous = not isinstance(_parse_scalar(s), str)
+    if ambiguous or s == "" or any(ch in s for ch in " :#\"'\\\n\t"):
         escaped = s.replace("\\", "\\\\").replace('"', '\\"')
         return f'"{escaped}"'
     return s

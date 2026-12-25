@@ -22,7 +22,10 @@ from __future__ import annotations
 from typing import Optional
 
 import httpx as _httpx
+from httpx import HTTPError as _HTTPError
 from scitex_dev.decorators import supports_return_as
+
+from .._http import CatalogFetchError, send_with_retry
 
 DANDI_API = "https://api.dandiarchive.org/api"
 
@@ -41,18 +44,20 @@ def fetch_datasets(
     ordering: str = "-modified",
 ) -> dict:
     """Fetch a single page of dandisets from DANDI Archive."""
-    response = _httpx.get(
-        f"{DANDI_API}/dandisets/",
-        params={
-            "page": page,
-            "page_size": page_size,
-            "ordering": ordering,
-            "draft": "true",
-            "empty": "false",
-        },
-        timeout=30.0,
+    response = send_with_retry(
+        lambda: _httpx.get(
+            f"{DANDI_API}/dandisets/",
+            params={
+                "page": page,
+                "page_size": page_size,
+                "ordering": ordering,
+                "draft": "true",
+                "empty": "false",
+            },
+            timeout=30.0,
+        ),
+        source="dandi",
     )
-    response.raise_for_status()
     return response.json()
 
 
@@ -69,14 +74,10 @@ def fetch_all_datasets(
     while True:
         try:
             result = fetch_datasets(page=page, page_size=page_size)
-        except _httpx.HTTPStatusError as exc:
-            if logger:
-                logger.error(f"HTTP Error: {exc}")
-            break
-        except _httpx.RequestError as exc:
-            if logger:
-                logger.error(f"Request Error: {exc}")
-            break
+        except (CatalogFetchError, _HTTPError, ValueError) as exc:
+            raise CatalogFetchError(
+                "dandi", f"page {page} failed: {exc}", partial=all_datasets
+            ) from exc
 
         results = result.get("results", [])
         if not results:
