@@ -16,7 +16,7 @@ fields that the filter reads.
 from scitex_dataset import filter_results, format_dataset, openneuro_fetch
 
 records = [format_dataset(r) for r in openneuro_fetch(max_datasets=200)]
-for ds in filter_results(records, modality="eeg", min_subjects=20, limit=5):
+for ds in filter_results(records, modality="mri", min_subjects=20, limit=5):
     print(ds["id"], ds["name"], ds["n_subjects"])
 ```
 

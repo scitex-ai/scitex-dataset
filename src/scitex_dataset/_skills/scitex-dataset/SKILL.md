@@ -88,7 +88,7 @@ catalog records; it does not take a dataset ID as a positional argument.
 
 | Tool | Description |
 |------|-------------|
-| `dataset_list_sources` | Enumerate the 11 supported sources |
+| `dataset_list_sources` | Enumerate the supported sources |
 | `dataset_search` | Filter + rank an in-memory list of fetched datasets |
 | `dataset_openneuro_fetch` | Fetch BIDS metadata from OpenNeuro |
 | `dataset_dandi_fetch` | Fetch NWB metadata from DANDI Archive |
