@@ -317,12 +317,15 @@ def _mask_value_leaks(input_dir: Path, values: list[object]) -> list[str]:
             try:
                 if p.stat().st_size > 5_000_000:
                     continue
-                text = p.read_text(errors="ignore")
+                # surrogateescape carries every byte that is not UTF-8 through
+                # to the write below. ``errors="ignore"`` deleted them, so a
+                # Latin-1 "10 \xb5g" came back as "10 g" once a value was masked.
+                text = p.read_text(encoding="utf-8", errors="surrogateescape")
             except OSError:  # pragma: no cover - read race
                 continue
             new, changed = _redact_text(text, nums, strs)
             if changed:
-                p.write_text(new, encoding="utf-8")
+                p.write_text(new, encoding="utf-8", errors="surrogateescape")
                 masked.append(str(p))
     return masked
 

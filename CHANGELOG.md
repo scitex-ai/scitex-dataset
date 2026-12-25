@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Fixed: hiding an answer value in a file of a prepared task no longer deletes the bytes of that file that are not
+  UTF-8. Since 0.9.0 a Latin-1 table lost them as soon as one value in it was redacted: `10 µg` came back as `10 g`,
+  `José` as `Jos`. Score again: every run on a task whose input held such a file, after preparing the task anew.
+
 ## [0.17.2] - 2026-12-25
 
 - Fixed: the package holds its 14 skill pages again. They were missing in 0.17.0 and 0.17.1, so
