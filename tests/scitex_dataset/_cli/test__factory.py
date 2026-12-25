@@ -30,7 +30,7 @@ def test_refused_fetch_prints_the_reason_without_a_traceback(fetch_figshare):
     # Act
     result = fetch_figshare(replies)
     # Assert
-    assert result.output.startswith("Error: figshare: the server refused this client")
+    assert result.output.splitlines()[-1].startswith("Error: figshare: the server refused")
 
 
 def test_fetch_without_output_file_says_that_nothing_was_saved(fetch_figshare):

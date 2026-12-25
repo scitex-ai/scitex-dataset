@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.17.2] - 2026-12-25
+
 - Fixed: the package holds its 14 skill pages again. They were missing in 0.17.0 and 0.17.1, so
   `scitex-dataset skills list` was empty. The release now stops when a page is missing.
 - Fixed: a refused or failed `fetch` prints the reason in one line, not a traceback.
