@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - GIN downloads fetch locked git-annex files, and unresolved links prevent downloads and cache entries from being marked complete.
 - GIN recognizes unlocked annex pointers with single or compound file extensions such as `.edf` and `.nii.gz`.
+- Preparing tasks lists every place where an answer was masked (`eval/masked_places.json`) and names, with a warning, the questions whose answer was a word inside a shipped program: masking may have made them unanswerable.
 - Masking an answer preserves non-UTF-8 bytes and line endings. Prepare affected tasks again to restore lost characters and units.
 - Numeric scoring now allows half a unit in the last written digit of a single or repeated reference.
 - DANDI, ClinicalTrials.gov, ChEMBL, GEO and GIN retry transient page failures and report incomplete walks with earlier records on `CatalogFetchError.partial`.
