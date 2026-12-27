@@ -119,7 +119,7 @@ def prepared(tmp_path):
             eval_dir=evaluation,
             answer_values={"t1": "wilcoxon_signed", "t2": 0.8732},
         )
-    return result, [str(w.message) for w in caught], evaluation
+    yield result, [str(w.message) for w in caught], evaluation
 
 
 def test_preparing_names_the_question_to_check(prepared):
