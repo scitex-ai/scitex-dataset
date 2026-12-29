@@ -54,6 +54,35 @@
 
 <p align="center"><sub><b>Table 1.</b> Supported data repositories. Each source is queried via its public API; no authentication required for metadata access.</sub></p>
 
+## Quick Start
+
+Filter an invented dataset catalogue by modality and number of subjects. The example does not fetch dataset files.
+
+```bash
+pip install scitex-dataset
+```
+
+Copy this into `example.py` and run `python example.py`.
+
+```python
+from scitex_dataset import filter_results
+
+catalogue = [
+    {"name": "Practice EEG", "primary_modality": "eeg", "n_subjects": 4},
+    {"name": "Practice MRI", "primary_modality": "mri", "n_subjects": 8},
+]
+matches = filter_results(catalogue, modality="eeg", min_subjects=2)
+print(matches[0]["name"])
+```
+
+It prints:
+
+```text
+Practice EEG
+```
+
+Tested with 0.17.2.
+
 ## Demo
 
 ```mermaid
