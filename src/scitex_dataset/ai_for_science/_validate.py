@@ -12,8 +12,9 @@ keeps the legacy optional reason behavior.
 Exact selected task membership is independent of scientific scoring. Public
 ``task.jsonl`` may optionally declare ``answer_type`` as ``json`` (default),
 ``number``, ``integer``, ``string``, ``boolean``, ``list`` or ``object``.
-Absent declarations accept any supported JSON answer; they do not imply that
-an answer is scientifically numeric. Types are never inferred from references.
+Without a declaration, any supported JSON answer is accepted unless a
+benchmark specifies a filename. SpreadsheetBench 2 Verified requires
+``output.xlsx`` for a non-null answer. Types are never inferred from references.
 
 This module does not load evaluator answers or import a scorer. Feedback
 contains public field/type requirements and task IDs, never answer values or
@@ -44,6 +45,8 @@ from pydantic import (
 )
 
 # Writer/schema constant only; NEVER import a scorer or reference reader here.
+from ._spreadsheetbench_contract import BENCHMARK as _SHEET_BENCHMARK
+from ._spreadsheetbench_contract import OUTPUT_NAME as _SHEET_OUTPUT
 from ._standardize import UNIFORM_SUBMISSION_SCHEMA
 
 _KNOWN_ITEM_KEYS = {"task_id", "answer", "reason"}
@@ -307,6 +310,12 @@ def validate_submission(
             if not (isinstance(reason, str) and reason.strip()):
                 label = task_id if isinstance(task_id, str) else path
                 errors.append(_err(f"{path}.reason", "missing_reason", f"question {label}: answer is null but has no reason — honest abstention requires a one-line reason", task_id=task_id if isinstance(task_id, str) else None))
+        elif benchmark == _SHEET_BENCHMARK and "answer" in item and item["answer"] != _SHEET_OUTPUT:
+            errors.append(_err(
+                f"{path}.answer", "invalid_workbook_name",
+                f"Use the submission filename {_SHEET_OUTPUT} or null with a reason.",
+                task_id=task_id if isinstance(task_id, str) else None,
+            ))
         elif "answer" in item and isinstance(task_id, str) and expected_answer_types and task_id in expected_answer_types:
             declared = expected_answer_types[task_id]
             adapter = _ANSWER_TYPES.get(declared) if isinstance(declared, str) else None
