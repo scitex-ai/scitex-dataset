@@ -113,3 +113,44 @@ score was defined. The host API defaults to `strict_oracle=True` and refuses
 malformed oracle records; explicitly disabling it is diagnostic mode, not
 oracle-integrity qualification. Source tests are not scientific benchmark
 results.
+
+## Prepare one CORE-Bench training project offline
+
+Use a fresh dataset root. Under `<root>/ai-for-science/corebench/raw/`, stage
+`dataset/core_train.json` and `capsules/<native-id>.tar.gz`. Use the exact
+`capsule_id` from the training manifest.
+Use a regular training manifest without symbolic or hard links. Keep
+the raw and dataset directories free of symbolic links.
+
+Call this function on the host with the dataset root and native ID.
+It reads only training records and requires no download or test manifest.
+
+```python
+import json
+from pathlib import Path
+
+from scitex_dataset.ai_for_science import corebench
+
+
+def prepare_training_project(root, native_id):
+    result = corebench.prepare(
+        dataset_root=root, train_only=True, skip_download=True, only=native_id
+    )
+    selected, = result["standardize"]["for_solver"]["materialized"]
+    solver = Path(selected)
+    tasks = (solver / "task.jsonl").read_text(encoding="utf-8").splitlines()
+    references = {json.loads(line)["task_id"]: [] for line in tasks}
+    answers = Path(result["paths"]["eval_dir"]) / "answers.jsonl"
+    with answers.open(encoding="utf-8") as stream:
+        for line in stream:
+            row = json.loads(line)
+            if row["task_id"] in references:
+                references[row["task_id"]].append(row)
+    return solver, references
+```
+
+Expose only the returned `solver` directory to the solver. Keep
+`references` on the host. The private answer file covers the full training
+catalog, including projects without a staged archive. The function selects
+the matching rows by task ID and keeps each reference run's metadata.
+Use a fresh output tree for another training-only preparation.
