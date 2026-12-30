@@ -29,13 +29,12 @@ def staged(tmp_path):
         manifest.write_text(json.dumps([record]))
         with tarfile.open(raw / "capsules" / f"{cid}.tar.gz", "w:gz") as archive:
             archive.add(script, arcname="code/main.py")
-    return paths
+    yield paths
 
 
-@pytest.mark.parametrize("entry", [corebench.standardize, corebench.build_inventory])
-@pytest.mark.parametrize("alias", ["symlink", "hardlink", "directory"])
-def test_train_only_rejects_aliased_manifest(staged, entry, alias):
-    # Arrange
+@pytest.fixture(params=["symlink", "hardlink", "directory"])
+def aliased_training(staged, request):
+    alias = request.param
     training = staged.raw_dir / "dataset/core_train.json"
     other = staged.raw_dir / "core_test.json"
     training.unlink()
@@ -47,6 +46,13 @@ def test_train_only_rejects_aliased_manifest(staged, entry, alias):
         training.symlink_to(other)
     else:
         training.hardlink_to(other)
+    return staged
+
+
+@pytest.mark.parametrize("entry", [corebench.standardize, corebench.build_inventory])
+def test_train_only_rejects_aliased_manifest(aliased_training, entry):
+    # Arrange
+    staged = aliased_training
     # Act
     run = partial(
         entry,
@@ -60,14 +66,20 @@ def test_train_only_rejects_aliased_manifest(staged, entry, alias):
         run()
 
 
-@pytest.mark.parametrize("source", ["missing", "invalid", "available"])
-def test_train_only_inventory_excludes_test_split(staged, source):
-    # Arrange
+@pytest.fixture(params=["missing", "invalid", "available"])
+def staged_test_split(staged, request):
+    source = request.param
     test_file = staged.raw_dir / "core_test.json"
     if source == "missing":
         test_file.unlink()
     elif source == "invalid":
         test_file.write_text("invalid JSON")
+    return staged
+
+
+def test_train_only_inventory_excludes_test_split(staged_test_split):
+    # Arrange
+    staged = staged_test_split
     # Act
     result = corebench.prepare(paths=staged, train_only=True, skip_download=True)
     # Assert
