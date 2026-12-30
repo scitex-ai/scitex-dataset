@@ -122,23 +122,42 @@ def _check_package(root, archive, category, item, friendly):
         _check_project(solver, private, Path(tmp), task_id)
 
 
-def test_verified_archive(tmp_path):
+def test_verified_archive_checksum():
+    # Arrange
+    path = Path(ARCHIVE)
+    # Act
+    with path.open("rb") as stream:
+        digest = _digest(stream)
+    # Assert
+    assert digest == ARCHIVE_SHA256
+
+
+@pytest.fixture
+def verified_path():
     path = Path(ARCHIVE)
     with path.open("rb") as stream:
-        assert _digest(stream) == ARCHIVE_SHA256
+        if _digest(stream) != ARCHIVE_SHA256:
+            pytest.fail("Unexpected release ZIP")
+    yield path
+
+
+def test_verified_archive_package_layout(tmp_path, verified_path):
+    # Arrange
+    path = verified_path
     with ZipFile(path) as archive:
         rows = sorted(
             (category, item["id"], item)
             for category in CATEGORY_COUNTS
             for item in json.loads(archive.read(f"{ROOT}/{category}/dataset.json"))
         )
-        assert len(rows) == 247
+        # Act
         batch = prepare_many(
             path,
             tmp_path / "batch",
             only=(f"{category}-{ident}" for category, ident, _ in rows),
         )
-        assert len(list(batch.iterdir())) == len(rows)
+        # Assert
+        assert len(list(batch.iterdir())) == len(rows) == 247
         for n, (category, ident, item) in enumerate(rows, 1):
             friendly = f"capsule-{n:03d}"
             _check_package(batch / friendly, archive, category, item, friendly)
