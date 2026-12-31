@@ -10,15 +10,25 @@ license/citation and extra fields such as checksum_basis. Destination paths are
 relative POSIX paths; original fetch records are not modified. URL accessibility
 and filesystem-specific filename constraints remain the caller's responsibility.
 
+**Before saving or sharing**, check each source URL and any extra fields.
+The manifest retains the full URL, including query parameters. Use a stable
+public URL for the same bytes when available. Keep signed links, credentials,
+private paths and personal identifiers out of shared manifests.
+
 ```python
 import json
 from scitex_dataset import create_file_manifest, replay_file_manifest
 
 manifest = create_file_manifest(records, "/data/original")
-# Persist with json.dumps(manifest); transport it independently of raw data.
-verified = replay_file_manifest(manifest, "/scratch/new-root")
-verified_offline = replay_file_manifest(manifest, "/scratch/new-root", offline=True)
+with open("original-manifest.json", "x", encoding="utf-8") as stream:
+    json.dump(manifest, stream, indent=2)
+verified = replay_file_manifest(manifest, "./new-root")
+verified_offline = replay_file_manifest(manifest, "./new-root", offline=True)
 ```
+
+Replay leaves the saved manifest unchanged. Each returned record describes
+the current call. When `cached` is true, `retrieved_at` is the verification
+time. Save replay results separately to preserve the original download time.
 
 All entries/paths are validated before writes. Absolute/parent traversal,
 Windows drive paths, duplicate destinations and symlink escapes are rejected.

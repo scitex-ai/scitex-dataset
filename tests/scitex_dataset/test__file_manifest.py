@@ -1,6 +1,8 @@
 """Real loopback HTTP and filesystem coverage for portable pinned manifests."""
 
 import json
+from copy import deepcopy
+from datetime import datetime
 
 import pytest
 
@@ -38,13 +40,21 @@ def attempt(call):
     return None
 
 
+def manifest_bytes(manifest):
+    # Exercise the standard JSON interchange format without extra metadata.
+    text = json.dumps(manifest)  # stx-allow: STX-IO006 (reason: JSON format test)
+    return text.encode()
+
+
 def test_export_has_relative_destination_and_metadata(
     tmp_path, loopback_server, loopback_payload_sha256
 ):
     # Arrange
     manifest, record = prepared(tmp_path, loopback_server, loopback_payload_sha256)
     # Act
-    entry = json.loads(json.dumps(manifest))["files"][0]
+    raw = manifest_bytes(manifest)
+    parsed = json.loads(raw)  # stx-allow: STX-IO006 (reason: JSON format test)
+    entry = parsed["files"][0]
     # Assert
     assert (
         entry["path"],
@@ -80,6 +90,40 @@ def test_offline_replay_does_not_use_http(
     result = replay_file_manifest(manifest, tmp_path / "dest", offline=True)
     # Assert
     assert (result[0]["cached"], loopback_server[1]["payload.bin"]) == (True, hits)
+
+
+def test_offline_replay_preserves_saved_download_record(
+    tmp_path, loopback_server, loopback_payload_sha256
+):
+    # Arrange
+    manifest, _ = prepared(tmp_path, loopback_server, loopback_payload_sha256)
+    # Use a historical timestamp so both calls can run in the same second.
+    original_time = "2000-01-01T00:00:00+00:00"
+    manifest["files"][0]["retrieved_at"] = original_time
+    saved = tmp_path / "original.json"
+    original = manifest_bytes(manifest)
+    saved.write_bytes(original)
+    # Act
+    (verified,) = replay_file_manifest(saved, tmp_path / "source", offline=True)
+    # Assert
+    assert (
+        saved.read_bytes() == original,
+        verified["cached"],
+        datetime.fromisoformat(verified["retrieved_at"])
+        > datetime.fromisoformat(original_time),
+    ) == (True, True, True)
+
+
+def test_offline_replay_keeps_input_manifest_unchanged(
+    tmp_path, loopback_server, loopback_payload_sha256
+):
+    # Arrange
+    manifest, _ = prepared(tmp_path, loopback_server, loopback_payload_sha256)
+    original = deepcopy(manifest)
+    # Act
+    replay_file_manifest(manifest, tmp_path / "source", offline=True)
+    # Assert
+    assert manifest == original
 
 
 def test_missing_offline_file_does_not_create_root(

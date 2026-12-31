@@ -90,7 +90,10 @@ For ``snapshot_download``-style fetch by repo_id, use
 Contract — no fallback, no silent skip:
 
 - A file already in `dest_dir` with the expected sha256 is reused
-  (`cached=True`, nothing downloaded).
+  (`cached=True`). In this case `retrieved_at` records the verification time.
+- With `cached=False`, the timestamp records this transfer. A transfer from
+  a local mirror cannot establish when the publisher's copy was downloaded.
+  Keep the original download record alongside the [file manifest](17_portable-file-manifests.md).
 - A file already there with a **different** sha256 raises `FetchError` and is
   left untouched, unless `replace=True`.
 - A new download streams to a hidden `.part` file in `dest_dir`; it is renamed
@@ -173,6 +176,7 @@ db_search("Alzheimer EEG")
 ## Portable known-file manifests
 
 `create_file_manifest(records, root)` exports relative destination paths.
+Source URLs and extra metadata remain intact. Review them before sharing.
 `validate_file_manifest(manifest)` checks the complete schema and destination list.
 `replay_file_manifest(manifest, dest_root, offline=False)` verifies/materializes the pins.
 See [portable manifests](17_portable-file-manifests.md).

@@ -2,6 +2,8 @@
 
 import importlib.util
 import io
+import subprocess
+import sys
 import tarfile
 import zipfile
 from pathlib import Path
@@ -10,6 +12,7 @@ import pytest
 
 SKILL_PAGE = ("_skills/scitex-dataset/SKILL.md", b"Dataset skill")
 ROOT = Path(__file__).resolve().parents[2]
+THEME_LICENSE = "_static/LICENSE-sphinx-rtd-theme.txt"
 SPEC = importlib.util.spec_from_file_location(
     "documentation_artifacts", ROOT / "docs/check_documentation_artifacts.py"
 )
@@ -20,6 +23,9 @@ SPEC.loader.exec_module(CHECK)
 @pytest.fixture
 def docs_tree(tmp_path):
     contents = {
+        THEME_LICENSE: (
+            ROOT / "src/scitex_dataset/_sphinx_html" / THEME_LICENSE
+        ).read_bytes(),
         "index.html": b'<img src="_static/icon.svg">',
         "_static/icon.svg": b"<svg></svg>",
         "_sources/index.rst.txt": b"Dataset documentation",
@@ -37,19 +43,37 @@ def docs_tree(tmp_path):
     return tmp_path, dist, contents
 
 
-def _archives(dist, wheel_files, source_files, wheel_skills=True, source_skills=True):
+def _metadata(version):
+    return f"Name: scitex-dataset\nVersion: {version}\n\n".encode()
+
+
+def _archives(
+    dist,
+    wheel_files,
+    source_files,
+    wheel_skills=True,
+    source_skills=True,
+    *,
+    wheel_version="0.8.3",
+    source_version="0.8.3",
+):
     wheel_files = {"_sphinx_html/" + k: v for k, v in wheel_files.items()}
     source_files = {"_sphinx_html/" + k: v for k, v in source_files.items()}
     wheel_files.update([SKILL_PAGE] if wheel_skills else [])
     source_files.update([SKILL_PAGE] if source_skills else [])
     with zipfile.ZipFile(dist / "scitex_dataset-0.8.3-py3-none-any.whl", "w") as wheel:
+        wheel.writestr(
+            "scitex_dataset-0.8.3.dist-info/METADATA", _metadata(wheel_version)
+        )
         for name, data in wheel_files.items():
             wheel.writestr("scitex_dataset/" + name, data)
     with tarfile.open(dist / "scitex_dataset-0.8.3.tar.gz", "w:gz") as source:
+        data = _metadata(source_version)
+        info = tarfile.TarInfo("scitex_dataset-0.8.3/PKG-INFO")
+        info.size = len(data)
+        source.addfile(info, io.BytesIO(data))
         for name, data in source_files.items():
-            info = tarfile.TarInfo(
-                "scitex_dataset-0.8.3/src/scitex_dataset/" + name
-            )
+            info = tarfile.TarInfo("scitex_dataset-0.8.3/src/scitex_dataset/" + name)
             info.size = len(data)
             source.addfile(info, io.BytesIO(data))
 
@@ -62,6 +86,30 @@ def _rejection(root, dist):
     return None
 
 
+@pytest.mark.parametrize("suffix", [".whl", ".tar.gz"])
+def test_different_release_filenames_are_refused(docs_tree, suffix):
+    # Arrange
+    root, dist, contents = docs_tree
+    _archives(dist, contents, contents)
+    path = next(dist.glob("*" + suffix))
+    path.rename(path.with_name(path.name.replace("0.8.3", "0.8.4")))
+    # Act
+    error = _rejection(root, dist)
+    # Assert
+    assert error == "Distribution filenames do not match"
+
+
+@pytest.mark.parametrize("field", ["wheel_version", "source_version"])
+def test_different_internal_versions_are_refused(docs_tree, field):
+    # Arrange
+    root, dist, contents = docs_tree
+    _archives(dist, contents, contents, **{field: "0.8.4"})
+    # Act
+    error = _rejection(root, dist)
+    # Assert
+    assert error == "Distribution metadata does not match filename"
+
+
 def test_complete_documentation_archives_are_accepted(docs_tree):
     # Arrange
     root, dist, contents = docs_tree
@@ -69,7 +117,83 @@ def test_complete_documentation_archives_are_accepted(docs_tree):
     # Act
     result = CHECK.check(root, dist)
     # Assert
-    assert result["public_docs_files"] == 3
+    assert result["public_docs_files"] == 4
+
+
+def _check_cli(root, *args):
+    script = root / "docs/check_documentation_artifacts.py"
+    script.parent.mkdir()
+    script.write_bytes(Path(CHECK.__file__).read_bytes())
+    return subprocess.run(
+        [sys.executable, str(script), *args], cwd=root, capture_output=True, text=True
+    )
+
+
+def test_cli_checks_runner_output_directory(docs_tree):
+    # Arrange
+    root, _, contents = docs_tree
+    output = root / "runner temp/dist"
+    output.mkdir(parents=True)
+    _archives(output, contents, contents)
+    # Act
+    result = _check_cli(root, "--dist-dir", str(output))
+    # Assert
+    assert result.returncode == 0, result.stderr
+
+
+def test_cli_never_falls_back_to_stale_archives(docs_tree):
+    # Arrange
+    root, dist, contents = docs_tree
+    _archives(dist, contents, contents)
+    # Act
+    result = _check_cli(root, "--dist-dir", "missing")
+    # Assert
+    assert result.returncode != 0
+
+
+def test_cli_defaults_to_checkout_dist(docs_tree):
+    # Arrange
+    root, dist, contents = docs_tree
+    _archives(dist, contents, contents)
+    # Act
+    result = _check_cli(root)
+    # Assert
+    assert result.returncode == 0, result.stderr
+
+
+def test_missing_wheel_theme_license_is_refused(docs_tree):
+    # Arrange
+    root, dist, contents = docs_tree
+    wheel = contents.copy()
+    del wheel[THEME_LICENSE]
+    _archives(dist, wheel, contents)
+    # Act
+    error = _rejection(root, dist)
+    # Assert
+    assert error == f"Wheel documentation missing or changed: {THEME_LICENSE}"
+
+
+def test_changed_sdist_theme_license_is_refused(docs_tree):
+    # Arrange
+    root, dist, contents = docs_tree
+    source = {**contents, THEME_LICENSE: b"MIT"}
+    _archives(dist, contents, source)
+    # Act
+    error = _rejection(root, dist)
+    # Assert
+    assert error == f"Source archive documentation missing or changed: {THEME_LICENSE}"
+
+
+def test_incomplete_theme_license_in_every_copy_is_refused(docs_tree):
+    # Arrange
+    root, dist, contents = docs_tree
+    contents[THEME_LICENSE] = b"MIT"
+    (root / "src/scitex_dataset/_sphinx_html" / THEME_LICENSE).write_bytes(b"MIT")
+    _archives(dist, contents, contents)
+    # Act
+    error = _rejection(root, dist)
+    # Assert
+    assert error == "Missing or changed Sphinx theme license"
 
 
 def test_missing_wheel_icon_is_refused(docs_tree):

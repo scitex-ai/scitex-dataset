@@ -149,7 +149,7 @@ the standard ``fetch_all_datasets()`` adapter calls
     from scitex_dataset.general.huggingface import fetch_dataset
     path = fetch_dataset(
         "Anthropic/BioMysteryBench-full",
-        local_dir="/data/gpfs/projects/punim2354/biomysterybench",
+        local_dir="./data/biomysterybench",
     )
 
 CLI mirror::

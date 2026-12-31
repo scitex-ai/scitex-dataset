@@ -1,8 +1,8 @@
 ---
 description: |
   [TOPIC] Env Vars
-  [DETAILS] Every SCITEX_* / HF_* environment variable scitex-dataset
-  reads at runtime, with the file:line site of the read.
+  [DETAILS] Environment variables for dataset storage, configuration,
+  shell completion and Hugging Face downloads.
 tags: [scitex-dataset-env-vars, scitex-dataset]
 ---
 
@@ -13,10 +13,12 @@ tags: [scitex-dataset-env-vars, scitex-dataset]
 | `SCITEX_DIR` | Relocates the user-scope state root for every scitex-* package. ``$SCITEX_DIR/dataset/config.yaml`` is the user-scope config and ``$SCITEX_DIR/dataset/runtime/`` holds snapshots, caches and logs when no project-scope override is in scope. It does NOT decide where the dataset index lives — see ``SCITEX_STORE_DSN``. | `~/.scitex` | path | ``_config.py`` |
 | `SCITEX_STORE_DSN` | Which store holds the dataset index. An explicit value wins outright over the per-host PostgreSQL default and must start ``postgres://`` or ``postgresql://``; anything else is refused rather than downgraded, because a store that silently became private would accept every write and reach nobody. Read by ``scitex_dev.store.host_store`` — the single resolver — never by this package. | this host's PostgreSQL | DSN | ``scitex_dev.store._host``, via ``database.get_store`` |
 | `SCITEX_DATASET_CONFIG` | Config path override read by the Python resolver; an explicit `cli_path` argument takes precedence. Catalog CLI commands do not load this config. | unset | path | ``_config.py:find_config_path`` |
-| `_SCITEX_DATASET_COMPLETE` | Click's tab-completion sentinel; set transiently by ``scitex-dataset print-shell-completion`` to render the bash/zsh/fish hook script. Not user-facing. | unset | bool (presence) | ``_cli/__init__.py`` |
+| `SCITEX_DATASET_ROOT` | Parent directory of `ai-for-science/`. An explicit root takes priority. | Project or user dataset directory | path | `ai_for_science/_base.py:_dataset_root` |
+| `SCITEX_DATASET_CACHE` | Shared dataset cache. | `$SCITEX_DIR/dataset/cache` | path | `cache/__init__.py:cache_root` |
+| `_SCITEX_DATASET_COMPLETE` | Click uses this variable to request shell completion. | unset | string | `_cli/_completion.py` |
 | `HF_TOKEN` | HuggingFace Hub token (direct value). Highest priority for gated repos. | unset | string | ``general/huggingface.py:_resolve_token`` |
 | `HF_TOKEN_PATH` | Path to a file containing the HuggingFace token. Read when ``HF_TOKEN`` is unset. Falls back to ``~/.bash.d/secrets/access_tokens/huggingface.txt`` if neither is set. | unset | path | ``general/huggingface.py:_resolve_token`` |
-| `HF_HOME` | HuggingFace's own cache directory. ``general huggingface fetch --hf-home <path>`` overrides it transiently for one snapshot download. | unset (HF default) | path | ``general/huggingface.py:fetch_dataset`` |
+| `HF_HOME` | Hugging Face home directory. `--hf-home` temporarily sets this variable during a fetch. Use `--local-dir` to choose the snapshot cache. | unset (HF default) | path | `general/huggingface.py:fetch_dataset` |
 
 ## Configuration precedence
 
@@ -36,24 +38,27 @@ Project scope wins over user scope. ``SCITEX_DIR`` relocates the user
 scope atomically without touching the project scope. See
 ``general/01_ecosystem_06_local-state-directories``.
 
-## Spartan / HPC tip
+## Choose where a dataset is stored
 
-For large HuggingFace fetches on Spartan, point ``--hf-home`` (or
-``HF_HOME``) at the project filesystem so the content-addressed cache
-doesn't grow your home quota:
+Run this example from a writable project directory with enough free space.
+Replace `owner/dataset` with the repository ID. The command passes
+`--local-dir` to the Hub as `cache_dir` and prints the snapshot path.
 
 ```bash
-scitex-dataset general huggingface fetch <repo_id> \
-    --hf-home /data/gpfs/projects/punim2354/.hf-cache \
-    -d /data/gpfs/projects/punim2354/<repo_dir>
+scitex-dataset general huggingface fetch "owner/dataset" \
+    --local-dir "$PWD/data/hub-cache"
 ```
 
 ## Audit
 
+From the repository root, list candidate names in Python source files.
+This command reads source code only and prints no environment values.
+
 ```bash
-rg -nhoE 'SCITEX_[A-Z0-9_]+|HF_TOKEN[A-Z_]*|HF_HOME|SCITEX_DIR' \
-    ~/proj/scitex-dataset/src/ | sort -u
+rg --no-filename --only-matching --type py '\b_?(SCITEX|HF)_[A-Z0-9_]+\b' \
+    src/scitex_dataset | sort -u
 ```
 
-If the rg output lists an env var not present in the table above, the
-table is stale.
+Check how each name is used. The list also includes Python constants and
+host settings such as Django's `SCITEX_DATASET_CACHE_DIR`. Settings read
+by dependencies such as `SCITEX_STORE_DSN` may be absent.

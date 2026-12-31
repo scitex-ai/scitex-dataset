@@ -191,9 +191,13 @@ list_sources()["count"]
 #    cached, license, citation). A checksum mismatch raises FetchError.
 from scitex_dataset import fetch_file, fetch_reference
 rec = fetch_reference("mnist", "./data")      # Keras mnist.npz
+print("Verified cached copy" if rec.cached else "Downloaded", rec.retrieved_at)
 rec.to_dict()
 fetch_file(url, sha256, "./data")             # any file you can pin
 ```
+
+Keep the first download record. On a cache hit, `retrieved_at` is the time
+of the latest verification.
 
 > **[Full API reference](https://scitex-dataset.readthedocs.io/en/latest/api/scitex_dataset.html)**
 

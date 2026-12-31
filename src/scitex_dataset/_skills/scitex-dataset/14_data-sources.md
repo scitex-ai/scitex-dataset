@@ -101,7 +101,7 @@ info = hf.dataset_info("Anthropic/BioMysteryBench-full")
 #    HF_TOKEN_PATH / ~/.bash.d/secrets/access_tokens/huggingface.txt)
 path = hf.fetch_dataset(
     "Anthropic/BioMysteryBench-full",
-    local_dir="/data/gpfs/projects/punim2354/biomysterybench",
+    local_dir="./data/biomysterybench",
 )
 ```
 
