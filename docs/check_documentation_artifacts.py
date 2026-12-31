@@ -66,5 +66,5 @@ def check(source_root, distribution_root):
 
 
 if __name__ == "__main__":
-    source = pathlib.Path(__file__).resolve().parents[2]
+    source = pathlib.Path(__file__).resolve().parents[1]
     print(json.dumps(check(source, source / "dist"), sort_keys=True))
