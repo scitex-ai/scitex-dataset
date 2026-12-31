@@ -49,13 +49,19 @@ def loopback_entry(loopback_server, loopback_payload_sha256):
         yield entry
 
 
+def _json_output(result):
+    if result.exit_code:
+        pytest.fail(f"Command exited with {result.exit_code}: {result.exception}")
+    return json.loads(result.output)  # stx-allow: STX-IO006 (reason: CLI stdout)
+
+
 def test_reference_list_json_includes_mnist(cli_runner):
     # Arrange
     args = ["general", "reference", "list", "--json"]
     # Act
     result = cli_runner.invoke(main, args)
     # Assert
-    assert "mnist" in [e["id"] for e in json.loads(result.output)]
+    assert "mnist" in [e["id"] for e in _json_output(result)]
 
 
 def test_reference_list_human_output_names_mnist(cli_runner):
@@ -76,42 +82,30 @@ def test_reference_list_human_output_covers_every_entry(cli_runner):
     assert f"{len(_ref.REFERENCES)} reference file(s)" in result.output
 
 
+def _fetch_json_args(name, dest):
+    return ["general", "reference", "fetch", name, "--dest", str(dest), "--json"]
+
+
 def test_reference_fetch_json_emits_verified_record(
     cli_runner, tmp_path, loopback_entry
 ):
     # Arrange
-    args = [
-        "general",
-        "reference",
-        "fetch",
-        "loopback",
-        "--dest",
-        str(tmp_path),
-        "--json",
-    ]
+    args = _fetch_json_args("loopback", tmp_path)
     # Act
     result = cli_runner.invoke(main, args)
     # Assert
-    assert json.loads(result.output)["sha256"] == loopback_entry["sha256"]
+    assert _json_output(result)["sha256"] == loopback_entry["sha256"]
 
 
 def test_reference_fetch_json_distinguishes_download_and_verification(
     cli_runner, tmp_path, loopback_entry, loopback_server
 ):
     # Arrange
-    args = [
-        "general",
-        "reference",
-        "fetch",
-        "loopback",
-        "--dest",
-        str(tmp_path),
-        "--json",
-    ]
+    args = _fetch_json_args("loopback", tmp_path)
     _, hits = loopback_server
     # Act
-    first = json.loads(cli_runner.invoke(main, args).output)
-    second = json.loads(cli_runner.invoke(main, args).output)
+    first = _json_output(cli_runner.invoke(main, args))
+    second = _json_output(cli_runner.invoke(main, args))
     # Assert
     # Calls within one second can have identical timestamps.
     assert (
@@ -125,17 +119,9 @@ def test_reference_fetch_json_includes_utc_time_for_both_calls(
     cli_runner, tmp_path, loopback_entry
 ):
     # Arrange
-    args = [
-        "general",
-        "reference",
-        "fetch",
-        "loopback",
-        "--dest",
-        str(tmp_path),
-        "--json",
-    ]
+    args = _fetch_json_args("loopback", tmp_path)
     # Act
-    records = [json.loads(cli_runner.invoke(main, args).output) for _ in range(2)]
+    records = [_json_output(cli_runner.invoke(main, args)) for _ in range(2)]
     times = [datetime.fromisoformat(record["retrieved_at"]) for record in records]
     # Assert
     assert [stamp.tzinfo for stamp in times] == [timezone.utc, timezone.utc]
@@ -167,11 +153,11 @@ def test_reference_fetch_json_reports_cache_per_file(
         },
     )
     entry = {"name": "Mixed files", "files": files}
-    args = ["general", "reference", "fetch", "mixed", "--dest", str(tmp_path), "--json"]
+    args = _fetch_json_args("mixed", tmp_path)
     # Act
     with _registered("mixed", entry):
         result = cli_runner.invoke(main, args)
-    records = json.loads(result.output)
+    records = _json_output(result)
     # Assert
     assert ([(Path(r["path"]).name, r["cached"]) for r in records], hits) == (
         [(item["path"], i == cached_index) for i, item in enumerate(files)],
