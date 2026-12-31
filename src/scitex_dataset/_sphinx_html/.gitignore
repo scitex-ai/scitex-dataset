@@ -2,11 +2,6 @@
 !/_sources/**/*.rst.txt
 !/_static/*.png
 !/_static/*.svg
-!/_static/fonts/**/*.woff
-!/_static/fonts/**/*.woff2
-!/_static/fonts/**/*.ttf
-!/_static/fonts/**/*.eot
-!/_static/css/fonts/*.woff
-!/_static/css/fonts/*.woff2
-!/_static/css/fonts/*.svg
 .doctrees/
+.buildinfo
+_static/css/fonts/

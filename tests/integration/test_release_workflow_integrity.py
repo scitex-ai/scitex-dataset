@@ -35,13 +35,29 @@ def test_publish_waits_for_all_checks():
     assert dependencies == {"prove", "build", "inspect", "install"}
 
 
-def test_only_pypi_publisher_may_request_identity_token():
+def test_only_pypi_jobs_may_request_identity_tokens():
     # Arrange
     permissions = {job: spec.get("permissions", {}) for job, spec in JOBS.items()}
     # Act
-    writers = {job for job, p in permissions.items() if p.get("id-token") == "write"}
+    writers = {
+        job: JOBS[job]["environment"]["name"]
+        for job, p in permissions.items()
+        if p.get("id-token") == "write"
+    }
     # Assert
-    assert writers == {"publish"}
+    assert writers == {"publish": "pypi", "known-publisher": "pypi"}
+
+
+def test_publisher_probe_requires_manual_request_on_main():
+    # Arrange
+    probe = JOBS["known-publisher"]
+    # Act
+    condition = probe["if"]
+    # Assert
+    assert condition == (
+        "github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' "
+        "&& inputs.ask"
+    )
 
 
 @pytest.mark.parametrize("job", ["inspect", "install", "publish", "github-release"])
@@ -50,26 +66,27 @@ def test_consumers_download_exact_build_artifact(job):
     steps = JOBS[job]["steps"]
     # Act
     ids = [
-        s["with"].get("artifact-ids")
+        (s["with"].get("artifact-ids"), s["with"].get("path"))
         for s in steps
-        if s.get("with", {}).get("path") == "dist"
+        if s.get("uses", "").startswith("actions/download-artifact@")
     ]
     # Assert
-    assert ids == ["${{ needs.build.outputs.artifact }}"]
+    assert ids == [("${{ needs.build.outputs.artifact }}", ".")]
 
 
-@pytest.mark.parametrize("job", ["install", "publish", "github-release"])
+@pytest.mark.parametrize("job", ["inspect", "install", "publish", "github-release"])
 def test_consumers_verify_inspected_archive_bytes(job):
     # Arrange
     steps = JOBS[job]["steps"]
+    producer = {"inspect": "build"}.get(job, "inspect")
+    check = (
+        'test "$(for f in dist/*.whl dist/*.tar.gz notes/notes.md; '
+        'do sha256sum < "$f"; done)" = "$SUMS"'
+    )
     # Act
-    checks = [
-        s.get("env", {}).get("SUMS")
-        for s in steps
-        if 'test "$(cd dist && sha256sum -- *)" = "$SUMS"' in s.get("run", "")
-    ]
+    checks = [s.get("env", {}).get("SUMS") for s in steps if check in s.get("run", "")]
     # Assert
-    assert checks == ["${{ needs.inspect.outputs.sums }}"]
+    assert checks == [f"${{{{ needs.{producer}.outputs.sums }}}}"]
 
 
 @pytest.mark.parametrize("job", ["publish", "github-release"])
