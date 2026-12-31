@@ -146,6 +146,7 @@ data/*
 **/*.ppt
 **/*.pptx
 **/*.txt
+!/src/scitex_dataset/THIRD_PARTY_NOTICES.txt
 **/*.log
 **/*.db
 **/*.xml
