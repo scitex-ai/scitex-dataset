@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 from contextlib import contextmanager
+from datetime import datetime, timezone
 
 import pytest
 
@@ -33,7 +34,7 @@ def _registered(key, entry):
 @pytest.fixture
 def loopback_entry(loopback_server, loopback_payload_sha256):
     base, _ = loopback_server
-    entry = {
+    entry = {  # stx-allow: STX-SAC001 (reason: Dataset registry entries require name and download URL.)
         "name": "Loopback payload",
         "url": f"{base}/payload.bin",
         "filename": "payload.bin",
@@ -90,6 +91,52 @@ def test_reference_fetch_json_emits_verified_record(
     result = cli_runner.invoke(main, args)
     # Assert
     assert json.loads(result.output)["sha256"] == loopback_entry["sha256"]
+
+
+def test_reference_fetch_json_distinguishes_download_and_verification(
+    cli_runner, tmp_path, loopback_entry, loopback_server
+):
+    # Arrange
+    args = [
+        "general",
+        "reference",
+        "fetch",
+        "loopback",
+        "--dest",
+        str(tmp_path),
+        "--json",
+    ]
+    _, hits = loopback_server
+    # Act
+    first = json.loads(cli_runner.invoke(main, args).output)
+    second = json.loads(cli_runner.invoke(main, args).output)
+    # Assert
+    # Calls within one second can have identical timestamps.
+    assert (
+        first["cached"] is False,
+        second["cached"] is True,
+        hits["payload.bin"],
+    ) == (True, True, 1)
+
+
+def test_reference_fetch_json_includes_utc_time_for_both_calls(
+    cli_runner, tmp_path, loopback_entry
+):
+    # Arrange
+    args = [
+        "general",
+        "reference",
+        "fetch",
+        "loopback",
+        "--dest",
+        str(tmp_path),
+        "--json",
+    ]
+    # Act
+    records = [json.loads(cli_runner.invoke(main, args).output) for _ in range(2)]
+    times = [datetime.fromisoformat(record["retrieved_at"]) for record in records]
+    # Assert
+    assert [stamp.tzinfo for stamp in times] == [timezone.utc, timezone.utc]
 
 
 def test_reference_fetch_second_run_reports_cached(
