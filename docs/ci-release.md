@@ -19,6 +19,9 @@ pull request's test results. Check individual skipped tests before tagging.
 
 With the wheel and source archive in `dist/`, run
 `python docs/check_documentation_artifacts.py` from the repository root.
+For a build made with `python -m build --outdir "$RUNNER_TEMP/dist"`, use
+`python docs/check_documentation_artifacts.py --dist-dir "$RUNNER_TEMP/dist"`
+in the same checkout. Only the selected directory is checked.
 This compares public documentation and skill pages byte for byte with the
 checkout. The release workflow does not run this local check.
 

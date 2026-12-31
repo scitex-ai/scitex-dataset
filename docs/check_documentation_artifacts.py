@@ -1,6 +1,7 @@
 # stx-allow-file: STX-S001  (reason: Pre-install archive validation must run without SciTeX or session outputs.)
 """Verify documentation and skill page bytes in built artifacts before publication."""
 
+import argparse  # stx-allow: STX-S003 (reason: This pre-install check runs with the standard library alone.)
 import hashlib
 import json
 import pathlib
@@ -74,4 +75,17 @@ def check(source_root, distribution_root):
 
 if __name__ == "__main__":
     source = pathlib.Path(__file__).resolve().parents[1]
-    print(json.dumps(check(source, source / "dist"), sort_keys=True))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--dist-dir",
+        type=pathlib.Path,
+        default=source / "dist",
+        help="Directory containing one wheel and one sdist (default: checkout dist/)",
+    )
+    args = parser.parse_args()
+    result = check(source, args.dist_dir)
+    print(
+        json.dumps(  # stx-allow: STX-IO006 (reason: JSON on stdout before installation)
+            result, sort_keys=True
+        )
+    )

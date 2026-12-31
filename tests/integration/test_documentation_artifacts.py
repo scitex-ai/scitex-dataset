@@ -2,6 +2,8 @@
 
 import importlib.util
 import io
+import subprocess
+import sys
 import tarfile
 import zipfile
 from pathlib import Path
@@ -72,6 +74,47 @@ def test_complete_documentation_archives_are_accepted(docs_tree):
     result = CHECK.check(root, dist)
     # Assert
     assert result["public_docs_files"] == 4
+
+
+def _check_cli(root, *args):
+    script = root / "docs/check_documentation_artifacts.py"
+    script.parent.mkdir()
+    script.write_bytes(Path(CHECK.__file__).read_bytes())
+    return subprocess.run(
+        [sys.executable, str(script), *args], cwd=root, capture_output=True, text=True
+    )
+
+
+def test_cli_checks_runner_output_directory(docs_tree):
+    # Arrange
+    root, _, contents = docs_tree
+    output = root / "runner temp/dist"
+    output.mkdir(parents=True)
+    _archives(output, contents, contents)
+    # Act
+    result = _check_cli(root, "--dist-dir", str(output))
+    # Assert
+    assert result.returncode == 0, result.stderr
+
+
+def test_cli_never_falls_back_to_stale_archives(docs_tree):
+    # Arrange
+    root, dist, contents = docs_tree
+    _archives(dist, contents, contents)
+    # Act
+    result = _check_cli(root, "--dist-dir", "missing")
+    # Assert
+    assert result.returncode != 0
+
+
+def test_cli_defaults_to_checkout_dist(docs_tree):
+    # Arrange
+    root, dist, contents = docs_tree
+    _archives(dist, contents, contents)
+    # Act
+    result = _check_cli(root)
+    # Assert
+    assert result.returncode == 0, result.stderr
 
 
 def test_missing_wheel_theme_license_is_refused(docs_tree):
