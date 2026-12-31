@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.18.1]
+
+- Count both references and files in the reference list. Clarify where
+  Hugging Face downloads are cached and where to find the downloaded files.
+- Explain when a fetch timestamp records cache verification and which
+  source details remain in a portable file manifest.
+- Check documentation in a selected build directory and reject mismatched
+  wheel and source versions. Use portable paths in the bundled examples.
+- Include the full MIT license and copyright for sphinx-rtd-theme alongside
+  the bundled documentation assets in the wheel and source distribution.
+
 ## [0.18.0] - 2026-12-31
 
 - Search now applies the page size and offset to reference and indexed

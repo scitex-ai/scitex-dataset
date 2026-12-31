@@ -91,7 +91,7 @@ def skills_get(name: str, as_json: bool):
     "-d",
     "--dest",
     type=click.Path(),
-    default=str(Path.home() / ".claude" / "skills" / "scitex" / "scitex-dataset"),
+    default="~/.claude/skills/scitex/scitex-dataset",
     show_default=True,
     help="Destination directory.",
 )

@@ -31,15 +31,21 @@ def _list_command() -> click.Command:
 
         entries = list_references()
         if as_json:
-            click.echo(json.dumps(entries, indent=2))
+            click.echo(
+                json.dumps(  # stx-allow: STX-IO006 (reason: CLI stdout, no file written)
+                    entries, indent=2
+                )
+            )
             return
+        file_count = 0
         for e in entries:
             files = reference_files(e)
+            file_count += len(files)
             size = sum(f["size_bytes"] or 0 for f in files)
             click.echo(f"  {e['id']:<14} {e['name']} ({size:,} bytes)")
             for f in files:
                 click.echo(f"  {'':<14} {f['url']}")
-        click.echo(f"\n{len(entries)} reference file(s)")
+        click.echo(f"\n{len(entries)} references, {file_count} files")
 
     return _cmd
 
@@ -81,7 +87,11 @@ def _fetch_command() -> click.Command:
         records = fetched if isinstance(fetched, list) else [fetched]
         if as_json:
             payload = [r.to_dict() for r in records]
-            click.echo(json.dumps(payload if isinstance(fetched, list) else payload[0], indent=2))
+            click.echo(
+                json.dumps(  # stx-allow: STX-IO006 (reason: CLI stdout, no file written)
+                    payload if isinstance(fetched, list) else payload[0], indent=2
+                )
+            )
             return
         for rec in records:
             state = "cached (verified)" if rec.cached else "downloaded (verified)"

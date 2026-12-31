@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CLI Reference &mdash; scitex-dataset v0.18.0</title>
+  <title>CLI Reference &mdash; scitex-dataset v0.18.1</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
@@ -14,7 +14,7 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=ba2e7b09"></script>
+      <script src="_static/documentation_options.js?v=1e56ff10"></script>
       <script src="_static/doctools.js?v=9bcbadda"></script>
       <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -527,7 +527,7 @@ remains pending.</p>
 <div class="line">Example:</div>
 <div class="line-block">
 <div class="line">$ scitex-dataset ai-for-science biomysterybench download</div>
-<div class="line">$ scitex-dataset ai-for-science biomysterybench download –full –dataset-root /scratch/datasets</div>
+<div class="line">$ scitex-dataset ai-for-science biomysterybench download –full –dataset-root ./datasets</div>
 </div>
 </div>
 <p class="rubric">Usage</p>
@@ -886,7 +886,7 @@ remains pending.</p>
 <div class="line">Example:</div>
 <div class="line-block">
 <div class="line">$ scitex-dataset ai-for-science bixbench download</div>
-<div class="line">$ scitex-dataset ai-for-science bixbench download –full –dataset-root /scratch/datasets</div>
+<div class="line">$ scitex-dataset ai-for-science bixbench download –full –dataset-root ./datasets</div>
 </div>
 </div>
 <p class="rubric">Usage</p>
@@ -1245,7 +1245,7 @@ remains pending.</p>
 <div class="line">Example:</div>
 <div class="line-block">
 <div class="line">$ scitex-dataset ai-for-science corebench download</div>
-<div class="line">$ scitex-dataset ai-for-science corebench download –full –dataset-root /scratch/datasets</div>
+<div class="line">$ scitex-dataset ai-for-science corebench download –full –dataset-root ./datasets</div>
 </div>
 </div>
 <p class="rubric">Usage</p>
@@ -2064,7 +2064,7 @@ $ {prog} docs list –json  Structured JSON.</p>
 <dl class="std option">
 <dt class="sig sig-object std" id="cmdoption-scitex-dataset-general-huggingface-download-file-d">
 <span id="cmdoption-scitex-dataset-general-huggingface-download-file-local-dir"></span><span class="sig-name descname"><span class="pre">-d</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--local-dir</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;local_dir&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-dataset-general-huggingface-download-file-d" title="Link to this definition"></a></dt>
-<dd><p>Local directory.</p>
+<dd><p>Set the Hub cache directory. The command prints the file path.</p>
 </dd></dl>
 
 <dl class="std option">
@@ -2109,7 +2109,7 @@ $ {prog} docs list –json  Structured JSON.</p>
 <dl class="std option">
 <dt class="sig sig-object std" id="cmdoption-scitex-dataset-general-huggingface-fetch-d">
 <span id="cmdoption-scitex-dataset-general-huggingface-fetch-local-dir"></span><span class="sig-name descname"><span class="pre">-d</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--local-dir</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;local_dir&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-dataset-general-huggingface-fetch-d" title="Link to this definition"></a></dt>
-<dd><p>Local directory.</p>
+<dd><p>Set the Hub cache directory. The command prints the snapshot path.</p>
 </dd></dl>
 
 <dl class="std option">
@@ -2132,7 +2132,7 @@ $ {prog} docs list –json  Structured JSON.</p>
 <dl class="std option">
 <dt class="sig sig-object std" id="cmdoption-scitex-dataset-general-huggingface-fetch-hf-home">
 <span class="sig-name descname"><span class="pre">--hf-home</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;hf_home&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-dataset-general-huggingface-fetch-hf-home" title="Link to this definition"></a></dt>
-<dd><p>Override HF_HOME cache dir.</p>
+<dd><p>Set HF_HOME. Use –local-dir for the cache.</p>
 </dd></dl>
 
 <dl class="std option">
@@ -3035,7 +3035,7 @@ Signatures are expanded by default; use -c/–compact for single line.</p>
 <dd><p>Destination directory.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Default<span class="colon">:</span></dt>
-<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">'/home/agent/.claude/skills/scitex/scitex-dataset'</span></code></p>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">'~/.claude/skills/scitex/scitex-dataset'</span></code></p>
 </dd>
 </dl>
 </dd></dl>

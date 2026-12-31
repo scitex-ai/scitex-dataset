@@ -125,7 +125,12 @@ def register_domain_groups(main: click.Group) -> None:
 def _hf_fetch_command() -> click.Command:
     @click.command("fetch")
     @click.argument("repo_id")
-    @click.option("-d", "--local-dir", type=click.Path(), help="Local directory.")
+    @click.option(
+        "-d",
+        "--local-dir",
+        type=click.Path(),
+        help="Set the Hub cache directory. The command prints the snapshot path.",
+    )
     @click.option(
         "-t",
         "--repo-type",
@@ -134,7 +139,11 @@ def _hf_fetch_command() -> click.Command:
         help="Repository type.",
     )
     @click.option("-w", "--max-workers", default=4, type=int, help="Parallel workers.")
-    @click.option("--hf-home", type=click.Path(), help="Override HF_HOME cache dir.")
+    @click.option(
+        "--hf-home",
+        type=click.Path(),
+        help="Set HF_HOME. Use --local-dir for the cache.",
+    )
     @click.option("-v", "--verbose", is_flag=True, help="Verbose output.")
     def _cmd(repo_id, local_dir, repo_type, max_workers, hf_home, verbose):
         """Snapshot-download an HF dataset or model.
@@ -245,7 +254,12 @@ def _hf_download_file_command() -> click.Command:
     @click.command("download-file")
     @click.argument("repo_id")
     @click.argument("filename")
-    @click.option("-d", "--local-dir", type=click.Path(), help="Local directory.")
+    @click.option(
+        "-d",
+        "--local-dir",
+        type=click.Path(),
+        help="Set the Hub cache directory. The command prints the file path.",
+    )
     @click.option(
         "-t",
         "--repo-type",
