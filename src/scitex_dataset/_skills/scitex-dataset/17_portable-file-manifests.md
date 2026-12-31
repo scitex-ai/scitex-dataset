@@ -22,8 +22,8 @@ from scitex_dataset import create_file_manifest, replay_file_manifest
 manifest = create_file_manifest(records, "/data/original")
 with open("original-manifest.json", "x", encoding="utf-8") as stream:
     json.dump(manifest, stream, indent=2)
-verified = replay_file_manifest(manifest, "/scratch/new-root")
-verified_offline = replay_file_manifest(manifest, "/scratch/new-root", offline=True)
+verified = replay_file_manifest(manifest, "./new-root")
+verified_offline = replay_file_manifest(manifest, "./new-root", offline=True)
 ```
 
 Replay leaves the saved manifest unchanged. Each returned record describes

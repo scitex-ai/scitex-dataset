@@ -161,7 +161,7 @@ def _make_download_command(source: str, module) -> click.Command:
         f"node or CI.\n\n\b\nExample:\n"
         f"  $ scitex-dataset ai-for-science {source} download\n"
         f"  $ scitex-dataset ai-for-science {source} download "
-        f"--full --dataset-root /scratch/datasets"
+        f"--full --dataset-root ./datasets"
     )
     return _download_cmd
 
