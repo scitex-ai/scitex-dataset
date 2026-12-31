@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="https://scitex.ai">
-    <img src="docs/scitex-logo-blue-cropped.png" alt="SciTeX" width="400">
+    <img src="https://raw.githubusercontent.com/scitex-ai/scitex-dataset/v0.18.1/docs/scitex-icon-navy-inverted.png" alt="SciTeX" width="80">
   </a>
 </p>
 
@@ -53,6 +53,35 @@
 | medical | **ClinicalTrials.gov** | NIH study registry | Trial metadata |
 
 <p align="center"><sub><b>Table 1.</b> Supported data repositories. Each source is queried via its public API; no authentication required for metadata access.</sub></p>
+
+## Quick Start
+
+Filter an invented dataset catalogue by modality and number of subjects. The example does not fetch dataset files.
+
+```bash
+pip install scitex-dataset
+```
+
+Copy this into `example.py` and run `python example.py`.
+
+```python
+from scitex_dataset import filter_results
+
+catalogue = [
+    {"name": "Practice EEG", "primary_modality": "eeg", "n_subjects": 4},
+    {"name": "Practice MRI", "primary_modality": "mri", "n_subjects": 8},
+]
+matches = filter_results(catalogue, modality="eeg", min_subjects=2)
+print(matches[0]["name"])
+```
+
+It prints:
+
+```text
+Practice EEG
+```
+
+Tested with 0.18.1.
 
 ## Demo
 
@@ -311,9 +340,9 @@ def main(logger=scitex.INJECTED):
     return 0
 ```
 
-The SciTeX ecosystem follows the Four Freedoms for Research, inspired by [the Free Software Definition](https://www.gnu.org/philosophy/free-sw.en.html):
+The SciTeX ecosystem follows the Four Freedoms for Scientific Research, inspired by [the Free Software Definition](https://www.gnu.org/philosophy/free-sw.en.html):
 
->Four Freedoms for Research
+>Four Freedoms for Scientific Research
 >
 >0. The freedom to **run** your research anywhere -- your machine, your terms.
 >1. The freedom to **study** how every step works -- from raw data to final manuscript.
@@ -325,7 +354,7 @@ The SciTeX ecosystem follows the Four Freedoms for Research, inspired by [the Fr
 ---
 
 <p align="center">
-  <a href="https://scitex.ai" target="_blank"><img src="docs/scitex-icon-navy-inverted.png" alt="SciTeX" width="40"/></a>
+  <a href="https://scitex.ai" target="_blank"><img src="https://raw.githubusercontent.com/scitex-ai/scitex-dataset/v0.18.1/docs/scitex-icon-navy-inverted.png" alt="SciTeX" width="40"/></a>
 </p>
 
 <!-- EOF -->

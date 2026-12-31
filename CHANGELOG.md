@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.18.2] - 2027-01-01
+
+- Keep the Quick Start example in sync with its output and use portable
+  image links in the package description.
+- Allow documentation tests to run from the source archive without Git
+  history or GitHub workflow files.
+- Use system fonts for the bundled documentation instead of shipping font files.
+- Verify the release notes alongside both distribution files before upload.
+
 ## [0.18.1]
 
 - Count both references and files in the reference list. Clarify where
