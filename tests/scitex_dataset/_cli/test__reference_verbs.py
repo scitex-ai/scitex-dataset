@@ -76,10 +76,12 @@ def test_reference_list_human_output_names_mnist(cli_runner):
 def test_reference_list_human_output_covers_every_entry(cli_runner):
     # Arrange
     args = ["general", "reference", "list"]
+    entries = _ref.list_references()
+    count = sum(len(_ref.reference_files(entry)) for entry in entries)
     # Act
     result = cli_runner.invoke(main, args)
     # Assert
-    assert f"{len(_ref.REFERENCES)} reference file(s)" in result.output
+    assert result.output.splitlines()[-1] == f"{len(entries)} references, {count} files"
 
 
 def _fetch_json_args(name, dest):
