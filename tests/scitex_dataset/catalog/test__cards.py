@@ -151,6 +151,41 @@ def test_reference_search_works_without_the_index():
     assert [c["key"] for c in found["results"]] == ["reference:mnist-idx"]
 
 
+@pytest.mark.parametrize(
+    ("offset", "expected"),
+    [(0, ["reference:mnist"]), (1, ["reference:mnist-idx"]), (2, [])],
+)
+def test_reference_pages_respect_limit_and_offset(offset, expected):
+    # Arrange
+    query = "mnist"
+    # Act
+    page = search_public(query, repository="reference", limit=1, offset=offset)
+    # Assert
+    assert (page["total"], [c["key"] for c in page["results"]]) == (2, expected)
+
+
+def test_mixed_pages_keep_the_first_index_match(index_store):
+    # Arrange
+    from scitex_dev.store import ANY_REVISION
+
+    from scitex_dataset._index_schema import row_values
+
+    record = row_values({"id": "ds001", "name": "MNIST study"}, "openneuro")
+    index_store.put(record, expected_revision=ANY_REVISION)
+    # Act
+    pages = [
+        search_public("mnist", limit=2, offset=start, store=index_store)
+        for start in (0, 1, 2, 3)
+    ]
+    # Assert
+    assert [(p["total"], [c["key"] for c in p["results"]]) for p in pages] == [
+        (3, ["reference:mnist", "reference:mnist-idx"]),
+        (3, ["reference:mnist-idx", "openneuro:ds001"]),
+        (3, ["openneuro:ds001"]),
+        (3, []),
+    ]
+
+
 def test_an_unknown_repository_is_refused():
     # Arrange
     repository = "nowhere"
