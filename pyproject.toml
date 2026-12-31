@@ -160,7 +160,8 @@ packages = ["src/scitex_dataset"]
 
 [tool.hatch.build.targets.sdist]
 # These folders hold links to src/scitex_dataset/_skills/scitex-dataset.
-exclude = ["/.agents", "/.claude"]
+# Target exclusions replace the shared list in Hatch.
+exclude = ["/.agents", "/.claude", "/GITIGNORED/**", "/examples/*_out/**"]
 
 # Hatch visits a folder once, here first under the link, and then leaves the real
 # one out. The wheel is built from the sdist, so it lost the skill pages too.
