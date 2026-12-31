@@ -240,6 +240,8 @@ def read_manifest(path: Path) -> dict:
                 raise ValueError(f"{path}:{number}: malformed line")
             key = key.strip()
             if key == "files":
+                if value.strip() not in ("", "[]"):
+                    raise ValueError(f"{path}:{number}: expected a files list")
                 doc["files"] = files if value.strip() != "[]" else []
                 current = None
             else:

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2026-05-18 00:00:00 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex-dataset/tests/conftest.py
+# File: tests/conftest.py
 
 """Shared test fixtures for scitex-dataset.
 

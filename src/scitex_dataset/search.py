@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2026-01-29 22:27:00 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex-dataset/src/scitex_dataset/search.py
+# File: src/scitex_dataset/search.py
 
 """
 Unified search interface for neuroscience datasets.

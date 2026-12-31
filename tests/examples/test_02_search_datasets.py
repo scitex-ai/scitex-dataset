@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# File: /home/ywatanabe/proj/scitex-dataset/tests/examples/test_02_search_datasets.py
+# File: tests/examples/test_02_search_datasets.py
 
 """Smoke test for examples/02_search_datasets.py.
 

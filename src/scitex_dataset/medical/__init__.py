@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2026-03-28 00:00:00 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex-dataset/src/scitex_dataset/medical/__init__.py
+# File: src/scitex_dataset/medical/__init__.py
 
 """
 Medical dataset sources.

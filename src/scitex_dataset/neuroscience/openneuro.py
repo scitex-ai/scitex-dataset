@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2026-01-29 22:35:00 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex-dataset/src/scitex_dataset/neuroscience/openneuro.py
+# File: src/scitex_dataset/neuroscience/openneuro.py
 
 """
 OpenNeuro dataset fetcher using GraphQL API.

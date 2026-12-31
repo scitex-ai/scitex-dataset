@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# File: /home/ywatanabe/proj/scitex-dataset/tests/scitex_dataset/test__http.py
+# File: tests/scitex_dataset/test__http.py
 
 """Tests for the polite, failure-loud catalog HTTP helper.
 

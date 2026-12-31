@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# File: /home/ywatanabe/proj/scitex-dataset/tests/examples/test_04_mcp_server.py
+# File: tests/examples/test_04_mcp_server.py
 
 """Smoke test for examples/04_mcp_server.py.
 

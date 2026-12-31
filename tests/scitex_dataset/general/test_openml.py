@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# File: /home/ywatanabe/proj/scitex-dataset/tests/scitex_dataset/general/test_openml.py
+# File: tests/scitex_dataset/general/test_openml.py
 
 """Tests for the OpenML catalog fetcher.
 

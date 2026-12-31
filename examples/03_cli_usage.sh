@@ -1,7 +1,7 @@
 #!/bin/bash
 # -*- coding: utf-8 -*-
 # Timestamp: "2026-01-29 22:27:00 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex-dataset/examples/03_cli_usage.sh
+# File: examples/03_cli_usage.sh
 
 # Example: CLI usage for scitex-dataset
 
