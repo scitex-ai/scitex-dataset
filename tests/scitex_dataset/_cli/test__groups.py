@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CLI smoke tests for the ai-for-science domain (no network)."""
+"""Offline CLI checks for AI for Science and Hugging Face commands."""
 
 import io
 import json
@@ -29,6 +29,25 @@ def runner():
 
 
 class TestDomainGroupWiring:
+    @pytest.mark.parametrize("verb", ["fetch", "download-file"])
+    def test_huggingface_help_identifies_cache_directory(self, runner, verb):
+        # Arrange
+        args = ["general", "huggingface", verb, "--help"]
+        # Act
+        result = runner.invoke(main, args)
+        # Assert
+        assert "--local-dir PATH Set the Hub cache directory" in " ".join(
+            result.output.split()
+        )
+
+    def test_huggingface_help_distinguishes_home_from_cache(self, runner):
+        # Arrange
+        args = ["general", "huggingface", "fetch", "--help"]
+        # Act
+        result = runner.invoke(main, args)
+        # Assert
+        assert "Use --local-dir for the cache" in " ".join(result.output.split())
+
     def test_top_level_help_lists_ai_for_science_domain(self, runner):
         # Arrange
         cli = main
@@ -198,9 +217,7 @@ class TestValidateCli:
         # Arrange
         sub = tmp_path / "sub.json"
         sub.write_text(
-            json.dumps(
-                [{"task_id": "corebench/capsule-1__hard__q0", "answer": 0.9996}]
-            )
+            json.dumps([{"task_id": "corebench/capsule-1__hard__q0", "answer": 0.9996}])
         )
         args = [
             "ai-for-science",
@@ -323,9 +340,7 @@ class TestValidateJsonCli:
         # Arrange
         sub = tmp_path / "sub.json"
         sub.write_text(
-            json.dumps(
-                [{"task_id": "corebench/capsule-1__hard__q0", "answer": 0.9996}]
-            )
+            json.dumps([{"task_id": "corebench/capsule-1__hard__q0", "answer": 0.9996}])
         )
         args = [
             "ai-for-science",
