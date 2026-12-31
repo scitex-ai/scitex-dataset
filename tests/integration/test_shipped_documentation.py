@@ -116,3 +116,17 @@ def test_documentation_excludes_build_cache_and_fonts():
     ]
     # Assert
     assert not unexpected
+
+
+def test_shipped_manual_loads_navigation_without_icon_fonts():
+    # Arrange
+    bundle = ROOT / "src/scitex_dataset/_sphinx_html"
+    css = (bundle / "_static/navigation.css").read_text(encoding="utf-8")
+    # Act
+    missing = [
+        page.relative_to(bundle)
+        for page in bundle.rglob("*.html")
+        if "_static/navigation.css" not in page.read_text(encoding="utf-8")
+    ]
+    # Assert
+    assert (missing, 'content: "Menu"' in css) == ([], True)
