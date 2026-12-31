@@ -50,8 +50,10 @@ HuggingFace has a separate `fetch REPO_ID` command with `--local-dir`,
 `--repo-type` and `--max-workers`, plus `search`, `info` and `download-file`.
 `general reference` has `list [--json]` and `fetch NAME --dest DIR
 [--replace] [--timeout S] [--json]`: the file is sha256-verified, a verified
-copy in `DIR` is reused, and the provenance record (url, sha256, size, path,
-retrieved_at, cached, license, citation) is printed. A checksum mismatch or an
+copy in `DIR` is reused, and the command prints a summary. Use `--json` for
+the full record, including `cached` and `retrieved_at`. When `cached` is true,
+the timestamp records the verification time. Keep the original download
+record separately. A checksum mismatch or an
 existing file with the wrong hash exits 1.
 The three `ai-for-science` benchmarks expose `screen` (declarative eligibility
 screening, see [16_eligibility-screening.md](16_eligibility-screening.md)),

@@ -15,10 +15,15 @@ import json
 from scitex_dataset import create_file_manifest, replay_file_manifest
 
 manifest = create_file_manifest(records, "/data/original")
-# Persist with json.dumps(manifest); transport it independently of raw data.
+with open("original-manifest.json", "x", encoding="utf-8") as stream:
+    json.dump(manifest, stream, indent=2)
 verified = replay_file_manifest(manifest, "/scratch/new-root")
 verified_offline = replay_file_manifest(manifest, "/scratch/new-root", offline=True)
 ```
+
+Replay leaves the saved manifest unchanged. Each returned record describes
+the current call. When `cached` is true, `retrieved_at` is the verification
+time. Save replay results separately to preserve the original download time.
 
 All entries/paths are validated before writes. Absolute/parent traversal,
 Windows drive paths, duplicate destinations and symlink escapes are rejected.

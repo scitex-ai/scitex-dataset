@@ -90,7 +90,10 @@ For ``snapshot_download``-style fetch by repo_id, use
 Contract — no fallback, no silent skip:
 
 - A file already in `dest_dir` with the expected sha256 is reused
-  (`cached=True`, nothing downloaded).
+  (`cached=True`). In this case `retrieved_at` records the verification time.
+- With `cached=False`, the timestamp records this transfer. A transfer from
+  a local mirror cannot establish when the publisher's copy was downloaded.
+  Keep the original download record alongside the [file manifest](17_portable-file-manifests.md).
 - A file already there with a **different** sha256 raises `FetchError` and is
   left untouched, unless `replace=True`.
 - A new download streams to a hidden `.part` file in `dest_dir`; it is renamed
