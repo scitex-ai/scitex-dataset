@@ -10,6 +10,7 @@ import pytest
 
 SKILL_PAGE = ("_skills/scitex-dataset/SKILL.md", b"Dataset skill")
 ROOT = Path(__file__).resolve().parents[2]
+THEME_LICENSE = "_static/LICENSE-sphinx-rtd-theme.txt"
 SPEC = importlib.util.spec_from_file_location(
     "documentation_artifacts", ROOT / "docs/check_documentation_artifacts.py"
 )
@@ -20,6 +21,9 @@ SPEC.loader.exec_module(CHECK)
 @pytest.fixture
 def docs_tree(tmp_path):
     contents = {
+        THEME_LICENSE: (
+            ROOT / "src/scitex_dataset/_sphinx_html" / THEME_LICENSE
+        ).read_bytes(),
         "index.html": b'<img src="_static/icon.svg">',
         "_static/icon.svg": b"<svg></svg>",
         "_sources/index.rst.txt": b"Dataset documentation",
@@ -47,9 +51,7 @@ def _archives(dist, wheel_files, source_files, wheel_skills=True, source_skills=
             wheel.writestr("scitex_dataset/" + name, data)
     with tarfile.open(dist / "scitex_dataset-0.8.3.tar.gz", "w:gz") as source:
         for name, data in source_files.items():
-            info = tarfile.TarInfo(
-                "scitex_dataset-0.8.3/src/scitex_dataset/" + name
-            )
+            info = tarfile.TarInfo("scitex_dataset-0.8.3/src/scitex_dataset/" + name)
             info.size = len(data)
             source.addfile(info, io.BytesIO(data))
 
@@ -69,7 +71,42 @@ def test_complete_documentation_archives_are_accepted(docs_tree):
     # Act
     result = CHECK.check(root, dist)
     # Assert
-    assert result["public_docs_files"] == 3
+    assert result["public_docs_files"] == 4
+
+
+def test_missing_wheel_theme_license_is_refused(docs_tree):
+    # Arrange
+    root, dist, contents = docs_tree
+    wheel = contents.copy()
+    del wheel[THEME_LICENSE]
+    _archives(dist, wheel, contents)
+    # Act
+    error = _rejection(root, dist)
+    # Assert
+    assert error == f"Wheel documentation missing or changed: {THEME_LICENSE}"
+
+
+def test_changed_sdist_theme_license_is_refused(docs_tree):
+    # Arrange
+    root, dist, contents = docs_tree
+    source = {**contents, THEME_LICENSE: b"MIT"}
+    _archives(dist, contents, source)
+    # Act
+    error = _rejection(root, dist)
+    # Assert
+    assert error == f"Source archive documentation missing or changed: {THEME_LICENSE}"
+
+
+def test_incomplete_theme_license_in_every_copy_is_refused(docs_tree):
+    # Arrange
+    root, dist, contents = docs_tree
+    contents[THEME_LICENSE] = b"MIT"
+    (root / "src/scitex_dataset/_sphinx_html" / THEME_LICENSE).write_bytes(b"MIT")
+    _archives(dist, contents, contents)
+    # Act
+    error = _rejection(root, dist)
+    # Assert
+    assert error == "Missing or changed Sphinx theme license"
 
 
 def test_missing_wheel_icon_is_refused(docs_tree):

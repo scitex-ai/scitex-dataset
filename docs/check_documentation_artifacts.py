@@ -1,11 +1,16 @@
+# stx-allow-file: STX-S001  (reason: Pre-install archive validation must run without SciTeX or session outputs.)
 """Verify documentation and skill page bytes in built artifacts before publication."""
 
+import hashlib
 import json
 import pathlib
 import tarfile
 import zipfile
 
 MARKERS = {".gitignore", ".buildinfo", ".nojekyll"}
+# Exact LICENSE shipped by sphinx-rtd-theme 3.1.1, including its copyright.
+THEME_LICENSE = ("_sphinx_html", "_static/LICENSE-sphinx-rtd-theme.txt")
+THEME_SHA256 = "4864896421b8a49112eefa899a6b4366329bd6fe669f38efefb29f81487cef1e"
 BUNDLES = {"_sphinx_html": "documentation", "_skills/scitex-dataset": "skill page"}
 
 
@@ -31,6 +36,8 @@ def check(source_root, distribution_root):
         for folder, label in BUNDLES.items()
         for name, content in _read_bundle(package / folder, label).items()
     }
+    if hashlib.sha256(expected.get(THEME_LICENSE, b"")).hexdigest() != THEME_SHA256:
+        raise ValueError("Missing or changed Sphinx theme license")
     dist = pathlib.Path(distribution_root)
     wheels, archives = list(dist.glob("*.whl")), list(dist.glob("*.tar.gz"))
     if len(wheels) != 1 or len(archives) != 1:

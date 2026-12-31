@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.18.1]
+
+- Include the full MIT license and copyright for sphinx-rtd-theme alongside
+  the bundled documentation assets in the wheel and source distribution.
+
 ## [0.18.0] - 2026-12-31
 
 - Search now applies the page size and offset to reference and indexed
