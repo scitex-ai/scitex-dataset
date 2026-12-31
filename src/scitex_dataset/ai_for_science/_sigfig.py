@@ -13,10 +13,9 @@ exact-equality check demands more precision than the published number
 claims, so we compare at the reference's stated sig-fig precision
 instead.
 
-This is a verbatim port of
+Originally ported from
 ``scripts/cohorts/_shared/verify/_sigfig.py`` at revision
-``2bc727526`` in paper-scitex-clew, so the host-side scorer and the
-clew verifier agree bit-for-bit.
+``2bc727526`` in paper-scitex-clew.
 
 - :func:`sigfigs` — count significant figures of a number from its
   shortest-unique Python ``str`` repr. Examples::
@@ -28,16 +27,13 @@ clew verifier agree bit-for-bit.
     sigfigs("1.00e3")            -> 3
     sigfigs(0)                   -> 1
 
-- :func:`is_close_sigfig` — ``math.isclose``-style comparator whose
-  ``rel_tol`` is derived from the reference value's sig figs:
-  ``rel_tol = factor * 10 ** (-sigfigs(b))``. Default ``factor=5``
-  gives half-an-ULP at the reference's least significant digit.
-  ``abs_tol=1e-9`` handles the ``b == 0`` degenerate case.
+- :func:`is_close_sigfig` compares at the last written decimal place of
+  the reference, with an absolute tolerance for zero.
 """
 
 from __future__ import annotations
 
-import math
+from decimal import Decimal
 
 
 def sigfigs(x) -> int:
@@ -79,7 +75,7 @@ def sigfigs(x) -> int:
 
 
 def is_close_sigfig(a, b, factor: float = 5.0, abs_tol: float = 1e-9) -> bool:
-    """``math.isclose`` with ``rel_tol = factor * 10 ** (-sigfigs(b))``.
+    """Compare within half a unit of the reference's last written digit.
 
     Parameters
     ----------
@@ -88,8 +84,7 @@ def is_close_sigfig(a, b, factor: float = 5.0, abs_tol: float = 1e-9) -> bool:
         (agent) value. ``b`` may be passed as a string to assert a
         specific sig-fig count.
     factor : float
-        Multiplier on the half-ULP tolerance. Default 5.0 gives
-        half-an-ULP at the reference's least significant digit.
+        Tolerance in tenths of a unit at the last written place.
     abs_tol : float
         Fallback absolute tolerance, used when ``b == 0``.
 
@@ -99,11 +94,17 @@ def is_close_sigfig(a, b, factor: float = 5.0, abs_tol: float = 1e-9) -> bool:
         True iff ``a`` and ``b`` agree at the reference's published
         precision.
     """
-    n = sigfigs(b)
-    rel = factor * (10 ** (-n))
-    a_f = float(a)
-    b_f = float(b)
-    return math.isclose(a_f, b_f, rel_tol=rel, abs_tol=abs_tol)
+    if factor < 0 or abs_tol < 0:
+        raise ValueError("tolerances must be non-negative")
+    # Decimal preserves written trailing zeros and exact half-unit ties.
+    reported, reference = Decimal(str(a)), Decimal(str(b))
+    if not reported.is_finite() or not reference.is_finite():
+        return False
+    if reference.is_zero():
+        return abs(reported) <= Decimal(str(abs_tol))
+    place = reference.as_tuple().exponent
+    tolerance = Decimal(str(factor)).scaleb(place - 1)
+    return abs(reported - reference) <= tolerance
 
 
 __all__ = ["sigfigs", "is_close_sigfig"]

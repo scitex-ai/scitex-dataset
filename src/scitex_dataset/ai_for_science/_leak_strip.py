@@ -279,7 +279,7 @@ def _assert_no_value_leak(
             try:
                 if p.stat().st_size > 5_000_000:
                     continue
-                data = p.read_text(errors="ignore")
+                data = p.read_bytes().decode("utf-8", "surrogateescape")
             except OSError:  # pragma: no cover - read race
                 continue
             spans = _leak_spans(data, nums, strs)
@@ -317,12 +317,13 @@ def _mask_value_leaks(input_dir: Path, values: list[object]) -> list[str]:
             try:
                 if p.stat().st_size > 5_000_000:
                     continue
-                text = p.read_text(errors="ignore")
+                # Preserve non-UTF-8 bytes and the original line endings.
+                text = p.read_bytes().decode("utf-8", "surrogateescape")
             except OSError:  # pragma: no cover - read race
                 continue
             new, changed = _redact_text(text, nums, strs)
             if changed:
-                p.write_text(new, encoding="utf-8")
+                p.write_bytes(new.encode("utf-8", "surrogateescape"))
                 masked.append(str(p))
     return masked
 

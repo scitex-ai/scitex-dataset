@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# File: /home/ywatanabe/proj/scitex-dataset/tests/examples/test_01_fetch_openneuro.py
+# File: tests/examples/test_01_fetch_openneuro.py
 
 """Smoke test for examples/01_fetch_openneuro.py.
 

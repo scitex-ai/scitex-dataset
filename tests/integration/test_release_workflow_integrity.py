@@ -1,12 +1,5 @@
-"""Exercise real workflow shell control flow with inert command fixtures.
+"""Check the handoff from the tested commit to both publishers."""
 
-These fixtures verify command selection and failure propagation. They do not
-qualify dependency resolution, scientific tests, publication or branch reviews.
-"""
-
-import json
-import os
-import subprocess
 from pathlib import Path
 
 import pytest
@@ -16,199 +9,78 @@ WORKFLOW = (
     Path(__file__).resolve().parents[2]
     / ".github/workflows/pypi-publish-and-github-release-on-tag.yml"
 )
-PROTOCOL = r"""#!/usr/bin/env python3
-import json
-import os
-from pathlib import Path
-import sys
-
-executable, arguments = Path(sys.argv[0]), sys.argv[1:]
-name = "owned-python" if executable.parent.parent.name == ".venv" else executable.name
-with open(os.environ["COMMAND_LOG"], "a") as stream:
-    stream.write(json.dumps([name, arguments]) + "\n")
-if name in {"python", "pip", "uv"}:
-    if ".[all,dev]" in arguments and os.environ["REFUSE_PROFILE"] == "1":
-        sys.exit(17)
-elif name == "git" and arguments[:2] == ["rev-list", "--count"]:
-    print(os.environ["AHEAD"])
-elif name == "gh":
-    if arguments[:2] == ["pr", "list"]:
-        print(os.environ["EXISTING_PR"])
-    elif arguments[:2] == ["pr", "create"]:
-        print("https://github.com/example/owned-fixture/pull/42")
-"""
+JOBS = yaml.safe_load(WORKFLOW.read_text())["jobs"]
 
 
-def _step(job, prefix):
-    workflow = yaml.safe_load(WORKFLOW.read_text())
-    return next(
-        step["run"]
-        for step in workflow["jobs"][job]["steps"]
-        if step.get("name", "").startswith(prefix)
-    )
-
-
-def _run(tmp_path, script, **values):
-    directory = tmp_path / "bin"
-    directory.mkdir()
-    command = directory / "command-fixture"
-    command.write_text(PROTOCOL)
-    command.chmod(0o700)
-    for name in ["python", "pip", "git", "gh", "uv", "pytest"]:
-        (directory / name).symlink_to(command.name)
-    owned_bin = tmp_path / ".venv" / "bin"
-    owned_bin.mkdir(parents=True)
-    (owned_bin / "python").symlink_to(command)
-    log = tmp_path / "commands.jsonl"
-    environment = dict(os.environ)
-    environment.update(
-        PATH=str(directory) + os.pathsep + os.defpath,
-        COMMAND_LOG=str(log),
-        REFUSE_PROFILE="0",
-        AHEAD="1",
-        EXISTING_PR="21",
-        RELEASE_TEST_PYTHON="3.12",
-        GITHUB_ENV=str(tmp_path / "github.env"),
-        POSTGRES_SERVICE_PORT="32678",
-    )
-    environment.update(values)
-    result = subprocess.run(
-        ["bash", "-e", "-o", "pipefail", "-c", script],
-        cwd=tmp_path,
-        env=environment,
-        capture_output=True,
-        text=True,
-        timeout=10,
-    )
-    calls = (
-        [json.loads(line) for line in log.read_text().splitlines()]
-        if log.exists()
-        else []
-    )
-    return result, calls
-
-
-@pytest.mark.parametrize("refuse,expected", [("1", 17), ("0", 0)])
-def test_install_uses_one_profile_and_preserves_failure(tmp_path, refuse, expected):
+def test_build_checks_out_proven_commit():
     # Arrange
-    script = _step("test", "Install")
+    build = JOBS["build"]
     # Act
-    result, calls = _run(tmp_path, script, REFUSE_PROFILE=refuse)
-    profiles = [(name, arguments) for name, arguments in calls if "-e" in arguments]
+    checkout = next(
+        s for s in build["steps"] if s.get("uses", "").startswith("actions/checkout@")
+    )
     # Assert
-    assert (result.returncode, profiles) == (
-        expected,
-        [
-            (
-                "uv",
-                ["pip", "install", "--python", ".venv/bin/python", "-e", ".[all,dev]"],
-            )
-        ],
+    assert (build["needs"], checkout["with"]["ref"]) == (
+        "prove",
+        "${{ needs.prove.outputs.commit }}",
     )
 
 
-@pytest.mark.parametrize("job", ["test", "build"])
-def test_installer_never_invokes_the_runner_interpreter(tmp_path, job):
+def test_publish_waits_for_all_checks():
     # Arrange
-    script = _step(job, "Install")
+    publish = JOBS["publish"]
     # Act
-    result, calls = _run(tmp_path, script)
+    dependencies = set(publish["needs"])
     # Assert
-    global_calls = [call for call in calls if call[0] in {"python", "pip"}]
-    assert (result.returncode, global_calls) == (0, [])
+    assert dependencies == {"prove", "build", "inspect", "install"}
 
 
-@pytest.mark.parametrize("job", ["test", "build"])
-def test_installer_targets_exactly_one_owned_interpreter(tmp_path, job):
+def test_only_pypi_publisher_may_request_identity_token():
     # Arrange
-    script = _step(job, "Install")
+    permissions = {job: spec.get("permissions", {}) for job, spec in JOBS.items()}
     # Act
-    result, calls = _run(tmp_path, script)
-    installs = [
-        args for name, args in calls if name == "uv" and args[:2] == ["pip", "install"]
+    writers = {job for job, p in permissions.items() if p.get("id-token") == "write"}
+    # Assert
+    assert writers == {"publish"}
+
+
+@pytest.mark.parametrize("job", ["inspect", "install", "publish", "github-release"])
+def test_consumers_download_exact_build_artifact(job):
+    # Arrange
+    steps = JOBS[job]["steps"]
+    # Act
+    ids = [
+        s["with"].get("artifact-ids")
+        for s in steps
+        if s.get("with", {}).get("path") == "dist"
     ]
     # Assert
-    assert (result.returncode, [args[2:4] for args in installs]) == (
-        0,
-        [["--python", ".venv/bin/python"]],
-    )
+    assert ids == ["${{ needs.build.outputs.artifact }}"]
 
 
-def test_complete_suite_uses_the_owned_interpreter(tmp_path):
+@pytest.mark.parametrize("job", ["install", "publish", "github-release"])
+def test_consumers_verify_inspected_archive_bytes(job):
     # Arrange
-    (tmp_path / "tests").mkdir()
-    script = _step("test", "Run pytest")
+    steps = JOBS[job]["steps"]
     # Act
-    result, calls = _run(tmp_path, script)
-    # Assert
-    assert (result.returncode, calls) == (
-        0,
-        [
-            [
-                "owned-python",
-                [".github/ci/run_release_tests.py", "--python-version", "3.12"],
-            ]
-        ],
-    )
-
-
-def test_missing_suite_is_refused_before_invocation(tmp_path):
-    # Arrange
-    script = _step("test", "Run pytest")
-    # Act
-    result, calls = _run(tmp_path, script)
-    # Assert
-    assert (result.returncode, calls) == (1, [])
-
-
-@pytest.mark.parametrize("port", ["", "0", "65536", "5432\nEVIL=1", "$(touch marker)"])
-def test_invalid_service_port_cannot_export_a_store(tmp_path, port):
-    # Arrange
-    script = _step("test", "Point the store")
-    # Act
-    result, calls = _run(tmp_path, script, POSTGRES_SERVICE_PORT=port)
-    # Assert
-    assert (
-        result.returncode,
-        calls,
-        (tmp_path / "github.env").exists(),
-        (tmp_path / "marker").exists(),
-    ) == (1, [], False, False)
-
-
-def test_allocated_service_port_is_the_only_exported_store(tmp_path):
-    # Arrange
-    script = _step("test", "Point the store")
-    # Act
-    result, calls = _run(tmp_path, script)
-    # Assert
-    assert (result.returncode, calls, (tmp_path / "github.env").read_text()) == (
-        0,
-        [],
-        "SCITEX_STORE_DSN=postgresql://scitex:scitex@127.0.0.1:32678/scitex\n"
-        "SCITEX_TEST_PG_DSN=postgresql://scitex:scitex@127.0.0.1:32678/scitex\n",
-    )
-
-
-@pytest.mark.parametrize("ahead,existing", [("0", ""), ("1", "21"), ("1", "")])
-def test_main_sync_only_opens_or_reuses_a_reviewable_pr(tmp_path, ahead, existing):
-    # Arrange
-    script = _step("sync-main", "Open")
-    # Act
-    result, calls = _run(tmp_path, script, AHEAD=ahead, EXISTING_PR=existing)
-    merges = [
-        arguments
-        for name, arguments in calls
-        if name == "gh" and arguments[:2] == ["pr", "merge"]
-    ]
-    creates = [
-        arguments
-        for name, arguments in calls
-        if name == "gh" and arguments[:2] == ["pr", "create"]
+    checks = [
+        s.get("env", {}).get("SUMS")
+        for s in steps
+        if 'test "$(cd dist && sha256sum -- *)" = "$SUMS"' in s.get("run", "")
     ]
     # Assert
-    assert (result.returncode, merges, len(creates)) == (
-        0,
-        [],
-        int(ahead == "1" and not existing),
-    )
+    assert checks == ["${{ needs.inspect.outputs.sums }}"]
+
+
+@pytest.mark.parametrize("job", ["publish", "github-release"])
+def test_publishers_recheck_tag_before_upload(job):
+    # Arrange
+    steps = JOBS[job]["steps"]
+    # Act
+    checks = [
+        s.get("env", {}).get("COMMIT")
+        for s in steps
+        if "commits/refs/tags/$TAG" in s.get("run", "")
+    ]
+    # Assert
+    assert checks == ["${{ needs.prove.outputs.commit }}"]

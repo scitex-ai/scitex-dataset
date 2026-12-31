@@ -156,8 +156,7 @@ def search_public(
                    "facets": {"source": {...}, "license": {...}}}}
 
     Reference files are matched in memory (they are a registry, not an index
-    row) and listed first; the index supplies the rest, paged by ``limit`` /
-    ``offset``.
+    row) and listed first. The limit and offset apply to the combined list.
     """
     limit = max(1, min(int(limit), 100))
     offset = max(0, int(offset))
@@ -174,7 +173,8 @@ def search_public(
         ]
 
     index: Dict[str, Any] = {"status": "ok", "error": None, "facets": {}}
-    results: List[Dict[str, Any]] = list(references) if offset == 0 else []
+    results = references[offset : offset + limit]
+    remaining = limit - len(results)
     total = len(references)
     index_sources = (
         None if sources is None else [s for s in sources if s != "reference"]
@@ -191,8 +191,9 @@ def search_public(
                 license=license or None,
                 min_size_gb=None if min_size_bytes is None else min_size_bytes / _GIB,
                 max_size_gb=None if max_size_bytes is None else max_size_bytes / _GIB,
-                limit=limit,
-                offset=offset,
+                # Still query for the total when references fill this page.
+                limit=max(1, remaining),
+                offset=max(0, offset - len(references)),
                 store=store,
             )
             index["facets"] = database.facets(store=store)
@@ -204,7 +205,9 @@ def search_public(
             }
         else:
             total += page["total"]
-            results.extend(card_from_record(rec, src) for src, rec in page["items"])
+            results.extend(
+                card_from_record(rec, src) for src, rec in page["items"][:remaining]
+            )
     return {
         "query": query,
         "results": results,

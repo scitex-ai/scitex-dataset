@@ -42,7 +42,8 @@ from __future__ import annotations
 
 import hashlib
 import json
-from collections import Counter
+import os
+import stat
 from pathlib import Path
 from typing import Iterable
 
@@ -56,7 +57,7 @@ from ._corebench_download import (
     download,
     oracle_staged,
 )
-from ._corebench_inventory import _classify_capsule_files
+from ._corebench_inventory import inventory_rows, write_inventory
 from ._identifiers import publication_identifiers
 from ._manifest import write_manifest
 from ._sources import register_capsule_sources
@@ -177,6 +178,33 @@ def _split_record(rec: dict) -> tuple[list[dict], list[dict]]:
     return tasks, answers
 
 
+def _oracle_sources(raw_dir: Path, train_only: bool) -> dict[str, Path]:
+    sources = {"train": raw_dir.joinpath(*_ORACLE_TRAIN_RELPATH)}
+    if not train_only:
+        sources["test"] = raw_dir.joinpath(*_ORACLE_TEST_RELPATH)
+    missing = [str(p) for p in sources.values() if not p.is_file()]
+    if missing:
+        raise FileNotFoundError(f"corebench: oracle source(s) not found: {missing}")
+    return sources
+
+
+def _read_manifest(path: Path, train_only: bool) -> bytes:
+    """Require an independent staged training file before reading any bytes."""
+    if not train_only:
+        return path.read_bytes()
+    error = "corebench: training manifest requires a regular file without links"
+    if path.parent.is_symlink() or path.parent.parent.is_symlink():
+        raise ValueError(error)
+    staged = path.lstat()
+    if not stat.S_ISREG(staged.st_mode) or staged.st_nlink != 1:
+        raise ValueError(error)
+    with path.open("rb") as stream:
+        opened = os.fstat(stream.fileno())
+        if not os.path.samestat(staged, opened) or opened.st_nlink != 1:
+            raise ValueError(error)
+        return stream.read()
+
+
 def standardize(
     *,
     raw_dir: Path,
@@ -184,6 +212,7 @@ def standardize(
     eval_dir: Path,
     only: str | None = None,
     force: bool = False,
+    train_only: bool = False,
     **_,
 ) -> dict:
     """Split the oracle JSONs into the for_solver + eval views.
@@ -191,7 +220,8 @@ def standardize(
     ``raw_dir`` must already contain the upstream-pristine
     ``dataset/core_train.json`` and ``core_test.json`` — either from a
     prior ``download(...)`` or hand-staged by the operator. The two
-    record lists are concatenated (train first, then test). Each question
+    record lists are concatenated by default. With train_only=True, only
+    the training manifest is required and read. Each question
     creates one task; each reference sample retains one private answer row.
 
     ``for_solver`` is written in the PER-CAPSULE shape: one self-contained
@@ -203,27 +233,20 @@ def standardize(
 
     ``only`` (a friendly ``capsule-NNN`` id OR a native capsule id, e.g.
     ``capsule-0201225``) materializes just that one capsule's dir; the
-    mapper remains complete. Existing capsules are reused or, with ``force``,
+    mapper and private answers cover the full loaded split(s). Match
+    answers by the selected task IDs and retain all references per ID.
+    Existing capsules are reused or, with ``force``,
     re-extracted only after source/cache identity admission. Changed or
     unqualified outputs require a fresh destination.
     """
-    train = raw_dir.joinpath(*_ORACLE_TRAIN_RELPATH)
-    test = raw_dir.joinpath(*_ORACLE_TEST_RELPATH)
-    missing = [str(p) for p in (train, test) if not p.is_file()]
-    if missing:
-        raise FileNotFoundError(
-            f"corebench: oracle source(s) not found: {missing}. "
-            "Run `corebench download` first — it bootstraps the oracle "
-            "manifests (fetch + gpg-decrypt) into raw/."
-        )
-
+    sources = _oracle_sources(raw_dir, train_only)
     tasks: list[dict] = []
     answers: list[dict] = []
-    counts: list[int] = []
+    counts = {"train": 0, "test": 0}
     source_manifests: list[dict] = []
     identifiers: dict[str, list[str]] = {}
-    for split, src in (("train", train), ("test", test)):
-        source_body = src.read_bytes()
+    for split, src in sources.items():
+        source_body = _read_manifest(src, train_only)
         records = json.loads(source_body)
         if not isinstance(records, list):
             raise ValueError(f"corebench: {split} source must contain a record list")
@@ -246,7 +269,7 @@ def standardize(
                     rec.get("capsule_doi"), rec.get("capsule_title")
                 )
             )
-        counts.append(len(tasks) - before)
+        counts[split] = len(tasks) - before
     if len({task["task_id"] for task in tasks}) != len(tasks):
         raise ValueError(
             "corebench: duplicate assigned question identity across records"
@@ -295,8 +318,8 @@ def standardize(
                 if a["meta"]["missing_reference_run_indexes"]
             }
         ),
-        "n_train": counts[0],
-        "n_test": counts[1],
+        "n_train": counts["train"],
+        "n_test": counts["test"],
         "default_mode": DEFAULT_MODE,
     }
 
@@ -310,42 +333,20 @@ def standardize(
 def _build_tasks(
     entries: Iterable[dict], split: str, capsule_cache: Path
 ) -> list[dict]:
-    rows: list[dict] = []
-    for entry in entries:
-        tasks, answers = _split_record(entry)
-        cid = entry["capsule_id"]
-        lang = entry.get("language", "Unknown")
-        file_stats = _classify_capsule_files(capsule_cache / cid)
-        reference_counts = Counter(answer["task_id"] for answer in answers)
-        for task in tasks:
-            rows.append(
-                {
-                    "task_id": task["task_id"],
-                    "paper_id": cid,
-                    "split": split,
-                    "difficulty": None,
-                    "reference_schema": REFERENCE_SCHEMA,
-                    "reference_count": reference_counts[task["task_id"]],
-                    "primary_language": lang,
-                    "field": entry.get("field"),
-                    "n_python_files": file_stats["n_python_files"]
-                    if file_stats
-                    else None,
-                    "n_r_files": file_stats["n_r_files"] if file_stats else None,
-                    "n_notebooks": file_stats["n_notebooks"] if file_stats else None,
-                    "has_dockerfile": file_stats["has_dockerfile"]
-                    if file_stats
-                    else None,
-                    "n_data_files": file_stats["n_data_files"] if file_stats else None,
-                }
-            )
-    return rows
+    return inventory_rows(
+        entries,
+        split,
+        capsule_cache,
+        split_record=_split_record,
+        reference_schema=REFERENCE_SCHEMA,
+    )
 
 
 def build_inventory(
     *,
     raw_dir: Path,
     for_solver_dir: Path,
+    train_only: bool = False,
     **_,
 ) -> dict:
     """Write ``for_solver_dir/inventory.json`` from the oracle JSONs.
@@ -356,50 +357,23 @@ def build_inventory(
     populated only if the capsule has been unpacked into
     ``raw_dir/capsules_extracted/<capsule_id>``; otherwise ``None``.
     """
-    train = raw_dir.joinpath(*_ORACLE_TRAIN_RELPATH)
-    test = raw_dir.joinpath(*_ORACLE_TEST_RELPATH)
-    missing = [str(p) for p in (train, test) if not p.is_file()]
-    if missing:
-        raise FileNotFoundError(
-            f"corebench: oracle source(s) not found: {missing}. "
-            "Run `corebench download` first — it bootstraps the oracle "
-            "manifests (fetch + gpg-decrypt) into raw/."
-        )
-
+    sources = _oracle_sources(raw_dir, train_only)
     capsule_cache = raw_dir / _EXTRACTED_SUBDIR
-    train_entries = json.loads(train.read_text(encoding="utf-8"))
-    test_entries = json.loads(test.read_text(encoding="utf-8"))
+    train_entries = json.loads(_read_manifest(sources["train"], train_only))
+    test_entries = json.loads(sources["test"].read_bytes()) if "test" in sources else []
     if not isinstance(train_entries, list) or not isinstance(test_entries, list):
         raise ValueError("corebench: inventory sources must contain record lists")
     rows = _build_tasks(train_entries, "train", capsule_cache) + _build_tasks(
         test_entries, "test", capsule_cache
     )
-    if len({row["task_id"] for row in rows}) != len(rows):
-        raise ValueError("corebench: duplicate assigned question identity in inventory")
-
-    summary = {
-        "n_capsules_total": len(train_entries) + len(test_entries),
-        "n_capsules_train": len(train_entries),
-        "n_capsules_test": len(test_entries),
-        "n_tasks_total": len(rows),
-        "n_reference_samples": sum(r["reference_count"] for r in rows),
-        "n_tasks_python": sum(1 for r in rows if r["primary_language"] == "Python"),
-        "n_tasks_r": sum(1 for r in rows if r["primary_language"] == "R"),
-        "by_primary_language": dict(Counter(r["primary_language"] for r in rows)),
-        "by_difficulty": {},  # Reference positions are not difficulty labels.
-        "reference_schema": REFERENCE_SCHEMA,
-        "by_split": dict(Counter(r["split"] for r in rows)),
-        "by_field": dict(Counter(r["field"] for r in rows)),
-        "capsule_code_in_repo": capsule_cache.exists(),
-    }
-
-    for_solver_dir.mkdir(parents=True, exist_ok=True)
-    out = for_solver_dir / "inventory.json"
-    out.write_text(
-        json.dumps({"summary": summary, "tasks": rows}, indent=2),
-        encoding="utf-8",
+    return write_inventory(
+        rows,
+        for_solver_dir=for_solver_dir,
+        n_train=len(train_entries),
+        n_test=len(test_entries),
+        reference_schema=REFERENCE_SCHEMA,
+        cache_present=capsule_cache.exists(),
     )
-    return {"output": str(out), "n_tasks": len(rows), "summary": summary}
 
 
 # ---------------------------------------------------------------------------
@@ -421,6 +395,7 @@ def prepare(
     dataset_root: Path | str | None = None,
     version: str = "v0-unstamped",
     skip_download: bool = False,
+    train_only: bool = False,
     skip_inventory: bool = False,
     verify_integrity: bool = False,
     force: bool = False,
@@ -428,6 +403,10 @@ def prepare(
     capsule_ids: Iterable[str] | None = None,
 ) -> dict:
     """Run the full CORE-Bench preparation pipeline.
+
+    For a public training pilot use train_only=True with skip_download=True,
+    staged training files and fresh destinations. This selects a data split
+    only. The caller supplies the execution instructions for the chosen tier.
 
     Returns a dict summarising each step plus the path of the emitted
     ``MANIFEST.yaml``. If ``skip_download`` is True (default False), the
@@ -442,6 +421,18 @@ def prepare(
     """
     if paths is None:
         paths = resolve_paths(BENCHMARK, dataset_root=dataset_root)
+
+    if train_only:
+        if not skip_download or capsule_ids is not None:
+            raise ValueError(
+                "corebench: train_only requires skip_download=True and no "
+                "capsule_ids. Select a staged capsule with only."
+            )
+        for dest in (paths.for_solver_dir, paths.eval_dir, paths.manifest_dir):
+            if dest.exists() and any(dest.iterdir()):
+                raise FileExistsError(
+                    f"corebench: train_only needs fresh output: {dest}"
+                )
 
     out: dict = {"benchmark": BENCHMARK, "paths": paths.as_dict()}
     if not skip_download:
@@ -466,10 +457,13 @@ def prepare(
         eval_dir=paths.eval_dir,
         force=force,
         only=only,
+        train_only=train_only,
     )
     if not skip_inventory:
         out["inventory"] = build_inventory(
-            raw_dir=paths.raw_dir, for_solver_dir=paths.for_solver_dir
+            raw_dir=paths.raw_dir,
+            for_solver_dir=paths.for_solver_dir,
+            train_only=train_only,
         )
 
     manifest_path = write_manifest(

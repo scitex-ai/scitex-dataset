@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# File: /home/ywatanabe/proj/scitex-dataset/src/scitex_dataset/_http.py
+# File: src/scitex_dataset/_http.py
 
 """Polite, failure-loud HTTP for the catalog fetchers.
 

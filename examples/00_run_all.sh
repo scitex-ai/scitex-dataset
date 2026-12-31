@@ -1,6 +1,6 @@
 #!/bin/bash
 # -*- coding: utf-8 -*-
-# File: /home/ywatanabe/proj/scitex-dataset/examples/00_run_all.sh
+# File: examples/00_run_all.sh
 # Run all scitex-dataset examples sequentially with a tee'd log.
 
 set -e

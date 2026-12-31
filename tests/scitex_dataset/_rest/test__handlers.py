@@ -103,4 +103,143 @@ def test_a_curated_page_for_an_unprepared_benchmark_is_404(empty_dataset_root):
     assert result.status == 404
 
 
+@pytest.fixture
+def mixed_curated_root(empty_dataset_root, request):
+    from scitex_dataset.ai_for_science import resolve_paths
+
+    def prepare(name):
+        folder = resolve_paths(name, dataset_root=empty_dataset_root).manifest_dir
+        folder.mkdir(parents=True)
+        manifest = folder / "MANIFEST.yaml"
+        manifest.write_text(f"name: {name}\nfiles: []\n", encoding="utf-8")
+        return manifest
+
+    prepare("bixbench")
+    manifest = prepare("corebench")
+    if request.param == "malformed":
+        manifest.write_text("missing colon\n", encoding="utf-8")
+        yield "ValueError"
+        return
+    target = manifest.parent if request.param == "folder" else manifest
+    mode = target.stat().st_mode
+    try:
+        target.chmod(0)
+        try:
+            manifest.read_bytes()
+        except PermissionError:
+            pass
+        else:
+            pytest.skip("Current user can read mode-zero files")
+        yield "PermissionError"
+    finally:
+        target.chmod(mode)
+
+
+@pytest.mark.parametrize(
+    "mixed_curated_root", ["folder", "file", "malformed"], indirect=True
+)
+def test_curated_list_keeps_readable_datasets(mixed_curated_root, caplog):
+    # Arrange
+    op = OPS["dataset_curated_datasets_list"]
+    # Act
+    result = execute(op, local_caller(), {})
+    warnings = [r.message for r in caplog.records if r.name == "scitex_dataset.curated"]
+    # Assert
+    assert (
+        result.status,
+        [row["id"] for row in result.body.get("data", [])],
+        warnings,
+    ) == (
+        200,
+        ["bixbench"],
+        [f"Skipping curated dataset corebench ({mixed_curated_root})"],
+    )
+
+
+@pytest.mark.parametrize("mixed_curated_root", ["folder", "malformed"], indirect=True)
+def test_unavailable_curated_detail_returns_404(mixed_curated_root):
+    # Arrange
+    op = OPS["dataset_curated_datasets_get"]
+    # Act
+    result = execute(op, local_caller(), {}, item_id="corebench")
+    # Assert
+    assert result.status == 404
+
+
+def _curated_responses(dataset_root, text):
+    from scitex_dataset.ai_for_science import resolve_paths
+
+    folder = resolve_paths("corebench", dataset_root=dataset_root).manifest_dir
+    folder.mkdir(parents=True)
+    (folder / "MANIFEST.yaml").write_text(text, encoding="utf-8")
+    detail = execute(
+        OPS["dataset_curated_datasets_get"], local_caller(), {}, item_id="corebench"
+    )
+    listing = execute(OPS["dataset_curated_datasets_list"], local_caller(), {})
+    return detail.status, listing.status, listing.body.get("data")
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        pytest.param("size", 10**400, id="size-overflows-float"),
+        ("size", 2**63),
+        ("size", -1),
+        ("size", True),
+        ("size", "42"),
+        ("size", float("inf")),
+        ("path", 1),
+        ("path", "../outside"),
+        ("sha256", False),
+        ("sha256", "z" * 64),
+        ("extra", "unexpected"),
+    ],
+)
+def test_invalid_file_entry_excludes_dataset(empty_dataset_root, field, value):
+    # Arrange
+    from scitex_dataset.ai_for_science._manifest import to_yaml
+
+    entry = {"path": "inputs/a", "sha256": "a" * 64, "size": 1}
+    entry[field] = value
+    text = to_yaml({"name": "Example", "files": [entry]})
+    # Act
+    result = _curated_responses(empty_dataset_root, text)
+    # Assert
+    assert result == (404, 200, [])
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("id", 1),
+        ("name", False),
+        ("version", 1.1),
+        ("source_url", None),
+        ("mask_seed", 123),
+        ("prepared_at", float("nan")),
+        ("scitex_dataset_version", 2),
+        ("files", "invalid"),
+    ],
+)
+def test_invalid_manifest_field_excludes_dataset(empty_dataset_root, field, value):
+    # Arrange
+    entry = {"path": "inputs/a", "sha256": "a" * 64, "size": 1}
+    doc = {"name": "Example", "files": [entry]}
+    doc[field] = value
+    text = _manifest_text(doc)
+    # Act
+    result = _curated_responses(empty_dataset_root, text)
+    # Assert
+    assert result == (404, 200, [])
+
+
+def _manifest_text(doc):
+    from scitex_dataset.ai_for_science._manifest import to_yaml
+
+    # The standard writer only accepts lists for files.
+    if isinstance(doc["files"], str):
+        return f"name: Example\nfiles: {doc['files']}\n"
+    return to_yaml(doc)
+
+
 # EOF

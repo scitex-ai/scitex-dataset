@@ -69,14 +69,13 @@ def make_fetch_command(
 
         try:
             datasets = fetch_all_datasets(**kwargs)
+            formatted = [format_dataset(ds) for ds in datasets]
         except CatalogFetchError as exc:
             raise click.ClickException(str(exc)) from exc
 
-        if not datasets:
+        if not formatted:
             click.echo("No datasets fetched", err=True)
             raise SystemExit(1)
-
-        formatted = [format_dataset(ds) for ds in datasets]
 
         if output:
             Path(output).write_text(json.dumps(formatted, indent=2))

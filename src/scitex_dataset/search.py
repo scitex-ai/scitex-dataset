@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2026-01-29 22:27:00 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex-dataset/src/scitex_dataset/search.py
+# File: src/scitex_dataset/search.py
 
 """
 Unified search interface for neuroscience datasets.
@@ -71,11 +71,13 @@ def search_datasets(
             or modality_lower == (d.get("primary_modality") or "").lower()
         ]
 
-    if min_subjects is not None:
-        results = [d for d in results if d.get("n_subjects", 0) >= min_subjects]
-
-    if max_subjects is not None:
-        results = [d for d in results if d.get("n_subjects", 0) <= max_subjects]
+    if min_subjects is not None or max_subjects is not None:
+        results = [
+            d for d in results
+            if d.get("n_subjects") is not None
+            and (min_subjects is None or d["n_subjects"] >= min_subjects)
+            and (max_subjects is None or d["n_subjects"] <= max_subjects)
+        ]
 
     if task_contains:
         task_lower = task_contains.lower()

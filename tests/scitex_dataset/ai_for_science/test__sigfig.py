@@ -6,8 +6,11 @@ so every branch of ``sigfigs`` and ``is_close_sigfig`` is exercised with
 real values (no mocks).
 """
 
+import json
+
 import pytest
 
+from scitex_dataset.ai_for_science._score import score_numeric, score_submission
 from scitex_dataset.ai_for_science._sigfig import is_close_sigfig, sigfigs
 
 
@@ -133,6 +136,59 @@ class TestIsCloseSigfig:
         ok = is_close_sigfig(1.0, reference)
         # Assert
         assert ok is False
+
+
+def test_score_uses_reference_place():
+    # Arrange
+    pairs = [(0.9, 0.5), (0.9, 1.7), (0.05, 0.09), (0.87, 0.83), (9.8, 9.4)]
+    # Act
+    scores = [score_numeric([ref], answer) for ref, answer in pairs]
+    # Assert
+    assert scores == [False] * len(pairs)
+
+
+def test_score_submission_respects_reference_precision(tmp_path):
+    # Arrange
+    task_id = "corebench/capsule-1__hard__q0"
+    answers = tmp_path / "answers.jsonl"
+    record = {"task_id": task_id, "answer": {"value": 0.9}}
+    answers.write_text(json.dumps(record) + "\n")
+    submission = [{"task_id": task_id, "answer": 1.7}]
+    # Act
+    results = score_submission("corebench", submission, answers=answers)
+    # Assert
+    assert results[0]["verdict"] == "wrong"
+
+
+def test_sigfig_includes_both_exact_boundaries():
+    # Arrange
+    reference = "9.80e-2"
+    # Act
+    scores = [is_close_sigfig(x, reference) for x in (0.09795, 0.09805, 0.09806)]
+    # Assert
+    assert scores == [True, True, False]
+
+
+def test_score_keeps_text_reference_trailing_zeroes(tmp_path):
+    # Arrange
+    task_id = "corebench/capsule-1__hard__q0"
+    answers = tmp_path / "answers.jsonl"
+    record = {"task_id": task_id, "answer": {"value": "0.900"}}
+    answers.write_text(json.dumps(record) + "\n")
+    submission = [{"task_id": task_id, "answer": 0.91}]
+    # Act
+    results = score_submission("corebench", submission, answers=answers)
+    # Assert
+    assert results[0]["verdict"] == "wrong"
+
+
+def test_identical_reruns_keep_reference_precision():
+    # Arrange
+    references = [0.1] * 3
+    # Act
+    scores = [score_numeric(references, x) for x in (0.05, 0.15, 0.16)]
+    # Assert
+    assert scores == [True, True, False]
 
 
 if __name__ == "__main__":

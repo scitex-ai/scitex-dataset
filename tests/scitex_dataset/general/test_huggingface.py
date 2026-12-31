@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2026-05-18 00:00:00 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex-dataset/tests/scitex_dataset/general/test_huggingface.py
+# File: tests/scitex_dataset/general/test_huggingface.py
 
 """Tests for HuggingFace dataset fetcher.
 

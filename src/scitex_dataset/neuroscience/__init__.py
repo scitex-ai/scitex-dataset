@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2026-01-29 22:30:00 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex-dataset/src/scitex_dataset/neuroscience/__init__.py
+# File: src/scitex_dataset/neuroscience/__init__.py
 
 """
 Neuroscience dataset sources.

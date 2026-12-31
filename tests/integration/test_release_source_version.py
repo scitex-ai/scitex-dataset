@@ -1,6 +1,6 @@
-"""Check release identity with real owned Git commits and tags."""
+"""Exercise the workflow's main-history, version and release-notes checks."""
 
-import importlib.util
+import os
 import subprocess
 from pathlib import Path
 
@@ -8,139 +8,91 @@ import pytest
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
-SPEC = importlib.util.spec_from_file_location(
-    "dataset_release_version", ROOT / ".github/ci/check_release_version.py"
-)
-GUARD = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(GUARD)
+WORKFLOW = ROOT / ".github/workflows/pypi-publish-and-github-release-on-tag.yml"
 
 
 @pytest.fixture
 def repository(tmp_path):
-    # Arrange an owned repository without inherited hooks or signing.
     def git(*args):
         return subprocess.check_output(
             [
                 "git",
+                "-C",
+                str(tmp_path),
                 "-c",
-                "core.hooksPath=/dev/null",
-                "-c",
-                "commit.gpgsign=false",
-                "-c",
-                "user.name=Owned release fixture",
+                "user.name=Release fixture",
                 "-c",
                 "user.email=fixture@example.invalid",
+                "-c",
+                "commit.gpgsign=false",
                 *args,
             ],
-            cwd=tmp_path,
             text=True,
         ).strip()
 
-    git("init", "--initial-branch=main")
-    (tmp_path / "pyproject.toml").write_text('[project]\nversion="0.8.2"\n')
-    git("add", "pyproject.toml")
-    git("commit", "-m", "Owned release fixture")
-    git("tag", "v0.8.2")
+    git("init", "-q", "--initial-branch=main")
+    (tmp_path / "pyproject.toml").write_text('[project]\nversion="1.2.3"\n')
+    (tmp_path / "CHANGELOG.md").write_text(
+        "## [1.2.3] - 2026-01-01\n\nNew notes\n## [1.2.2]\nOld notes\n"
+    )
+    git("add", "CHANGELOG.md", "pyproject.toml")
+    git("commit", "-qm", "Release fixture")
+    git("update-ref", "refs/remotes/origin/main", "HEAD")
     return tmp_path, git
 
 
-def test_release_tag_version_and_checkout_agree(repository):
+def _prove(root, tag):
+    steps = yaml.safe_load(WORKFLOW.read_text())["jobs"]["prove"]["steps"]
+    script = next(s["run"] for s in steps if s.get("id") == "commit")
+    env = dict(
+        os.environ, TAG=tag, RUNNER_TEMP=str(root), GITHUB_OUTPUT=str(root / "output")
+    )
+    return subprocess.run(["bash", "-ec", script], cwd=root, env=env).returncode
+
+
+def test_matching_release_exports_commit_and_notes(repository):
     # Arrange
     root, git = repository
     # Act
-    observed = GUARD.check_release(root, "v0.8.2")
+    code = _prove(root, "v1.2.3")
     # Assert
-    assert observed == git("rev-parse", "HEAD")
+    assert (
+        code,
+        (root / "output").read_text(),
+        (root / "notes/notes.md").read_text().strip(),
+    ) == (0, "commit=" + git("rev-parse", "HEAD") + "\n", "New notes")
 
 
-@pytest.mark.parametrize("tag", ["v0.8.1", "refs/heads/main"])
-def test_wrong_version_or_branch_is_refused_before_build(repository, tag):
+def test_mismatched_version_stops_release(repository):
     # Arrange
     root, _ = repository
     # Act
+    code = _prove(root, "v1.2.2")
     # Assert
-    with pytest.raises(ValueError, match="project version"):
-        GUARD.check_release(root, tag)
+    assert code != 0
 
 
-def test_a_later_checkout_cannot_publish_an_older_tag(repository):
+@pytest.mark.parametrize(
+    "notes", ["## [1.2.2]\nOld notes", "## [1.2.3]\n\n## [1.2.2]\nOld notes"]
+)
+def test_missing_release_notes_stop_publication(repository, notes):
     # Arrange
     root, git = repository
-    (root / "change.txt").write_text("new source")
-    git("add", "change.txt")
-    git("commit", "-m", "Another commit")
+    (root / "CHANGELOG.md").write_text(notes)
+    git("commit", "-qam", "Change notes")
+    git("update-ref", "refs/remotes/origin/main", "HEAD")
     # Act
+    code = _prove(root, "v1.2.3")
     # Assert
-    with pytest.raises(ValueError, match="Checkout"):
-        GUARD.check_release(root, "v0.8.2")
+    assert code != 0
 
 
-def _workflow():
-    return yaml.safe_load(
-        (
-            ROOT / ".github/workflows/pypi-publish-and-github-release-on-tag.yml"
-        ).read_text()
-    )
-
-
-@pytest.mark.parametrize("job", ["test", "build"])
-def test_release_identity_is_checked_before_installation(job):
+def test_commit_outside_main_is_refused(repository):
     # Arrange
-    steps = _workflow()["jobs"][job]["steps"]
+    root, git = repository
+    git("checkout", "-qb", "topic")
+    git("commit", "--allow-empty", "-qm", "Unmerged change")
     # Act
-    guard = next(
-        s for s in steps if s.get("name") == "Verify release version and checkout"
-    )
-    install = next(s for s in steps if s.get("name", "").startswith("Install"))
+    code = _prove(root, "v1.2.3")
     # Assert
-    assert steps.index(guard) < steps.index(install)
-
-
-@pytest.mark.parametrize("job", ["test", "build"])
-def test_release_identity_receives_the_admitted_tag_as_data(job):
-    # Arrange
-    steps = _workflow()["jobs"][job]["steps"]
-    # Act
-    guard = next(
-        s for s in steps if s.get("name") == "Verify release version and checkout"
-    )
-    # Assert
-    assert guard["env"]["RELEASE_TAG"] == "${{ steps.ver.outputs.version }}"
-
-
-@pytest.mark.parametrize("job", ["test", "build"])
-def test_release_identity_executes_the_source_guard(job):
-    # Arrange
-    steps = _workflow()["jobs"][job]["steps"]
-    # Act
-    guard = next(
-        s for s in steps if s.get("name") == "Verify release version and checkout"
-    )
-    # Assert
-    assert (
-        guard["run"]
-        == 'python .github/ci/check_release_version.py --tag "$RELEASE_TAG"'
-    )
-
-
-def test_release_uses_an_allocated_postgres_service():
-    # Arrange
-    workflow = _workflow()
-    # Act
-    service = workflow["jobs"]["test"]["services"]["postgres"]
-    # Assert
-    assert (service["image"], service["ports"]) == ("postgres:16", [5432])
-
-
-def test_release_store_handoff_reads_the_service_mapping():
-    # Arrange
-    steps = _workflow()["jobs"]["test"]["steps"]
-    # Act
-    handoff = next(
-        s for s in steps if s.get("name") == "Point the store at the owned service"
-    )
-    # Assert
-    assert (
-        handoff["env"]["POSTGRES_SERVICE_PORT"]
-        == "${{ job.services.postgres.ports['5432'] }}"
-    )
+    assert code != 0

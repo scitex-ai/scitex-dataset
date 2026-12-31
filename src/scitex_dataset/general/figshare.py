@@ -15,7 +15,7 @@ from typing import Optional
 import httpx
 from scitex_dev.decorators import supports_return_as
 
-from .._http import CatalogFetchError
+from .._http import CatalogFetchError, send_with_retry
 
 FIGSHARE_API = "https://api.figshare.com/v2"
 
@@ -153,12 +153,15 @@ def format_dataset(record: dict) -> dict:
     # Fetch full article details for richer metadata
     article_id = record.get("id", "")
     try:
-        detail = httpx.get(
-            f"{FIGSHARE_API}/articles/{article_id}",
-            timeout=30,
-        ).json()
-    except Exception:
-        detail = record
+        response = send_with_retry(
+            lambda: httpx.get(f"{FIGSHARE_API}/articles/{article_id}", timeout=30),
+            source="figshare",
+        )
+        detail = {**record, **response.json()}
+    except (httpx.HTTPError, ValueError, TypeError) as exc:
+        raise CatalogFetchError(
+            "figshare", f"article {article_id} details failed: {exc}"
+        ) from exc
 
     authors = [a.get("full_name", "") for a in detail.get("authors", [])]
     files = detail.get("files", [])

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2026-01-30 10:00:00 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex-dataset/src/scitex_dataset/general/zenodo.py
+# File: src/scitex_dataset/general/zenodo.py
 
 """
 Zenodo API client for scientific dataset discovery.

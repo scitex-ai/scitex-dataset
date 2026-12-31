@@ -205,6 +205,17 @@ class TestWriteManifest:
         assert "benchmark: corebench" in out.read_text()
 
 
+def test_manifest_preserves_numeric_strings(tmp_path):
+    # Arrange
+    path = tmp_path / "MANIFEST.yaml"
+    doc = {"version": "1.10", "id": "007", "files": [{"path": "001", "size": 7}]}
+    # Act
+    path.write_text(_manifest.to_yaml(doc), encoding="utf-8")
+    loaded = _manifest.read_manifest(path)
+    # Assert
+    assert loaded == doc
+
+
 if __name__ == "__main__":
     import os
 

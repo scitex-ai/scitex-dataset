@@ -57,6 +57,8 @@ except ImportError:  # pragma: no cover — only when scitex_dev is absent
         return fn
 
 from .._config import runtime_dir as _runtime_dir, user_root as _user_root
+from .._fetch_file import FetchError
+from .._http import CatalogFetchError, send_with_retry
 
 # ----------------------------- constants ----------------------------- #
 
@@ -67,7 +69,7 @@ GIN_API_V1 = f"{GIN_HOST}/api/v1"
 #: We use the ``s<bytes>`` prefix as ground-truth declared file size.
 _ANNEX_POINTER_RE = re.compile(
     r"^/annex/objects/(?P<backend>[A-Z0-9]+)"
-    r"-s(?P<size>\d+)--(?P<key>[0-9a-f]+)$"
+    r"-s(?P<size>\d+)--(?P<key>[0-9a-f]+)(?:\.[A-Za-z0-9_-]+)*$"
 )
 
 __all__ = [
@@ -237,10 +239,8 @@ def gin_search(
         Raw repo records as returned by GIN. Run each through
         :func:`gin_format` for the package's normalized schema.
     """
-    url = f"{GIN_API_V1}/repos/search"
-    params = {"q": query, "limit": limit, "page": page}
     try:
-        r = _httpx.get(url, params=params, timeout=30.0)
+        r = _search_request(query, limit, page)
         r.raise_for_status()
     except _HTTPError as exc:
         if logger:
@@ -248,6 +248,11 @@ def gin_search(
         return []
     payload = r.json()
     return payload.get("data", [])
+
+
+def _search_request(query, limit, page):
+    params = {"q": query, "limit": limit, "page": page}
+    return _httpx.get(f"{GIN_API_V1}/repos/search", params=params, timeout=30.0)
 
 
 @supports_return_as
@@ -282,7 +287,15 @@ def fetch_all_datasets(
     out: list[dict] = []
     page = 1
     while True:
-        batch = gin_search(query="", limit=batch_size, page=page, logger=logger)
+        try:
+            response = send_with_retry(
+                lambda: _search_request("", batch_size, page), source="gin"
+            )
+            batch = response.json().get("data", [])
+        except (CatalogFetchError, _HTTPError, ValueError) as exc:
+            raise CatalogFetchError(
+                "gin", f"page {page} failed: {exc}", partial=out
+            ) from exc
         if not batch:
             break
         out.extend(batch)
@@ -430,13 +443,21 @@ def gin_download(
         }
 
     # ----- (2) file selection ----------------------------------------------
+    links = []
     if files is not None:
         candidates = [repo_dir / Path(p) for p in files]
     else:
-        candidates = [
-            p for p in repo_dir.rglob("*")
-            if p.is_file() and _parse_annex_pointer(p) is not None
-        ]
+        candidates = []
+        for p in repo_dir.rglob("*"):
+            if ".git" in p.relative_to(repo_dir).parts:
+                continue
+            if p.is_symlink():
+                links.append(p)
+                target = os.path.normpath(p.parent / p.readlink())
+                if not p.exists() and Path(target).is_relative_to(repo_dir / ".git/annex"):
+                    candidates.append(p)
+            elif p.is_file() and _parse_annex_pointer(p) is not None:
+                candidates.append(p)
         candidates.sort()
     if first_only:
         candidates = candidates[:1]
@@ -456,14 +477,23 @@ def gin_download(
             rel = abs_p.relative_to(repo_dir)
             url = _raw_url(repo_id, rel.as_posix(), branch=branch)
             _log(f"GET [{i}/{len(candidates)}] {url}")
-            cl, n = _http_get_with_size(url, abs_p)
+            try:
+                cl, n = _http_get_with_size(url, abs_p)
+            except _HTTPError as exc:
+                raise FetchError(f"GIN download failed for {rel}: {exc}") from exc
             _log(f"  wrote {abs_p.stat().st_size:,} bytes "
                  f"(Content-Length={cl:,}; streamed={n:,})")
 
-    sizes = [
-        {"path": p, "bytes": p.stat().st_size if p.exists() else 0}
-        for p in candidates
-    ]
+    # A deliberately limited download can leave other annex links unresolved.
+    if files is None and not first_only:
+        for p in links:
+            if not p.exists():
+                raise FetchError(f"unresolved link after GIN download: {p}")
+    for p in candidates:
+        if not p.exists() or _parse_annex_pointer(p) is not None:
+            raise FetchError(f"missing GIN file content: {p}")
+
+    sizes = [{"path": p, "bytes": p.stat().st_size} for p in candidates]
     total = sum(s["bytes"] for s in sizes)
     _log(f"GIN download complete: {len(sizes)} file(s), total {total:,} bytes")
     return {

@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_dataset API Reference &mdash; scitex-dataset v0.17.2</title>
+  <title>scitex_dataset API Reference &mdash; scitex-dataset v0.18.0</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -14,7 +14,7 @@
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=9fbddafe"></script>
+      <script src="../_static/documentation_options.js?v=ba2e7b09"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -195,6 +195,7 @@
 <li class="toctree-l4"><a class="reference internal" href="#scitex_dataset.neuroscience.dandi.fetch_datasets"><code class="docutils literal notranslate"><span class="pre">fetch_datasets()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#scitex_dataset.neuroscience.dandi.fetch_all_datasets"><code class="docutils literal notranslate"><span class="pre">fetch_all_datasets()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#scitex_dataset.neuroscience.dandi.format_dataset"><code class="docutils literal notranslate"><span class="pre">format_dataset()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_dataset.neuroscience.dandi._HTTPError"><code class="docutils literal notranslate"><span class="pre">_HTTPError</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="#module-scitex_dataset.neuroscience.physionet">PhysioNet</a><ul>
@@ -261,6 +262,7 @@
 <li class="toctree-l4"><a class="reference internal" href="#scitex_dataset.biology.geo.fetch_datasets"><code class="docutils literal notranslate"><span class="pre">fetch_datasets()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#scitex_dataset.biology.geo.fetch_all_datasets"><code class="docutils literal notranslate"><span class="pre">fetch_all_datasets()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#scitex_dataset.biology.geo.format_dataset"><code class="docutils literal notranslate"><span class="pre">format_dataset()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_dataset.biology.geo._HTTPError"><code class="docutils literal notranslate"><span class="pre">_HTTPError</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -276,6 +278,7 @@
 <li class="toctree-l4"><a class="reference internal" href="#scitex_dataset.pharmacology.chembl.fetch_datasets"><code class="docutils literal notranslate"><span class="pre">fetch_datasets()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#scitex_dataset.pharmacology.chembl.fetch_all_datasets"><code class="docutils literal notranslate"><span class="pre">fetch_all_datasets()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#scitex_dataset.pharmacology.chembl.format_dataset"><code class="docutils literal notranslate"><span class="pre">format_dataset()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_dataset.pharmacology.chembl._HTTPError"><code class="docutils literal notranslate"><span class="pre">_HTTPError</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -285,6 +288,7 @@
 <li class="toctree-l4"><a class="reference internal" href="#scitex_dataset.medical.clinicaltrials.fetch_datasets"><code class="docutils literal notranslate"><span class="pre">fetch_datasets()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#scitex_dataset.medical.clinicaltrials.fetch_all_datasets"><code class="docutils literal notranslate"><span class="pre">fetch_all_datasets()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#scitex_dataset.medical.clinicaltrials.format_dataset"><code class="docutils literal notranslate"><span class="pre">format_dataset()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_dataset.medical.clinicaltrials._HTTPError"><code class="docutils literal notranslate"><span class="pre">_HTTPError</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -892,12 +896,13 @@ dict).</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="scitex_dataset.corebench_standardize">
-<span class="sig-prename descclassname"><span class="pre">scitex_dataset.</span></span><span class="sig-name descname"><span class="pre">corebench_standardize</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">raw_dir</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">for_solver_dir</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">eval_dir</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">only</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">force</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">_</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#scitex_dataset.corebench_standardize" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">scitex_dataset.</span></span><span class="sig-name descname"><span class="pre">corebench_standardize</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">raw_dir</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">for_solver_dir</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">eval_dir</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">only</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">force</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">train_only</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">_</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#scitex_dataset.corebench_standardize" title="Link to this definition"></a></dt>
 <dd><p>Split the oracle JSONs into the for_solver + eval views.</p>
 <p><code class="docutils literal notranslate"><span class="pre">raw_dir</span></code> must already contain the upstream-pristine
 <code class="docutils literal notranslate"><span class="pre">dataset/core_train.json</span></code> and <code class="docutils literal notranslate"><span class="pre">core_test.json</span></code> — either from a
 prior <code class="docutils literal notranslate"><span class="pre">download(...)</span></code> or hand-staged by the operator. The two
-record lists are concatenated (train first, then test). Each question
+record lists are concatenated by default. With train_only=True, only
+the training manifest is required and read. Each question
 creates one task; each reference sample retains one private answer row.</p>
 <p><code class="docutils literal notranslate"><span class="pre">for_solver</span></code> is written in the PER-CAPSULE shape: one self-contained
 <code class="docutils literal notranslate"><span class="pre">capsule-NNN/</span></code> dir per native capsule (friendly id), each holding
@@ -907,7 +912,9 @@ README — plus a root <code class="docutils literal notranslate"><span class="p
 An agent binds exactly one <code class="docutils literal notranslate"><span class="pre">capsule-NNN/</span></code> dir.</p>
 <p><code class="docutils literal notranslate"><span class="pre">only</span></code> (a friendly <code class="docutils literal notranslate"><span class="pre">capsule-NNN</span></code> id OR a native capsule id, e.g.
 <code class="docutils literal notranslate"><span class="pre">capsule-0201225</span></code>) materializes just that one capsule’s dir; the
-mapper remains complete. Existing capsules are reused or, with <code class="docutils literal notranslate"><span class="pre">force</span></code>,
+mapper and private answers cover the full loaded split(s). Match
+answers by the selected task IDs and retain all references per ID.
+Existing capsules are reused or, with <code class="docutils literal notranslate"><span class="pre">force</span></code>,
 re-extracted only after source/cache identity admission. Changed or
 unqualified outputs require a fresh destination.</p>
 <dl class="field-list simple">
@@ -1707,6 +1714,12 @@ neurophysiology data in NWB (Neurodata Without Borders) format.</p>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a></span></p>
 </dd>
 </dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_dataset.neuroscience.dandi._HTTPError">
+<span class="sig-prename descclassname"><span class="pre">scitex_dataset.neuroscience.dandi.</span></span><span class="sig-name descname"><span class="pre">_HTTPError</span></span><a class="headerlink" href="#scitex_dataset.neuroscience.dandi._HTTPError" title="Link to this definition"></a></dt>
+<dd><p>alias of <code class="xref py py-class docutils literal notranslate"><span class="pre">HTTPError</span></code></p>
 </dd></dl>
 
 </section>
@@ -2553,6 +2566,12 @@ UTC), <code class="docutils literal notranslate"><span class="pre">cached</span>
 </dl>
 </dd></dl>
 
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_dataset.biology.geo._HTTPError">
+<span class="sig-prename descclassname"><span class="pre">scitex_dataset.biology.geo.</span></span><span class="sig-name descname"><span class="pre">_HTTPError</span></span><a class="headerlink" href="#scitex_dataset.biology.geo._HTTPError" title="Link to this definition"></a></dt>
+<dd><p>alias of <code class="xref py py-class docutils literal notranslate"><span class="pre">HTTPError</span></code></p>
+</dd></dl>
+
 </section>
 </section>
 <section id="pharmacology-sources">
@@ -2665,6 +2684,12 @@ curated catalog rather than querying a live API.</p>
 </dl>
 </dd></dl>
 
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_dataset.pharmacology.chembl._HTTPError">
+<span class="sig-prename descclassname"><span class="pre">scitex_dataset.pharmacology.chembl.</span></span><span class="sig-name descname"><span class="pre">_HTTPError</span></span><a class="headerlink" href="#scitex_dataset.pharmacology.chembl._HTTPError" title="Link to this definition"></a></dt>
+<dd><p>alias of <code class="xref py py-class docutils literal notranslate"><span class="pre">HTTPError</span></code></p>
+</dd></dl>
+
 </section>
 </section>
 <section id="medical-sources">
@@ -2714,6 +2739,12 @@ Library of Medicine.</p>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a></span></p>
 </dd>
 </dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="scitex_dataset.medical.clinicaltrials._HTTPError">
+<span class="sig-prename descclassname"><span class="pre">scitex_dataset.medical.clinicaltrials.</span></span><span class="sig-name descname"><span class="pre">_HTTPError</span></span><a class="headerlink" href="#scitex_dataset.medical.clinicaltrials._HTTPError" title="Link to this definition"></a></dt>
+<dd><p>alias of <code class="xref py py-class docutils literal notranslate"><span class="pre">HTTPError</span></code></p>
 </dd></dl>
 
 </section>

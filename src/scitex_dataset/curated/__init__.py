@@ -34,8 +34,12 @@ nothing here returns a file's content.
 from __future__ import annotations
 
 import os
+import re
+import stat
 from pathlib import Path
 from typing import Any, Dict, List, Optional
+
+import scitex_logging as slogging
 
 from .._sources import AGENTIC_BENCH_SOURCES, SOURCE_INFO
 from ..catalog import human_size
@@ -43,6 +47,7 @@ from ..catalog import human_size
 __all__ = ["CURATED_BENCHMARKS", "describe", "list_curated"]
 
 CURATED_BENCHMARKS = tuple(AGENTIC_BENCH_SOURCES)
+_LOGGER = slogging.getLogger(__name__)
 
 #: Files shown per role at most.
 _MAX_LISTED = 200
@@ -140,17 +145,66 @@ def _masking_policies() -> List[Dict[str, str]]:
     ]
 
 
+def _validate_display_fields(manifest: dict) -> None:
+    """Check the writer's field types before displaying or formatting any row."""
+    for key in (
+        "id",
+        "name",
+        "version",
+        "source_url",
+        "mask_seed",
+        "prepared_at",
+        "scitex_dataset_version",
+    ):
+        if key in manifest and not isinstance(manifest[key], str):
+            raise ValueError(f"Expected text for {key}")
+
+    files = manifest["files"]
+    if not isinstance(files, list):
+        raise ValueError("Expected a list of files")
+    for entry in files:
+        if not isinstance(entry, dict) or entry.keys() != {"path", "sha256", "size"}:
+            raise ValueError("Invalid tracked file fields")
+        path, digest, size = entry["path"], entry["sha256"], entry["size"]
+        if not isinstance(path, str) or not path or "\x00" in path:
+            raise ValueError("Invalid tracked file path")
+        relative = Path(path)
+        if relative.is_absolute() or not relative.parts or ".." in relative.parts:
+            raise ValueError("Expected a relative tracked file path")
+        if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-fA-F]{64}", digest):
+            raise ValueError("Invalid SHA-256")
+        # File offsets fit in a signed 64-bit integer. Booleans are not sizes.
+        if type(size) is not int or not 0 <= size < 2**63:
+            raise ValueError("Invalid byte count")
+
+
+def _available_manifest(benchmark: str, path: Path) -> Optional[dict]:
+    """Treat a missing manifest as normal and keep private paths out of logs."""
+    from ..ai_for_science._manifest import read_manifest
+
+    try:
+        if stat.S_ISREG(path.stat().st_mode):
+            manifest = read_manifest(path)
+            _validate_display_fields(manifest)
+            return manifest
+    except FileNotFoundError:
+        return None
+    except (OSError, ValueError) as exc:
+        _LOGGER.warning(
+            "Skipping curated dataset %s (%s)", benchmark, type(exc).__name__
+        )
+    return None
+
+
 def list_curated(dataset_root=None) -> List[Dict[str, Any]]:
-    """The curated benchmarks prepared on this host (those with a manifest)."""
+    """The curated benchmarks with readable manifests on this host."""
     out = []
     for benchmark in CURATED_BENCHMARKS:
         paths = _paths(benchmark, dataset_root)
         manifest_path = paths.manifest_dir / "MANIFEST.yaml"
-        if not manifest_path.is_file():
+        manifest = _available_manifest(benchmark, manifest_path)
+        if manifest is None:
             continue
-        from ..ai_for_science._manifest import read_manifest
-
-        manifest = read_manifest(manifest_path)
         out.append(
             {
                 "benchmark": benchmark,
@@ -173,13 +227,11 @@ def describe(
     files with SHA-256, and COUNTS of the hidden roles. ``operator=True``
     adds the names and sizes of the hidden files. No mode returns content.
     """
-    from ..ai_for_science._manifest import read_manifest
-
     paths = _paths(benchmark, dataset_root)
     manifest_path = paths.manifest_dir / "MANIFEST.yaml"
-    if not manifest_path.is_file():
+    manifest = _available_manifest(benchmark, manifest_path)
+    if manifest is None:
         return None
-    manifest = read_manifest(manifest_path)
     info = SOURCE_INFO[benchmark]
     tracked = [
         {**f, "size": human_size(f.get("size"))} for f in manifest.get("files", [])
