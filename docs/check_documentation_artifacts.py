@@ -7,6 +7,7 @@ import json
 import pathlib
 import tarfile
 import zipfile
+from email.parser import BytesHeaderParser
 
 MARKERS = {".gitignore", ".buildinfo", ".nojekyll"}
 # Exact LICENSE shipped by sphinx-rtd-theme 3.1.1, including its copyright.
@@ -30,6 +31,13 @@ def _read_bundle(bundle, label):
     return expected
 
 
+def _check_metadata(data, version):
+    headers = BytesHeaderParser().parsebytes(data)
+    names = [name.lower().replace("_", "-") for name in headers.get_all("Name", [])]
+    if names != ["scitex-dataset"] or headers.get_all("Version") != [version]:
+        raise ValueError("Distribution metadata does not match filename")
+
+
 def check(source_root, distribution_root):
     package = pathlib.Path(source_root) / "src/scitex_dataset"
     expected = {
@@ -43,9 +51,21 @@ def check(source_root, distribution_root):
     wheels, archives = list(dist.glob("*.whl")), list(dist.glob("*.tar.gz"))
     if len(wheels) != 1 or len(archives) != 1:
         raise ValueError("Expected exactly one wheel and one source archive")
+    release = archives[0].name.removesuffix(".tar.gz")
+    version = release.removeprefix("scitex_dataset-")
+    if (
+        not version
+        or version == release
+        or wheels[0].name != f"{release}-py3-none-any.whl"
+    ):
+        raise ValueError("Distribution filenames do not match")
     with zipfile.ZipFile(wheels[0]) as wheel:
         if len(wheel.namelist()) != len(set(wheel.namelist())):
             raise ValueError("Duplicate wheel members are not admitted")
+        metadata = f"{release}.dist-info/METADATA"
+        if metadata not in wheel.namelist():
+            raise ValueError("Missing wheel metadata")
+        _check_metadata(wheel.read(metadata), version)
         for (folder, name), content in expected.items():
             member = f"scitex_dataset/{folder}/{name}"
             if member not in wheel.namelist() or wheel.read(member) != content:
@@ -55,13 +75,13 @@ def check(source_root, distribution_root):
         names = [member.name for member in members]
         if len(names) != len(set(names)):
             raise ValueError("Duplicate source archive members are not admitted")
-        by_path = {name.split("/", 1)[1]: name for name in names if "/" in name}
+        metadata = f"{release}/PKG-INFO"
+        if metadata not in names:
+            raise ValueError("Missing source archive metadata")
+        _check_metadata(archive.extractfile(metadata).read(), version)
         for (folder, name), content in expected.items():
-            member = f"src/scitex_dataset/{folder}/{name}"
-            if (
-                member not in by_path
-                or archive.extractfile(by_path[member]).read() != content
-            ):
+            member = f"{release}/src/scitex_dataset/{folder}/{name}"
+            if member not in names or archive.extractfile(member).read() != content:
                 raise ValueError(
                     f"Source archive {BUNDLES[folder]} missing or changed: {name}"
                 )

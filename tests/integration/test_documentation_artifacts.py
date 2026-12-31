@@ -43,15 +43,35 @@ def docs_tree(tmp_path):
     return tmp_path, dist, contents
 
 
-def _archives(dist, wheel_files, source_files, wheel_skills=True, source_skills=True):
+def _metadata(version):
+    return f"Name: scitex-dataset\nVersion: {version}\n\n".encode()
+
+
+def _archives(
+    dist,
+    wheel_files,
+    source_files,
+    wheel_skills=True,
+    source_skills=True,
+    *,
+    wheel_version="0.8.3",
+    source_version="0.8.3",
+):
     wheel_files = {"_sphinx_html/" + k: v for k, v in wheel_files.items()}
     source_files = {"_sphinx_html/" + k: v for k, v in source_files.items()}
     wheel_files.update([SKILL_PAGE] if wheel_skills else [])
     source_files.update([SKILL_PAGE] if source_skills else [])
     with zipfile.ZipFile(dist / "scitex_dataset-0.8.3-py3-none-any.whl", "w") as wheel:
+        wheel.writestr(
+            "scitex_dataset-0.8.3.dist-info/METADATA", _metadata(wheel_version)
+        )
         for name, data in wheel_files.items():
             wheel.writestr("scitex_dataset/" + name, data)
     with tarfile.open(dist / "scitex_dataset-0.8.3.tar.gz", "w:gz") as source:
+        data = _metadata(source_version)
+        info = tarfile.TarInfo("scitex_dataset-0.8.3/PKG-INFO")
+        info.size = len(data)
+        source.addfile(info, io.BytesIO(data))
         for name, data in source_files.items():
             info = tarfile.TarInfo("scitex_dataset-0.8.3/src/scitex_dataset/" + name)
             info.size = len(data)
@@ -64,6 +84,30 @@ def _rejection(root, dist):
     except ValueError as error:
         return str(error)
     return None
+
+
+@pytest.mark.parametrize("suffix", [".whl", ".tar.gz"])
+def test_different_release_filenames_are_refused(docs_tree, suffix):
+    # Arrange
+    root, dist, contents = docs_tree
+    _archives(dist, contents, contents)
+    path = next(dist.glob("*" + suffix))
+    path.rename(path.with_name(path.name.replace("0.8.3", "0.8.4")))
+    # Act
+    error = _rejection(root, dist)
+    # Assert
+    assert error == "Distribution filenames do not match"
+
+
+@pytest.mark.parametrize("field", ["wheel_version", "source_version"])
+def test_different_internal_versions_are_refused(docs_tree, field):
+    # Arrange
+    root, dist, contents = docs_tree
+    _archives(dist, contents, contents, **{field: "0.8.4"})
+    # Act
+    error = _rejection(root, dist)
+    # Assert
+    assert error == "Distribution metadata does not match filename"
 
 
 def test_complete_documentation_archives_are_accepted(docs_tree):

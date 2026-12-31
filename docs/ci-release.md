@@ -22,8 +22,10 @@ With the wheel and source archive in `dist/`, run
 For a build made with `python -m build --outdir "$RUNNER_TEMP/dist"`, use
 `python docs/check_documentation_artifacts.py --dist-dir "$RUNNER_TEMP/dist"`
 in the same checkout. Only the selected directory is checked.
-This compares public documentation and skill pages byte for byte with the
-checkout. The release workflow does not run this local check.
+The command checks that the wheel and source archive agree on the package
+name and version in their filenames and internal metadata. It compares public
+documentation and skill pages byte for byte with the checkout. The tag check
+belongs to the release workflow, which does not run this local command.
 
 Hatch reads the first root VCS ignore file. Nested Git ignore exceptions keep
 inputs tracked but are not sufficient for Hatch selection. The narrow
