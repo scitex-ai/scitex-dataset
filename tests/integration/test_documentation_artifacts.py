@@ -1,4 +1,4 @@
-"""Real ZIP/tar fixtures cover the prepublication documentation byte gate."""
+"""Real ZIP/tar fixtures cover the local documentation archive check."""
 
 import importlib.util
 import io
@@ -7,12 +7,11 @@ import zipfile
 from pathlib import Path
 
 import pytest
-import yaml
 
 SKILL_PAGE = ("_skills/scitex-dataset/SKILL.md", b"Dataset skill")
 ROOT = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location(
-    "documentation_artifacts", ROOT / ".github/ci/check_documentation_artifacts.py"
+    "documentation_artifacts", ROOT / "docs/check_documentation_artifacts.py"
 )
 CHECK = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(CHECK)
@@ -165,29 +164,3 @@ def test_missing_source_documentation_cannot_pass_vacuously(tmp_path):
     error = _rejection(tmp_path, dist)
     # Assert
     assert error == "Source documentation directory is missing or symbolic"
-
-
-def test_artifact_gate_precedes_upload_and_publication():
-    # Arrange
-    workflow = yaml.safe_load(
-        (
-            ROOT / ".github/workflows/pypi-publish-and-github-release-on-tag.yml"
-        ).read_text()
-    )
-    steps = workflow["jobs"]["build"]["steps"]
-    # Act
-    build = next(
-        i for i, s in enumerate(steps) if s.get("name") == "Build distribution"
-    )
-    check = next(
-        i
-        for i, s in enumerate(steps)
-        if s.get("name") == "Verify built documentation against source"
-    )
-    upload = next(
-        i
-        for i, s in enumerate(steps)
-        if s.get("uses", "").startswith("actions/upload-artifact@")
-    )
-    # Assert
-    assert build < check < upload

@@ -1,49 +1,26 @@
 # Release checks
 
-The active release workflow is
-`.github/workflows/pypi-publish-and-github-release-on-tag.yml`.
-It selects an existing canonical version tag explicitly through `refs/tags/`.
-`.github/ci/check_release_version.py` checks that the selected tag, checked-out
-commit and `pyproject.toml` version agree before test/build dependencies install.
-The historical `exec-in-sif.sh` helpers are not called by this workflow.
+The release workflow runs on GitHub-hosted Ubuntu runners.
+See `.github/workflows/pypi-publish-and-github-release-on-tag.yml`.
 
-Both requested interpreter families are checked before installation. The
-job-local release runner checks its own interpreter too, then holds the real
-`scitex_dev.store.testing.writable_dsn` context across the complete pytest
-subprocess. The resolved DSN must equal the explicitly allocated job service;
-a missing store cannot select a fleet default. The test job retains its
-30-minute deadline. Guards and failure propagation are covered by
-`tests/integration/test_release_store_guard.py` and the workflow protocol tests.
+| Stage | Required evidence |
+| --- | --- |
+| Prove | A version tag on the first-parent history of main, a matching project version, and nonempty release notes under `## [X.Y.Z]` |
+| Review | One merged pull request into main, matching trees across the previous ten main revisions, successful Python 3.11–3.13, import, audit, documentation and CLA checks |
+| Build | One wheel and one source archive from the proven commit |
+| Inspect | Safe archive members, matching package metadata, secret and path checks, and SHA-256 sums |
+| Install | Matching sums, valid metadata, successful installation, dependency checks and imports |
+| Publish | Matching sums and unchanged tag before PyPI and GitHub Releases |
 
-The three Python test jobs each use a disposable PostgreSQL 16 service. Docker
-assigns a free host port; the workflow validates that mapping and exports its
-fixture DSN as `SCITEX_STORE_DSN`. It does not select an operator database or
-assume that host port 5432 is free. These jobs run directly on their runner,
-so the DSN uses `127.0.0.1`.
+Manual dispatch from main takes an existing tag. The release uses the
+pull request's test results. Check individual skipped tests before tagging.
 
-Tests use one normal `.[all,dev]` installation in `.venv`, followed by dependency
-validation and `.venv/bin/python -m pytest tests/ -x`. Failed installation,
-incompatible dependencies and a missing test directory stop the job. The build
-job uses its own `.venv` for build tools and distribution creation. Neither
-job installs packages into the runner's interpreter.
+## Local documentation check
 
-Behavioral controls are in
-`tests/integration/test_release_workflow_integrity.py` (actual Bash control flow
-with inert command fixtures), `test_release_tag_admission.py` (input/tag-ref
-admission), and `test_release_source_version.py` (real owned Git tags/commits).
-The inert fixtures do not establish database service health, dependency
-resolution, scientific test results or publication. Require actual full-profile
-CI and normal wheel/sdist/installed qualification before a new immutable tag;
-published tags and versions must not be replaced. Promote accepted source through
-the normal branch checks and review process before release.
-
-Use the release's actual `python -m build` path for distribution qualification;
-another build frontend alone does not prove equivalent file selection.
-After building, `.github/ci/check_documentation_artifacts.py` compares every
-public source documentation file with both artifacts and refuses missing,
-changed or duplicate members before upload/publication. Build markers remain
-outside that public-content check. The actual archive controls are in
-`tests/integration/test_documentation_artifacts.py`.
+With the wheel and source archive in `dist/`, run
+`python docs/check_documentation_artifacts.py` from the repository root.
+This compares public documentation and skill pages byte for byte with the
+checkout. The release workflow does not run this local check.
 
 Hatch reads the first root VCS ignore file. Nested Git ignore exceptions keep
 inputs tracked but are not sufficient for Hatch selection. The narrow
