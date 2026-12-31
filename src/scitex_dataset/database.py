@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# File: /home/ywatanabe/proj/scitex-dataset/src/scitex_dataset/database.py
+# File: src/scitex_dataset/database.py
 
 """The dataset index, held in the fleet's shared store.
 

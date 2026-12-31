@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# File: /home/ywatanabe/proj/scitex-dataset/tests/_scripted_http.py
+# File: tests/_scripted_http.py
 
 """A real HTTP server on 127.0.0.1 answering from a scripted reply queue.
 

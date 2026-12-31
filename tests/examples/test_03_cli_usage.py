@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# File: /home/ywatanabe/proj/scitex-dataset/tests/examples/test_03_cli_usage.py
+# File: tests/examples/test_03_cli_usage.py
 
 """Smoke test for examples/03_cli_usage.sh.
 

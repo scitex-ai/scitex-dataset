@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_dataset.biology.geo &mdash; scitex-dataset v0.17.2</title>
+  <title>scitex_dataset.biology.geo &mdash; scitex-dataset v0.18.0</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -13,7 +13,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=9fbddafe"></script>
+      <script src="../../../_static/documentation_options.js?v=ba2e7b09"></script>
       <script src="../../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -193,6 +193,7 @@
 <li class="toctree-l4"><a class="reference internal" href="../../../api/scitex_dataset.html#scitex_dataset.neuroscience.dandi.fetch_datasets"><code class="docutils literal notranslate"><span class="pre">fetch_datasets()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api/scitex_dataset.html#scitex_dataset.neuroscience.dandi.fetch_all_datasets"><code class="docutils literal notranslate"><span class="pre">fetch_all_datasets()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api/scitex_dataset.html#scitex_dataset.neuroscience.dandi.format_dataset"><code class="docutils literal notranslate"><span class="pre">format_dataset()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/scitex_dataset.html#scitex_dataset.neuroscience.dandi._HTTPError"><code class="docutils literal notranslate"><span class="pre">_HTTPError</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/scitex_dataset.html#module-scitex_dataset.neuroscience.physionet">PhysioNet</a><ul>
@@ -259,6 +260,7 @@
 <li class="toctree-l4"><a class="reference internal" href="../../../api/scitex_dataset.html#scitex_dataset.biology.geo.fetch_datasets"><code class="docutils literal notranslate"><span class="pre">fetch_datasets()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api/scitex_dataset.html#scitex_dataset.biology.geo.fetch_all_datasets"><code class="docutils literal notranslate"><span class="pre">fetch_all_datasets()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api/scitex_dataset.html#scitex_dataset.biology.geo.format_dataset"><code class="docutils literal notranslate"><span class="pre">format_dataset()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/scitex_dataset.html#scitex_dataset.biology.geo._HTTPError"><code class="docutils literal notranslate"><span class="pre">_HTTPError</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -274,6 +276,7 @@
 <li class="toctree-l4"><a class="reference internal" href="../../../api/scitex_dataset.html#scitex_dataset.pharmacology.chembl.fetch_datasets"><code class="docutils literal notranslate"><span class="pre">fetch_datasets()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api/scitex_dataset.html#scitex_dataset.pharmacology.chembl.fetch_all_datasets"><code class="docutils literal notranslate"><span class="pre">fetch_all_datasets()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api/scitex_dataset.html#scitex_dataset.pharmacology.chembl.format_dataset"><code class="docutils literal notranslate"><span class="pre">format_dataset()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/scitex_dataset.html#scitex_dataset.pharmacology.chembl._HTTPError"><code class="docutils literal notranslate"><span class="pre">_HTTPError</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -283,6 +286,7 @@
 <li class="toctree-l4"><a class="reference internal" href="../../../api/scitex_dataset.html#scitex_dataset.medical.clinicaltrials.fetch_datasets"><code class="docutils literal notranslate"><span class="pre">fetch_datasets()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api/scitex_dataset.html#scitex_dataset.medical.clinicaltrials.fetch_all_datasets"><code class="docutils literal notranslate"><span class="pre">fetch_all_datasets()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api/scitex_dataset.html#scitex_dataset.medical.clinicaltrials.format_dataset"><code class="docutils literal notranslate"><span class="pre">format_dataset()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/scitex_dataset.html#scitex_dataset.medical.clinicaltrials._HTTPError"><code class="docutils literal notranslate"><span class="pre">_HTTPError</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -324,7 +328,7 @@
 <span></span><span class="ch">#!/usr/bin/env python3</span>
 <span class="c1"># -*- coding: utf-8 -*-</span>
 <span class="c1"># Timestamp: "2026-03-28 00:00:00 (ywatanabe)"</span>
-<span class="c1"># File: /home/ywatanabe/proj/scitex-dataset/src/scitex_dataset/biology/geo.py</span>
+<span class="c1"># File: src/scitex_dataset/biology/geo.py</span>
 
 <span class="sd">"""</span>
 <span class="sd">GEO (Gene Expression Omnibus) dataset fetcher.</span>
@@ -344,7 +348,10 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Optional</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">httpx</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">_httpx</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">httpx</span><span class="w"> </span><span class="kn">import</span> <span class="n">HTTPError</span> <span class="k">as</span> <span class="n">_HTTPError</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_dev.decorators</span><span class="w"> </span><span class="kn">import</span> <span class="n">supports_return_as</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.._http</span><span class="w"> </span><span class="kn">import</span> <span class="n">CatalogFetchError</span><span class="p">,</span> <span class="n">send_with_retry</span>
 
 <span class="n">GEO_API</span> <span class="o">=</span> <span class="s2">"https://eutils.ncbi.nlm.nih.gov/entrez/eutils"</span>
 
@@ -366,18 +373,20 @@
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Fetch a single page of datasets from GEO via NCBI E-utilities."""</span>
     <span class="c1"># Step 1: Search for GDS IDs</span>
-    <span class="n">search_response</span> <span class="o">=</span> <span class="n">_httpx</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
-        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">GEO_API</span><span class="si">}</span><span class="s2">/esearch.fcgi"</span><span class="p">,</span>
-        <span class="n">params</span><span class="o">=</span><span class="p">{</span>
-            <span class="s2">"db"</span><span class="p">:</span> <span class="s2">"gds"</span><span class="p">,</span>
-            <span class="s2">"term"</span><span class="p">:</span> <span class="n">term</span><span class="p">,</span>
-            <span class="s2">"retstart"</span><span class="p">:</span> <span class="n">retstart</span><span class="p">,</span>
-            <span class="s2">"retmax"</span><span class="p">:</span> <span class="n">retmax</span><span class="p">,</span>
-            <span class="s2">"retmode"</span><span class="p">:</span> <span class="s2">"json"</span><span class="p">,</span>
-        <span class="p">},</span>
-        <span class="n">timeout</span><span class="o">=</span><span class="mf">30.0</span><span class="p">,</span>
+    <span class="n">search_response</span> <span class="o">=</span> <span class="n">send_with_retry</span><span class="p">(</span>
+        <span class="k">lambda</span><span class="p">:</span> <span class="n">_httpx</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">GEO_API</span><span class="si">}</span><span class="s2">/esearch.fcgi"</span><span class="p">,</span>
+            <span class="n">params</span><span class="o">=</span><span class="p">{</span>
+                <span class="s2">"db"</span><span class="p">:</span> <span class="s2">"gds"</span><span class="p">,</span>
+                <span class="s2">"term"</span><span class="p">:</span> <span class="n">term</span><span class="p">,</span>
+                <span class="s2">"retstart"</span><span class="p">:</span> <span class="n">retstart</span><span class="p">,</span>
+                <span class="s2">"retmax"</span><span class="p">:</span> <span class="n">retmax</span><span class="p">,</span>
+                <span class="s2">"retmode"</span><span class="p">:</span> <span class="s2">"json"</span><span class="p">,</span>
+            <span class="p">},</span>
+            <span class="n">timeout</span><span class="o">=</span><span class="mf">30.0</span><span class="p">,</span>
+        <span class="p">),</span>
+        <span class="n">source</span><span class="o">=</span><span class="s2">"geo"</span><span class="p">,</span>
     <span class="p">)</span>
-    <span class="n">search_response</span><span class="o">.</span><span class="n">raise_for_status</span><span class="p">()</span>
     <span class="n">search_data</span> <span class="o">=</span> <span class="n">search_response</span><span class="o">.</span><span class="n">json</span><span class="p">()</span>
 
     <span class="n">id_list</span> <span class="o">=</span> <span class="n">search_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"esearchresult"</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"idlist"</span><span class="p">,</span> <span class="p">[])</span>
@@ -387,16 +396,18 @@
         <span class="k">return</span> <span class="p">{</span><span class="s2">"results"</span><span class="p">:</span> <span class="p">[],</span> <span class="s2">"total"</span><span class="p">:</span> <span class="n">total_count</span><span class="p">}</span>
 
     <span class="c1"># Step 2: Fetch summaries for those IDs</span>
-    <span class="n">summary_response</span> <span class="o">=</span> <span class="n">_httpx</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
-        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">GEO_API</span><span class="si">}</span><span class="s2">/esummary.fcgi"</span><span class="p">,</span>
-        <span class="n">params</span><span class="o">=</span><span class="p">{</span>
-            <span class="s2">"db"</span><span class="p">:</span> <span class="s2">"gds"</span><span class="p">,</span>
-            <span class="s2">"id"</span><span class="p">:</span> <span class="s2">","</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">id_list</span><span class="p">),</span>
-            <span class="s2">"retmode"</span><span class="p">:</span> <span class="s2">"json"</span><span class="p">,</span>
-        <span class="p">},</span>
-        <span class="n">timeout</span><span class="o">=</span><span class="mf">30.0</span><span class="p">,</span>
+    <span class="n">summary_response</span> <span class="o">=</span> <span class="n">send_with_retry</span><span class="p">(</span>
+        <span class="k">lambda</span><span class="p">:</span> <span class="n">_httpx</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">GEO_API</span><span class="si">}</span><span class="s2">/esummary.fcgi"</span><span class="p">,</span>
+            <span class="n">params</span><span class="o">=</span><span class="p">{</span>
+                <span class="s2">"db"</span><span class="p">:</span> <span class="s2">"gds"</span><span class="p">,</span>
+                <span class="s2">"id"</span><span class="p">:</span> <span class="s2">","</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">id_list</span><span class="p">),</span>
+                <span class="s2">"retmode"</span><span class="p">:</span> <span class="s2">"json"</span><span class="p">,</span>
+            <span class="p">},</span>
+            <span class="n">timeout</span><span class="o">=</span><span class="mf">30.0</span><span class="p">,</span>
+        <span class="p">),</span>
+        <span class="n">source</span><span class="o">=</span><span class="s2">"geo"</span><span class="p">,</span>
     <span class="p">)</span>
-    <span class="n">summary_response</span><span class="o">.</span><span class="n">raise_for_status</span><span class="p">()</span>
     <span class="n">summary_data</span> <span class="o">=</span> <span class="n">summary_response</span><span class="o">.</span><span class="n">json</span><span class="p">()</span>
 
     <span class="n">results</span> <span class="o">=</span> <span class="p">[]</span>
@@ -425,14 +436,10 @@
     <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
         <span class="k">try</span><span class="p">:</span>
             <span class="n">result</span> <span class="o">=</span> <span class="n">fetch_datasets</span><span class="p">(</span><span class="n">retstart</span><span class="o">=</span><span class="n">retstart</span><span class="p">,</span> <span class="n">retmax</span><span class="o">=</span><span class="n">retmax</span><span class="p">)</span>
-        <span class="k">except</span> <span class="n">_httpx</span><span class="o">.</span><span class="n">HTTPStatusError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
-            <span class="k">if</span> <span class="n">logger</span><span class="p">:</span>
-                <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">"HTTP Error: </span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-            <span class="k">break</span>
-        <span class="k">except</span> <span class="n">_httpx</span><span class="o">.</span><span class="n">RequestError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
-            <span class="k">if</span> <span class="n">logger</span><span class="p">:</span>
-                <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Request Error: </span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-            <span class="k">break</span>
+        <span class="k">except</span> <span class="p">(</span><span class="n">CatalogFetchError</span><span class="p">,</span> <span class="n">_HTTPError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">)</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">CatalogFetchError</span><span class="p">(</span>
+                <span class="s2">"geo"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"offset </span><span class="si">{</span><span class="n">retstart</span><span class="si">}</span><span class="s2"> failed: </span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">partial</span><span class="o">=</span><span class="n">all_datasets</span>
+            <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
 
         <span class="n">datasets</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"results"</span><span class="p">,</span> <span class="p">[])</span>
         <span class="n">total</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"total"</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>

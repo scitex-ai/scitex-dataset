@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2026-01-30 10:30:00 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex-dataset/src/scitex_dataset/_cli/_mcp_commands.py
+# File: src/scitex_dataset/_cli/_mcp_commands.py
 
 """MCP-related CLI commands."""
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2026-03-28 00:00:00 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex-dataset/src/scitex_dataset/biology/geo.py
+# File: src/scitex_dataset/biology/geo.py
 
 """
 GEO (Gene Expression Omnibus) dataset fetcher.

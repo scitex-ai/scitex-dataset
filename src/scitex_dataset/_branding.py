@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2026-01-30 00:00:00 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex-dataset/src/scitex_dataset/_branding.py
+# File: src/scitex_dataset/_branding.py
 
 """Branding module for scitex-dataset.
 

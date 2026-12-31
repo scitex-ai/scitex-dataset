@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-31
+
+- Search now applies the page size and offset to reference and indexed
+  datasets together, keeping the first indexed matches on the correct page.
+- The curated dataset list skips unreadable or malformed manifests. Requests
+  for those entries return 404. Other datasets remain available.
+- CORE-Bench can prepare staged training data offline. Use `train_only=True` with
+  `skip_download=True` and empty output directories. To select one staged capsule,
+  use `only` and omit `capsule_ids`. The default still reads both splits.
+- SpreadsheetBench 2 Verified now has an internal Python adapter for preparing one
+  or more tasks from a local ZIP whose SHA-256 matches the expected value. Give
+  solvers access only to their selected capsule directory.
+- The internal Spider 2.0-DBT catalog matches project names to input and reference
+  database filenames in local ZIP archives. It does not open the databases.
 - GIN downloads fetch locked git-annex files, and unresolved links prevent downloads and cache entries from being marked complete.
 - GIN recognizes unlocked annex pointers with single or compound file extensions such as `.edf` and `.nii.gz`.
 - Masking an answer preserves non-UTF-8 bytes and line endings. Prepare affected tasks again to restore lost characters and units.
