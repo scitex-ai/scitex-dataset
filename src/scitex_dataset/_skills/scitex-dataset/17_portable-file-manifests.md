@@ -10,6 +10,11 @@ license/citation and extra fields such as checksum_basis. Destination paths are
 relative POSIX paths; original fetch records are not modified. URL accessibility
 and filesystem-specific filename constraints remain the caller's responsibility.
 
+**Before saving or sharing**, check each source URL and any extra fields.
+The manifest retains the full URL, including query parameters. Use a stable
+public URL for the same bytes when available. Keep signed links, credentials,
+private paths and personal identifiers out of shared manifests.
+
 ```python
 import json
 from scitex_dataset import create_file_manifest, replay_file_manifest

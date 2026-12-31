@@ -176,6 +176,7 @@ db_search("Alzheimer EEG")
 ## Portable known-file manifests
 
 `create_file_manifest(records, root)` exports relative destination paths.
+Source URLs and extra metadata remain intact. Review them before sharing.
 `validate_file_manifest(manifest)` checks the complete schema and destination list.
 `replay_file_manifest(manifest, dest_root, offline=False)` verifies/materializes the pins.
 See [portable manifests](17_portable-file-manifests.md).
