@@ -103,4 +103,67 @@ def test_a_curated_page_for_an_unprepared_benchmark_is_404(empty_dataset_root):
     assert result.status == 404
 
 
+@pytest.fixture
+def mixed_curated_root(empty_dataset_root, request):
+    from scitex_dataset.ai_for_science import resolve_paths
+
+    def prepare(name):
+        folder = resolve_paths(name, dataset_root=empty_dataset_root).manifest_dir
+        folder.mkdir(parents=True)
+        manifest = folder / "MANIFEST.yaml"
+        manifest.write_text(f"name: {name}\nfiles: []\n", encoding="utf-8")
+        return manifest
+
+    prepare("bixbench")
+    manifest = prepare("corebench")
+    if request.param == "malformed":
+        manifest.write_text("missing colon\n", encoding="utf-8")
+        yield "ValueError"
+        return
+    target = manifest.parent if request.param == "folder" else manifest
+    mode = target.stat().st_mode
+    try:
+        target.chmod(0)
+        try:
+            manifest.read_bytes()
+        except PermissionError:
+            pass
+        else:
+            pytest.skip("Current user can read mode-zero files")
+        yield "PermissionError"
+    finally:
+        target.chmod(mode)
+
+
+@pytest.mark.parametrize(
+    "mixed_curated_root", ["folder", "file", "malformed"], indirect=True
+)
+def test_curated_list_keeps_readable_datasets(mixed_curated_root, caplog):
+    # Arrange
+    op = OPS["dataset_curated_datasets_list"]
+    # Act
+    result = execute(op, local_caller(), {})
+    warnings = [r.message for r in caplog.records if r.name == "scitex_dataset.curated"]
+    # Assert
+    assert (
+        result.status,
+        [row["id"] for row in result.body.get("data", [])],
+        warnings,
+    ) == (
+        200,
+        ["bixbench"],
+        [f"Skipping curated dataset corebench ({mixed_curated_root})"],
+    )
+
+
+@pytest.mark.parametrize("mixed_curated_root", ["folder", "malformed"], indirect=True)
+def test_unavailable_curated_detail_returns_404(mixed_curated_root):
+    # Arrange
+    op = OPS["dataset_curated_datasets_get"]
+    # Act
+    result = execute(op, local_caller(), {}, item_id="corebench")
+    # Assert
+    assert result.status == 404
+
+
 # EOF

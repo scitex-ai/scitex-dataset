@@ -34,8 +34,11 @@ nothing here returns a file's content.
 from __future__ import annotations
 
 import os
+import stat
 from pathlib import Path
 from typing import Any, Dict, List, Optional
+
+import scitex_logging as slogging
 
 from .._sources import AGENTIC_BENCH_SOURCES, SOURCE_INFO
 from ..catalog import human_size
@@ -43,6 +46,7 @@ from ..catalog import human_size
 __all__ = ["CURATED_BENCHMARKS", "describe", "list_curated"]
 
 CURATED_BENCHMARKS = tuple(AGENTIC_BENCH_SOURCES)
+_LOGGER = slogging.getLogger(__name__)
 
 #: Files shown per role at most.
 _MAX_LISTED = 200
@@ -140,17 +144,31 @@ def _masking_policies() -> List[Dict[str, str]]:
     ]
 
 
+def _available_manifest(benchmark: str, path: Path) -> Optional[dict]:
+    """Treat a missing manifest as normal and keep private paths out of logs."""
+    from ..ai_for_science._manifest import read_manifest
+
+    try:
+        if stat.S_ISREG(path.stat().st_mode):
+            return read_manifest(path)
+    except FileNotFoundError:
+        return None
+    except (OSError, ValueError) as exc:
+        _LOGGER.warning(
+            "Skipping curated dataset %s (%s)", benchmark, type(exc).__name__
+        )
+    return None
+
+
 def list_curated(dataset_root=None) -> List[Dict[str, Any]]:
-    """The curated benchmarks prepared on this host (those with a manifest)."""
+    """The curated benchmarks with readable manifests on this host."""
     out = []
     for benchmark in CURATED_BENCHMARKS:
         paths = _paths(benchmark, dataset_root)
         manifest_path = paths.manifest_dir / "MANIFEST.yaml"
-        if not manifest_path.is_file():
+        manifest = _available_manifest(benchmark, manifest_path)
+        if manifest is None:
             continue
-        from ..ai_for_science._manifest import read_manifest
-
-        manifest = read_manifest(manifest_path)
         out.append(
             {
                 "benchmark": benchmark,
@@ -173,13 +191,11 @@ def describe(
     files with SHA-256, and COUNTS of the hidden roles. ``operator=True``
     adds the names and sizes of the hidden files. No mode returns content.
     """
-    from ..ai_for_science._manifest import read_manifest
-
     paths = _paths(benchmark, dataset_root)
     manifest_path = paths.manifest_dir / "MANIFEST.yaml"
-    if not manifest_path.is_file():
+    manifest = _available_manifest(benchmark, manifest_path)
+    if manifest is None:
         return None
-    manifest = read_manifest(manifest_path)
     info = SOURCE_INFO[benchmark]
     tracked = [
         {**f, "size": human_size(f.get("size"))} for f in manifest.get("files", [])
