@@ -166,6 +166,19 @@ def test_unavailable_curated_detail_returns_404(mixed_curated_root):
     assert result.status == 404
 
 
+def _curated_responses(dataset_root, text):
+    from scitex_dataset.ai_for_science import resolve_paths
+
+    folder = resolve_paths("corebench", dataset_root=dataset_root).manifest_dir
+    folder.mkdir(parents=True)
+    (folder / "MANIFEST.yaml").write_text(text, encoding="utf-8")
+    detail = execute(
+        OPS["dataset_curated_datasets_get"], local_caller(), {}, item_id="corebench"
+    )
+    listing = execute(OPS["dataset_curated_datasets_list"], local_caller(), {})
+    return detail.status, listing.status, listing.body.get("data")
+
+
 @pytest.mark.parametrize(
     "field,value",
     [
@@ -180,6 +193,24 @@ def test_unavailable_curated_detail_returns_404(mixed_curated_root):
         ("sha256", False),
         ("sha256", "z" * 64),
         ("extra", "unexpected"),
+    ],
+)
+def test_invalid_file_entry_excludes_dataset(empty_dataset_root, field, value):
+    # Arrange
+    from scitex_dataset.ai_for_science._manifest import to_yaml
+
+    entry = {"path": "inputs/a", "sha256": "a" * 64, "size": 1}
+    entry[field] = value
+    text = to_yaml({"name": "Example", "files": [entry]})
+    # Act
+    result = _curated_responses(empty_dataset_root, text)
+    # Assert
+    assert result == (404, 200, [])
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
         ("id", 1),
         ("name", False),
         ("version", 1.1),
@@ -190,28 +221,25 @@ def test_unavailable_curated_detail_returns_404(mixed_curated_root):
         ("files", "invalid"),
     ],
 )
-def test_invalid_curated_fields_exclude_dataset(empty_dataset_root, field, value):
+def test_invalid_manifest_field_excludes_dataset(empty_dataset_root, field, value):
     # Arrange
-    from scitex_dataset.ai_for_science import resolve_paths
-    from scitex_dataset.ai_for_science._manifest import to_yaml
-
-    folder = resolve_paths("corebench", dataset_root=empty_dataset_root).manifest_dir
-    folder.mkdir(parents=True)
     entry = {"path": "inputs/a", "sha256": "a" * 64, "size": 1}
     doc = {"name": "Example", "files": [entry]}
-    if field in entry or field == "extra":
-        entry[field] = value
-    elif field != "files":
-        doc[field] = value
-    text = to_yaml(doc) if field != "files" else "name: Example\nfiles: invalid\n"
-    (folder / "MANIFEST.yaml").write_text(text, encoding="utf-8")
+    doc[field] = value
+    text = _manifest_text(doc)
     # Act
-    detail = execute(
-        OPS["dataset_curated_datasets_get"], local_caller(), {}, item_id="corebench"
-    )
-    listing = execute(OPS["dataset_curated_datasets_list"], local_caller(), {})
+    result = _curated_responses(empty_dataset_root, text)
     # Assert
-    assert (detail.status, listing.status, listing.body.get("data")) == (404, 200, [])
+    assert result == (404, 200, [])
+
+
+def _manifest_text(doc):
+    from scitex_dataset.ai_for_science._manifest import to_yaml
+
+    # The standard writer only accepts lists for files.
+    if isinstance(doc["files"], str):
+        return f"name: Example\nfiles: {doc['files']}\n"
+    return to_yaml(doc)
 
 
 # EOF
