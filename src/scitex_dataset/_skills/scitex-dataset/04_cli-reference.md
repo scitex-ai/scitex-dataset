@@ -53,8 +53,9 @@ HuggingFace has a separate `fetch REPO_ID` command with `--local-dir`,
 copy in `DIR` is reused, and the command prints a summary. Use `--json` for
 the full record, including `cached` and `retrieved_at`. When `cached` is true,
 the timestamp records the verification time. Keep the original download
-record separately. A checksum mismatch or an
-existing file with the wrong hash exits 1.
+record separately. For a multi-file reference, JSON contains an array in
+registry order. Check `cached` on each file because a single call can reuse
+some files and download others. A checksum mismatch exits 1.
 The three `ai-for-science` benchmarks expose `screen` (declarative eligibility
 screening, see [16_eligibility-screening.md](16_eligibility-screening.md)),
 `download`, `prepare`, `standardize`, `build-solver-project`, `validate` and

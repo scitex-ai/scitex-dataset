@@ -13,6 +13,8 @@ from __future__ import annotations
 import json
 from contextlib import contextmanager
 from datetime import datetime, timezone
+from hashlib import sha256
+from pathlib import Path
 
 import pytest
 
@@ -137,6 +139,44 @@ def test_reference_fetch_json_includes_utc_time_for_both_calls(
     times = [datetime.fromisoformat(record["retrieved_at"]) for record in records]
     # Assert
     assert [stamp.tzinfo for stamp in times] == [timezone.utc, timezone.utc]
+
+
+@pytest.mark.parametrize("cached_index", [0, 1])
+def test_reference_fetch_json_reports_cache_per_file(
+    cli_runner, tmp_path, loopback_server, loopback_payload, cached_index
+):
+    # Arrange
+    base, hits = loopback_server
+    local = b"already verified locally"
+    (tmp_path / "local.bin").write_bytes(local)
+    files = [
+        {
+            "path": "payload.bin",
+            "url": f"{base}/payload.bin",
+            "sha256": sha256(loopback_payload).hexdigest(),
+            "size_bytes": len(loopback_payload),
+        }
+    ]
+    files.insert(
+        cached_index,
+        {
+            "path": "local.bin",
+            "url": f"{base}/local.bin",
+            "sha256": sha256(local).hexdigest(),
+            "size_bytes": len(local),
+        },
+    )
+    entry = {"name": "Mixed files", "files": files}
+    args = ["general", "reference", "fetch", "mixed", "--dest", str(tmp_path), "--json"]
+    # Act
+    with _registered("mixed", entry):
+        result = cli_runner.invoke(main, args)
+    records = json.loads(result.output)
+    # Assert
+    assert ([(Path(r["path"]).name, r["cached"]) for r in records], hits) == (
+        [(item["path"], i == cached_index) for i, item in enumerate(files)],
+        {"payload.bin": 1},
+    )
 
 
 def test_reference_fetch_second_run_reports_cached(
