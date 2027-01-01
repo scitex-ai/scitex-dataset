@@ -71,3 +71,45 @@ def test_project_gets_only_selected_snapshot_files(tmp_path):
         [("tables/data.csv", 9)],
         b"value\n42\n",
     )
+
+
+def _stage_project(root, folders):
+    files = root / "files"
+    staging = root / "staging"
+    snapshot = staging / "snapshot"
+    staging.mkdir()
+    blob = staging / "blob"
+    blob.write_bytes(b"original")
+    for folder in folders:
+        (snapshot / folder).mkdir(parents=True)
+        (snapshot / folder / "x.csv").symlink_to(blob)
+    items = _stage_snapshot(staging, snapshot, files, lambda *_: None)
+    _link_into_project(root, {"files": items}, files, "project")
+    return files
+
+
+def test_edit_leaves_identical_sibling_unchanged(tmp_path):
+    # Arrange
+    _stage_project(tmp_path, ["a", "b"])
+    # Act
+    (tmp_path / "project/a/x.csv").write_bytes(b"edited")
+    # Assert
+    assert (tmp_path / "project/b/x.csv").read_bytes() == b"original"
+
+
+def test_retry_restores_cache_and_keeps_project_edit(tmp_path):
+    # Arrange
+    files = _stage_project(tmp_path, ["a"])
+    edited = tmp_path / "project/a/x.csv"
+    edited.write_bytes(b"longer project edit")
+    retry = tmp_path / "retry"
+    snapshot = retry / "snapshot"
+    (snapshot / "a").mkdir(parents=True)
+    (snapshot / "a/x.csv").write_bytes(b"original")
+    # Act
+    _stage_snapshot(retry, snapshot, files, lambda *_: None)
+    # Assert
+    assert ((files / "a/x.csv").read_bytes(), edited.read_bytes()) == (
+        b"original",
+        b"longer project edit",
+    )

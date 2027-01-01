@@ -374,18 +374,24 @@ def _stage_snapshot(
         if path.is_symlink() and not path.resolve().is_relative_to(root):
             raise FetchError("Hub snapshot link outside staging")
     items = _checksum_tree(snapshot, report)
+    # Prepare replacements on the same filesystem before changing the cache.
+    pending = Path(tempfile.mkdtemp(dir=staging)) / "file"
     for item in items:
         source = (snapshot / item["path"]).resolve()
         target = files_dir / item["path"]
         if not target.resolve().is_relative_to(files_dir.resolve()):
             raise FetchError("Hub destination outside cache entry")
         target.parent.mkdir(parents=True, exist_ok=True)
-        if target.exists():
-            if sha256_of(target) != item["sha256"]:
-                raise FetchError(f"existing cache file differs: {target}")
+        if target.exists() and sha256_of(target) == item["sha256"]:
             continue
-        # Link the blob itself so the file survives removal of Hub metadata.
-        os.link(source, target)
+        # Hub paths with identical contents can point at one blob. Give each
+        # path its own inode so editing one never edits its sibling.
+        if source.stat().st_nlink > 1:
+            shutil.copyfile(source, pending)
+        else:
+            os.link(source, pending)
+        # Existing project links retain the user's edited bytes.
+        os.replace(pending, target)
     return items
 
 
