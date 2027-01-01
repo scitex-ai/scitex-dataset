@@ -7,8 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.18.3] - 2027-01-01
+
 - Update the README badges and link directly to the CLI and MCP command references.
 - Keep the documentation builder's installed version out of the bundled CLI guide.
+- Check links, images and section references in the bundled manual before release.
+- Include GIN and the API inventory in the bundled guides. Match the MCP tool
+  list and examples to the standalone server.
 
 ## [0.18.2] - 2027-01-01
 
