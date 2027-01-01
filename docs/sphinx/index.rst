@@ -90,8 +90,11 @@ Python API:
     # Filter + rank in memory
     top = filter_results(records, modality="mri", min_subjects=20, sort_by="downloads", limit=10)
 
-    # Build the full-text dataset index in the shared SciTeX store
-    db_build()
+    # Preview the shared index destination without connecting.
+    from scitex_dataset.database import store_description
+    print(store_description())
+    # db_build()  # Optional. Refreshes the shared index without prompting.
+    # Searching can create missing tables on first connection.
     results = db_search("Alzheimer EEG")
 
 CLI:
@@ -104,8 +107,10 @@ CLI:
     # Search for datasets
     scitex-dataset general huggingface search "biology" -n 20
 
-    # Build and search the shared dataset index
-    scitex-dataset db build
+    # Preview and search the shared dataset index
+    scitex-dataset db build --dry-run  # Preview without connecting
+    # scitex-dataset db build          # Optional. Writes without prompting
+    # Search and statistics can create missing tables on first connection.
     scitex-dataset db search "Alzheimer EEG"
 
     # List available sources

@@ -171,12 +171,15 @@ To see the available commands without fetching data:
 
     scitex-dataset general huggingface --help
 
-To index up to 1,000 HuggingFace records in the shared store, run
+To index up to 1,000 HuggingFace records, check the destination first.
+Uncomment the last line to write to that store without prompting.
 
 .. code-block:: python
 
     from scitex_dataset import db_build
-    db_build(sources=["huggingface"])
+    from scitex_dataset.database import store_description
+    print(store_description())
+    # db_build(sources=["huggingface"])
 
 .. _benchmarks-and-references:
 
@@ -214,6 +217,9 @@ Shared dataset index
 .. code-block:: python
 
     from scitex_dataset import db_build, db_search, db_show_stats
-    db_build()                    # Refresh the default catalog sources
+    from scitex_dataset.database import store_description
+    print(store_description())
+    # db_build()  # Optional. Refreshes the shared index without prompting.
+    # Search and statistics can create missing tables on first connection.
     results = db_search("EEG")    # Search the shared index
     stats = db_show_stats()       # Counts by source and last build time

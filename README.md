@@ -208,8 +208,11 @@ top = filter_results(
 # 3) Search HuggingFace Hub directly (on-demand, no catalog).
 hf_hits = huggingface_search("biology", limit=20)
 
-# 4) Build the full-text dataset index in the shared SciTeX store.
-db_build()
+# 4) Preview the shared index destination without connecting.
+from scitex_dataset.database import store_description
+print(store_description())
+# db_build()  # Optional. Refreshes the shared index without prompting.
+# Searching can create missing tables on first connection.
 db_search("Alzheimer EEG")
 
 # 5) Inspect the supported sources.
@@ -256,7 +259,9 @@ scitex-dataset general reference list
 scitex-dataset general reference fetch mnist --dest ./data --json
 
 # Shared index (requires a configured PostgreSQL store)
-scitex-dataset db build                     # index all catalog sources
+scitex-dataset db build --dry-run  # Preview without connecting
+# scitex-dataset db build          # Optional. Writes without prompting
+# Search and statistics can create missing tables on first connection.
 scitex-dataset db search "epilepsy EEG"     # full-text search
 scitex-dataset db show-stats                # show statistics
 
