@@ -5,9 +5,12 @@ import argparse  # stx-allow: STX-S003 (reason: This pre-install check runs with
 import hashlib
 import json
 import pathlib
+import posixpath
 import tarfile
 import zipfile
 from email.parser import BytesHeaderParser
+from html.parser import HTMLParser
+from urllib.parse import unquote, urlsplit
 
 MARKERS = {".gitignore", ".buildinfo", ".nojekyll"}
 # Exact LICENSE shipped by sphinx-rtd-theme 3.1.1, including its copyright.
@@ -31,6 +34,45 @@ def _read_bundle(bundle, label):
     return expected
 
 
+class _Page(HTMLParser):
+    def __init__(self, content):
+        super().__init__()
+        self.ids = set()
+        self.links = []
+        self.feed(content.decode("utf-8"))
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        for name, value in attrs:
+            if name == "id" and value:
+                self.ids.add(value)
+            elif name in {"href", "src"} and value:
+                self.links.append(value)
+
+
+def _check_links(files):
+    """Check relative HTML references against bundle members only."""
+    pages = {
+        name: _Page(data) for name, data in files.items() if name.endswith(".html")
+    }
+    for name, page in pages.items():
+        for link in page.links:
+            url = urlsplit(link)
+            if url.scheme or url.netloc:
+                continue
+            target = name
+            if url.path:
+                target = posixpath.normpath(
+                    posixpath.join(posixpath.dirname(name), unquote(url.path))
+                )
+            if target not in files or (
+                url.fragment
+                and target in pages
+                and unquote(url.fragment) not in pages[target].ids
+            ):
+                raise ValueError(f"Broken documentation link in {name}: {link}")
+
+
 def _check_metadata(data, version):
     headers = BytesHeaderParser().parsebytes(data)
     names = [name.lower().replace("_", "-") for name in headers.get_all("Name", [])]
@@ -47,6 +89,13 @@ def check(source_root, distribution_root):
     }
     if hashlib.sha256(expected.get(THEME_LICENSE, b"")).hexdigest() != THEME_SHA256:
         raise ValueError("Missing or changed Sphinx theme license")
+    _check_links(
+        {
+            name: data
+            for (folder, name), data in expected.items()
+            if folder == "_sphinx_html"
+        }
+    )
     dist = pathlib.Path(distribution_root)
     wheels, archives = list(dist.glob("*.whl")), list(dist.glob("*.tar.gz"))
     if len(wheels) != 1 or len(archives) != 1:
