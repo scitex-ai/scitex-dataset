@@ -374,24 +374,33 @@ def _stage_snapshot(
         if path.is_symlink() and not path.resolve().is_relative_to(root):
             raise FetchError("Hub snapshot link outside staging")
     items = _checksum_tree(snapshot, report)
-    # Prepare replacements on the same filesystem before changing the cache.
-    pending = Path(tempfile.mkdtemp(dir=staging)) / "file"
+    if not items:
+        raise FetchError("empty Hub snapshot")
+    # A new revision can remove paths or turn a file into a directory.
+    # Build the complete tree before touching the current one.
+    work = Path(tempfile.mkdtemp(dir=staging))
+    pending, previous = work / "next", work / "previous"
     for item in items:
         source = (snapshot / item["path"]).resolve()
-        target = files_dir / item["path"]
-        if not target.resolve().is_relative_to(files_dir.resolve()):
+        target = pending / item["path"]
+        if not target.resolve().is_relative_to(pending.resolve()):
             raise FetchError("Hub destination outside cache entry")
         target.parent.mkdir(parents=True, exist_ok=True)
-        if target.exists() and sha256_of(target) == item["sha256"]:
-            continue
         # Hub paths with identical contents can point at one blob. Give each
         # path its own inode so editing one never edits its sibling.
         if source.stat().st_nlink > 1:
-            shutil.copyfile(source, pending)
+            shutil.copyfile(source, target)
         else:
-            os.link(source, pending)
-        # Existing project links retain the user's edited bytes.
-        os.replace(pending, target)
+            os.link(source, target)
+    # The caller holds the entry lock. Existing projects keep their links.
+    if files_dir.exists():
+        os.replace(files_dir, previous)
+    try:
+        os.replace(pending, files_dir)
+    except OSError:
+        if previous.exists():
+            os.replace(previous, files_dir)
+        raise
     return items
 
 

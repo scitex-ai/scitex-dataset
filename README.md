@@ -30,8 +30,8 @@
 
 | # | Problem | Solution |
 |---|---------|----------|
-| 1 | **Public dataset repositories balkanized** -- OpenNeuro (BIDS) + DANDI (NWB) + PhysioNet (WFDB) + Zenodo (generic) + GEO / ChEMBL / ClinicalTrials — different APIs, auth, download tools | **Unified fetcher** -- `stx.dataset.neuroscience.openneuro.fetch_all_datasets()` same call shape across all; local FTS5 search across metadata |
-| 2 | **DataLad setup required** — fetching one BIDS dataset means reading DataLad docs first; the barrier is tooling, not knowledge | **One-line fetch** -- no DataLad setup; the module handles auth, resumption, checksums transparently |
+| 1 | Find studies across repositories | Filter records in memory or search a shared PostgreSQL index. |
+| 2 | Get the files for a study | OpenNeuro search returns metadata. For files, use the repository link. GIN, Hugging Face and registered reference files have download tools. |
 
 ## Supported repositories
 
@@ -45,13 +45,16 @@
 | general | **Figshare** | Research data sharing platform | Any research data |
 | general | **OpenML** | Machine-learning datasets | Tabular ML benchmarks |
 | general | **HuggingFace Hub** | ML datasets / models (on-demand) | Any |
-| general | **Reference files** | Well-known files pinned by sha256 (MNIST, ...) with license + citation | Single files (npz, ...) |
+| general | **Reference files** | Well-known files pinned by sha256 (MNIST, ...) with license + citation | Single files or groups |
 | biology | **GEO** | Gene Expression Omnibus (NCBI) | Transcriptomics, microarray |
 | pharmacology | **MoleculeNet** | Molecular ML benchmark suite | SMILES, properties |
 | pharmacology | **ChEMBL** | Bioactivity database (EBI) | IC50/Ki/EC50 assays |
 | medical | **ClinicalTrials.gov** | NIH study registry | Trial metadata |
+| benchmarks | **CORE-Bench** | Reproduce published analyses | Code and data |
+| benchmarks | **BixBench** | Bioinformatics analysis | Tasks and data |
+| benchmarks | **BioMysteryBench** | Biology problems | Preview and restricted full set |
 
-<p align="center"><sub><b>Table 1.</b> Supported data repositories. Each source is queried via its public API; no authentication required for metadata access.</sub></p>
+<p align="center"><sub><b>Table 1.</b> Access requirements vary by source. Some collections require approval.</sub></p>
 
 ## Quick Start
 
@@ -80,24 +83,23 @@ It prints:
 Practice EEG
 ```
 
-Tested with 0.18.2.
+Run `python examples/quickstart.py` from a checkout for a second offline example.
+Example 04 uses `scitex-dataset[mcp]` and runs offline. Examples 01 and 02
+also need `scitex`. Examples 01–03 contact external services.
 
 ## Demo
 
 ```mermaid
 flowchart LR
-    Q["query<br/>'eeg motor imagery'"] --> A["scitex_dataset"]
-    A --> N["neuroscience/<br/>openneuro · dandi · physionet"]
-    A --> B["biology/<br/>geo"]
-    A --> M["medical/<br/>clinicaltrials.gov"]
-    A --> P["pharmacology/<br/>chembl · moleculenet"]
-    A --> G["general/<br/>zenodo · figshare · openml · huggingface"]
-    N & B & M & P & G --> F["filter_results()"]
-    F --> D["shared SciTeX store<br/>(database.py)"]
-    D --> O["DataFrame · JSON · download"]
+    A["OpenNeuro metadata"] --> B["format_dataset()"]
+    B --> C["filter_results()"]
+    C --> D["Matching records in memory"]
+    E["Configured catalog sources"] --> F["db_build()"]
+    F --> G["Shared PostgreSQL index"]
+    G --> H["db_search()"]
 ```
 
-<p align="center"><sub><b>Figure 1.</b> Query flow — one call fans out across domain fetchers, in-memory filtering, and the shared SciTeX store.</sub></p>
+<p align="center"><sub><b>Figure 1.</b> Filter records in memory or search a shared index.</sub></p>
 
 ## Installation
 
@@ -189,13 +191,12 @@ exposes a `<source>_fetch(query, ...)` entry point registered in
 ```python
 from scitex_dataset import (
     format_dataset,
-    openneuro_fetch, dandi_fetch, huggingface_search,
+    openneuro_fetch, huggingface_search,
     filter_results, list_sources,
     db_build, db_search,
 )
 
-# 1) Fetch from any catalog source — every <src>_fetch alias is 1:1
-#    with the dataset_<src>_fetch MCP tool.
+# 1) Format raw OpenNeuro records. The openneuro_fetch MCP tool formats them for you.
 records = [format_dataset(r) for r in openneuro_fetch(max_datasets=100)]
 
 # 2) Filter + rank in memory.
@@ -221,7 +222,7 @@ from scitex_dataset import fetch_file, fetch_reference
 rec = fetch_reference("mnist", "./data")      # Keras mnist.npz
 print("Verified cached copy" if rec.cached else "Downloaded", rec.retrieved_at)
 rec.to_dict()
-fetch_file(url, sha256, "./data")             # any file you can pin
+fetch_file(rec.url, rec.sha256, "./data")             # any file you can pin
 ```
 
 Keep the first download record. On a cache hit, `retrieved_at` is the time
@@ -246,6 +247,7 @@ scitex-dataset neuroscience physionet fetch -n 50 -v
 scitex-dataset general zenodo fetch -q "neuroscience" -n 20
 
 # HuggingFace (general/huggingface noun-group has 4 verbs)
+# For restricted collections, obtain access before fetching.
 scitex-dataset general huggingface fetch Anthropic/BioMysteryBench-full
 scitex-dataset general huggingface search "biology" -n 20 --json
 
@@ -253,7 +255,7 @@ scitex-dataset general huggingface search "biology" -n 20 --json
 scitex-dataset general reference list
 scitex-dataset general reference fetch mnist --dest ./data --json
 
-# Local database
+# Shared index (requires a configured PostgreSQL store)
 scitex-dataset db build                     # index all catalog sources
 scitex-dataset db search "epilepsy EEG"     # full-text search
 scitex-dataset db show-stats                # show statistics
@@ -332,11 +334,14 @@ import scitex
 from scitex_dataset import fetch_all_datasets, format_dataset
 
 @scitex.session
-def main(logger=scitex.INJECTED):
+def main(logger=scitex.session.INJECTED):
     datasets = fetch_all_datasets(max_datasets=100, logger=logger)
     formatted = [format_dataset(ds) for ds in datasets]
     scitex.io.save(formatted, "openneuro_datasets.json")
     return 0
+
+if __name__ == "__main__":
+    main()
 ```
 
 The SciTeX ecosystem follows the Four Freedoms for Scientific Research, inspired by [the Free Software Definition](https://www.gnu.org/philosophy/free-sw.en.html):

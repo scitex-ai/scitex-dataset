@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.18.5] - 2027-01-01
+
+- Replace the cached Hugging Face file tree on refresh. Removed paths no
+  longer linger, and files can become folders or vice versa. Reject empty
+  snapshots before replacing the previous files.
+- Generate catalog examples that use the standalone package, look up exact
+  records and handle reference datasets with multiple files.
+- Fix the offline filter and MCP examples and clarify which sources provide
+  metadata, downloads or restricted content.
+- Wrap commands and source headings on narrow screens and show the manual
+  index in one column on phones.
+
 ## [0.18.4] - 2027-01-01
 
 - Fix `download_dataset` for `hf` and `huggingface` so it downloads the requested

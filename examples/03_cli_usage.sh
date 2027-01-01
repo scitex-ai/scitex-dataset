@@ -36,12 +36,12 @@ echo "=== OpenNeuro Help ==="
 scitex-dataset neuroscience openneuro fetch --help
 
 echo
-echo "=== Fetching 10 datasets ==="
+echo "=== Fetching metadata for 10 datasets ==="
 scitex-dataset neuroscience openneuro fetch -n 10 -o "$OUTPUT_DIR/datasets.json" -v
 
 echo
-echo "=== HuggingFace search (network optional) ==="
-scitex-dataset general huggingface search "biology" -n 5 || true
+echo "=== HuggingFace search (requires network and the huggingface extra) ==="
+scitex-dataset general huggingface search "biology" -n 5
 
 echo
 echo "Output saved to $OUTPUT_DIR/datasets.json"

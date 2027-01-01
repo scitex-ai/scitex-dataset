@@ -108,8 +108,8 @@ CLI:
     scitex-dataset db build
     scitex-dataset db search "Alzheimer EEG"
 
-    # List available sources (embedded in --help)
-    scitex-dataset --help
+    # List available sources
+    scitex-dataset
 
 Indices and tables
 ==================

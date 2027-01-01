@@ -17,9 +17,10 @@ private paths and personal identifiers out of shared manifests.
 
 ```python
 import json
-from scitex_dataset import create_file_manifest, replay_file_manifest
+from scitex_dataset import create_file_manifest, fetch_reference, replay_file_manifest
 
-manifest = create_file_manifest(records, "/data/original")
+records = [fetch_reference("mnist", "./original")]
+manifest = create_file_manifest(records, "./original")
 with open("original-manifest.json", "x", encoding="utf-8") as stream:
     json.dump(manifest, stream, indent=2)
 verified = replay_file_manifest(manifest, "./new-root")
