@@ -250,9 +250,9 @@ scitex-dataset neuroscience physionet fetch -n 50 -v
 scitex-dataset general zenodo fetch -q "neuroscience" -n 20
 
 # HuggingFace (general/huggingface noun-group has 4 verbs)
-# For restricted collections, obtain access before fetching.
-scitex-dataset general huggingface fetch Anthropic/BioMysteryBench-full
-scitex-dataset general huggingface search "biology" -n 20 --json
+# Check size and access before downloading a whole repository.
+scitex-dataset general huggingface fetch --help
+scitex-dataset general huggingface search "biology" -n 1 --json
 
 # Reference files (sha256-verified, cached, provenance printed)
 scitex-dataset general reference list
