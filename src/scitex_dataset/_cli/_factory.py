@@ -44,8 +44,18 @@ def make_fetch_command(
     domain = DOMAIN_OF[source]
 
     @click.command("fetch")
-    @click.option("-n", "--max-datasets", default=0, help="Max datasets (0=all).")
-    @click.option("-o", "--output", type=click.Path(), help="Output JSON file.")
+    @click.option(
+        "-n",
+        "--max-datasets",
+        default=0,
+        help="Maximum records returned. Default 0 requests all.",
+    )
+    @click.option(
+        "-o",
+        "--output",
+        type=click.Path(),
+        help="Save records as JSON. Replaces an existing file.",
+    )
     @click.option("-v", "--verbose", is_flag=True, help="Verbose output.")
     @(
         click.option("-q", "--query", default="", help="Search query.")
@@ -90,7 +100,7 @@ def make_fetch_command(
 
     example = (
         f"\n\n\b\nExample:\n"
-        f"  $ scitex-dataset {domain} {source} fetch\n"
+        f"  $ scitex-dataset {domain} {source} fetch -n 1\n"
         f"  $ scitex-dataset {domain} {source} fetch -n 10 -o {source}.json"
     )
     base_help = description or f"Fetch {label} from {source}."
