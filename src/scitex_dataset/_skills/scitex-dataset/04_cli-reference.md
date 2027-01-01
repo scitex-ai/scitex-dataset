@@ -99,16 +99,40 @@ structured output from every command.
 ## Examples
 
 ```bash
-scitex-dataset neuroscience openneuro fetch -n 50
-scitex-dataset general huggingface fetch Anthropic/BioMysteryBench-full
-scitex-dataset general huggingface search "biology" -n 20
-scitex-dataset pharmacology chembl fetch
+# Start offline. List known files and preview the index destination.
 scitex-dataset general reference list
-scitex-dataset general reference fetch mnist --dest ./data --json
 scitex-dataset db build --dry-run
+```
+
+These online examples return at most one record each. A source may send
+a larger page. Omitting `-n` on ChEMBL requests the entire catalog.
+
+```bash
+scitex-dataset neuroscience openneuro fetch -n 1
+scitex-dataset general huggingface search "biology" -n 1
+scitex-dataset pharmacology chembl fetch -n 1
+```
+
+To save a file, choose a writable directory. This command verifies a
+cached copy of MNIST or downloads it if missing. For a full Hugging Face
+snapshot, check the repository size first and follow [the cache guide](12_env-vars.md).
+
+```bash
+scitex-dataset general reference fetch mnist --dest ./data --json
+```
+
+Run these only with access to the shared index. The first connection
+can create tables.
+
+```bash
 scitex-dataset db search "Alzheimer"
 scitex-dataset db show-stats
 scitex-dataset db show-stats --json
+```
+
+Optional Bash completion writes a script. Check its location with `status`.
+
+```bash
 scitex-dataset completion install --shell bash
 scitex-dataset completion status --json
 ```
