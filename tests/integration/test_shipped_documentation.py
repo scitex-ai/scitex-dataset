@@ -314,6 +314,30 @@ def test_documentation_excludes_build_cache_and_fonts():
     assert not unexpected
 
 
+def test_shipped_navigation_matches_source_stylesheet():
+    # Arrange
+    source = ROOT / "docs/sphinx/_static/navigation.css"
+    # Act
+    shipped = (MANUAL / "_static/navigation.css").read_bytes()
+    # Assert
+    assert shipped == source.read_bytes()
+
+
+def test_shipped_source_pages_match_manual():
+    # Arrange
+    source = ROOT / "docs/sphinx"
+    pages = [*source.glob("*.rst"), *source.glob("api/*.rst")]
+    expected = {p.relative_to(source): p.read_bytes() for p in pages}
+    # Act
+    bundle = MANUAL / "_sources"
+    shipped = {
+        p.relative_to(bundle).with_suffix(""): p.read_bytes()
+        for p in bundle.rglob("*.rst.txt")
+    }
+    # Assert
+    assert expected and shipped == expected
+
+
 def test_shipped_manual_loads_navigation_without_icon_fonts():
     # Arrange
     bundle = ROOT / "src/scitex_dataset/_sphinx_html"
