@@ -208,8 +208,11 @@ top = filter_results(
 # 3) Search HuggingFace Hub directly (on-demand, no catalog).
 hf_hits = huggingface_search("biology", limit=20)
 
-# 4) Build the full-text dataset index in the shared SciTeX store.
-db_build()
+# 4) Preview the shared index destination without connecting.
+from scitex_dataset.database import store_description
+print(store_description())
+# db_build()  # Optional. Refreshes the shared index without prompting.
+# Searching can create missing tables on first connection.
 db_search("Alzheimer EEG")
 
 # 5) Inspect the supported sources.
@@ -256,7 +259,9 @@ scitex-dataset general reference list
 scitex-dataset general reference fetch mnist --dest ./data --json
 
 # Shared index (requires a configured PostgreSQL store)
-scitex-dataset db build                     # index all catalog sources
+scitex-dataset db build --dry-run  # Preview without connecting
+# scitex-dataset db build          # Optional. Writes without prompting
+# Search and statistics can create missing tables on first connection.
 scitex-dataset db search "epilepsy EEG"     # full-text search
 scitex-dataset db show-stats                # show statistics
 
@@ -303,23 +308,24 @@ scitex-dataset mcp start
 
 <br>
 
-Skills provide workflow-oriented guides that AI agents query to discover capabilities and usage patterns.
+Read the bundled guides offline. Use the full page ID, including its number.
 
 ```bash
 scitex-dataset skills list              # List available skill pages
 scitex-dataset skills get SKILL         # Show main skill page
+scitex-dataset skills get 04_cli-reference
 scitex-dev skills export --package scitex-dataset  # Export to Claude Code
 ```
 
-| Skill | Content |
+| Page ID | Content |
 |-------|---------|
-| `installation` | pip install + extras + verify |
-| `quick-start` | Search, fetch, sort across sources |
-| `python-api` | Top-level exports, domain submodules, examples |
-| `cli-reference` | CLI grammar, domains, flags, config precedence |
-| `mcp-tools` | MCP tools for AI agents |
-| `env-vars` | SCITEX_* environment variables |
-| `data-sources` | All supported repositories |
+| `01_installation` | Install the package, choose extras and verify the installation |
+| `02_quick-start` | Search, fetch and sort datasets |
+| `03_python-api` | Python functions, domain modules and examples |
+| `04_cli-reference` | Commands, options and configuration precedence |
+| `11_mcp-tools` | MCP tool names and descriptions |
+| `12_env-vars` | Environment variables |
+| `14_data-sources` | Repositories and examples by domain |
 
 </details>
 

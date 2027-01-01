@@ -491,8 +491,11 @@ registry. See <a class="reference internal" href="sources.html"><span class="doc
 <span class="c1"># Filter + rank in memory</span>
 <span class="n">top</span> <span class="o">=</span> <span class="n">filter_results</span><span class="p">(</span><span class="n">records</span><span class="p">,</span> <span class="n">modality</span><span class="o">=</span><span class="s2">"mri"</span><span class="p">,</span> <span class="n">min_subjects</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">sort_by</span><span class="o">=</span><span class="s2">"downloads"</span><span class="p">,</span> <span class="n">limit</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
 
-<span class="c1"># Build the full-text dataset index in the shared SciTeX store</span>
-<span class="n">db_build</span><span class="p">()</span>
+<span class="c1"># Preview the shared index destination without connecting.</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scitex_dataset.database</span><span class="w"> </span><span class="kn">import</span> <span class="n">store_description</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">store_description</span><span class="p">())</span>
+<span class="c1"># db_build()  # Optional. Refreshes the shared index without prompting.</span>
+<span class="c1"># Searching can create missing tables on first connection.</span>
 <span class="n">results</span> <span class="o">=</span> <span class="n">db_search</span><span class="p">(</span><span class="s2">"Alzheimer EEG"</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -503,8 +506,10 @@ scitex-dataset<span class="w"> </span>neuroscience<span class="w"> </span>openne
 <span class="c1"># Search for datasets</span>
 scitex-dataset<span class="w"> </span>general<span class="w"> </span>huggingface<span class="w"> </span>search<span class="w"> </span><span class="s2">"biology"</span><span class="w"> </span>-n<span class="w"> </span><span class="m">20</span>
 
-<span class="c1"># Build and search the shared dataset index</span>
-scitex-dataset<span class="w"> </span>db<span class="w"> </span>build
+<span class="c1"># Preview and search the shared dataset index</span>
+scitex-dataset<span class="w"> </span>db<span class="w"> </span>build<span class="w"> </span>--dry-run<span class="w">  </span><span class="c1"># Preview without connecting</span>
+<span class="c1"># scitex-dataset db build          # Optional. Writes without prompting</span>
+<span class="c1"># Search and statistics can create missing tables on first connection.</span>
 scitex-dataset<span class="w"> </span>db<span class="w"> </span>search<span class="w"> </span><span class="s2">"Alzheimer EEG"</span>
 
 <span class="c1"># List available sources</span>

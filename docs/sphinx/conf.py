@@ -156,4 +156,16 @@ def _strip_installed_version(app, ctx, lines):
 
 
 def setup(app):
+    from sphinx.transforms import SphinxSmartQuotes, SphinxTransform
+
+    class PreserveCliPunctuation(SphinxTransform):
+        """Keep sphinx-click's ordinary text lines usable in a shell."""
+
+        default_priority = SphinxSmartQuotes.default_priority - 1
+
+        def apply(self, **kwargs):
+            if self.env.docname == "cli_reference":
+                self.document["support_smartquotes"] = False
+
+    app.add_transform(PreserveCliPunctuation)
     app.connect("sphinx-click-process-description", _strip_installed_version)

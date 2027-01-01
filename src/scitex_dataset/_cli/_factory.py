@@ -44,8 +44,18 @@ def make_fetch_command(
     domain = DOMAIN_OF[source]
 
     @click.command("fetch")
-    @click.option("-n", "--max-datasets", default=0, help="Max datasets (0=all).")
-    @click.option("-o", "--output", type=click.Path(), help="Output JSON file.")
+    @click.option(
+        "-n",
+        "--max-datasets",
+        default=0,
+        help="Maximum records returned. Default 0 requests all.",
+    )
+    @click.option(
+        "-o",
+        "--output",
+        type=click.Path(),
+        help="Save records as JSON. Replaces an existing file.",
+    )
     @click.option("-v", "--verbose", is_flag=True, help="Verbose output.")
     @(
         click.option("-q", "--query", default="", help="Search query.")
@@ -77,20 +87,24 @@ def make_fetch_command(
             click.echo("No datasets fetched", err=True)
             raise SystemExit(1)
 
+        count = len(formatted)
+        summary = (
+            f"{count} catalog record" if count == 1 else f"{count} catalog records"
+        )
         if output:
             Path(output).write_text(json.dumps(formatted, indent=2))
-            click.echo(f"Saved {len(formatted)} {label} to {output}")
+            click.echo(f"Saved {summary} to {output}")
         else:
             if verbose:
                 for ds in formatted[:10]:
                     name = ds.get("name", "")[:60]
                     click.echo(f"  {ds.get('id', '?')}: {name}")
-            click.echo(f"Fetched {len(formatted)} {label}")
+            click.echo(f"Fetched {summary}")
             click.echo("Nothing was saved; -o FILE saves the records.", err=True)
 
     example = (
         f"\n\n\b\nExample:\n"
-        f"  $ scitex-dataset {domain} {source} fetch\n"
+        f"  $ scitex-dataset {domain} {source} fetch -n 1\n"
         f"  $ scitex-dataset {domain} {source} fetch -n 10 -o {source}.json"
     )
     base_help = description or f"Fetch {label} from {source}."

@@ -14,6 +14,11 @@ re-exports each as ``<src>_fetch`` at the top level.
 Catalog sources
 ---------------
 
+Try MoleculeNet offline. Other catalogs use the network. The limit of
+one applies to returned records. A provider may send a larger page or
+require multiple requests. The fetch commands print a count. To save
+records, add ``-o records.json``. This replaces any file at that path.
+
 OpenNeuro — BIDS neuroimaging
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -21,12 +26,12 @@ OpenNeuro — BIDS neuroimaging
 
 .. code-block:: bash
 
-    scitex-dataset neuroscience openneuro fetch -n 50
+    scitex-dataset neuroscience openneuro fetch -n 1 -b 1
 
 .. code-block:: python
 
     from scitex_dataset import openneuro_fetch
-    records = openneuro_fetch(max_datasets=50)
+    records = openneuro_fetch(batch_size=1, max_datasets=1)
 
 DANDI Archive — NWB neurophysiology
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -35,12 +40,12 @@ DANDI Archive — NWB neurophysiology
 
 .. code-block:: bash
 
-    scitex-dataset neuroscience dandi fetch -v
+    scitex-dataset neuroscience dandi fetch -n 1
 
 .. code-block:: python
 
     from scitex_dataset import dandi_fetch
-    records = dandi_fetch(max_datasets=100)
+    records = dandi_fetch(max_datasets=1)
 
 PhysioNet — physiological waveforms
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -49,12 +54,15 @@ PhysioNet — physiological waveforms
 
 .. code-block:: bash
 
-    scitex-dataset neuroscience physionet fetch
+    scitex-dataset neuroscience physionet fetch --help
 
 .. code-block:: python
 
     from scitex_dataset import physionet_fetch
-    records = physionet_fetch()
+    help(physionet_fetch)
+
+PhysioNet reads the entire project listing even for one result. Both
+examples show help without requesting the listing.
 
 GIN — G-Node research repositories
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -63,12 +71,12 @@ GIN — G-Node research repositories
 
 .. code-block:: bash
 
-    scitex-dataset neuroscience gin fetch -n 50
+    scitex-dataset neuroscience gin fetch -n 1
 
 .. code-block:: python
 
     from scitex_dataset import gin_fetch
-    records = gin_fetch(max_datasets=50)
+    records = gin_fetch(max_datasets=1)
 
 Zenodo — general scientific data (CERN)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -77,12 +85,12 @@ Zenodo — general scientific data (CERN)
 
 .. code-block:: bash
 
-    scitex-dataset general zenodo fetch -q "neural network" -n 20
+    scitex-dataset general zenodo fetch -q "neural network" -n 1
 
 .. code-block:: python
 
     from scitex_dataset import zenodo_fetch
-    records = zenodo_fetch(query="neural network", max_datasets=20)
+    records = zenodo_fetch(query="neural network", max_datasets=1)
 
 Figshare — research data sharing
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -91,7 +99,7 @@ Figshare — research data sharing
 
 .. code-block:: bash
 
-    scitex-dataset general figshare fetch -q "biology"
+    scitex-dataset general figshare fetch -q "biology" -n 1
 
 OpenML — ML datasets and benchmarks
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -100,7 +108,7 @@ OpenML — ML datasets and benchmarks
 
 .. code-block:: bash
 
-    scitex-dataset general openml fetch -n 100
+    scitex-dataset general openml fetch -n 1
 
 MoleculeNet — molecular ML benchmarks
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -109,7 +117,10 @@ MoleculeNet — molecular ML benchmarks
 
 .. code-block:: bash
 
-    scitex-dataset pharmacology moleculenet fetch
+    scitex-dataset pharmacology moleculenet fetch -n 1 -v
+
+Look for ``delaney: Delaney (ESOL)``. This reads one catalog entry offline.
+It leaves the measurements at the source and saves no file.
 
 GEO — Gene Expression Omnibus (NCBI)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -118,7 +129,7 @@ GEO — Gene Expression Omnibus (NCBI)
 
 .. code-block:: bash
 
-    scitex-dataset biology geo fetch
+    scitex-dataset biology geo fetch -n 1
 
 ChEMBL — bioactivity (EBI)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -127,7 +138,7 @@ ChEMBL — bioactivity (EBI)
 
 .. code-block:: bash
 
-    scitex-dataset pharmacology chembl fetch
+    scitex-dataset pharmacology chembl fetch -n 1
 
 ClinicalTrials.gov — interventional / observational studies
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -136,7 +147,7 @@ ClinicalTrials.gov — interventional / observational studies
 
 .. code-block:: bash
 
-    scitex-dataset medical clinicaltrials fetch
+    scitex-dataset medical clinicaltrials fetch -n 1
 
 On-demand source
 ----------------
@@ -153,17 +164,14 @@ the standard ``fetch_all_datasets()`` adapter calls
     from scitex_dataset import huggingface_search, huggingface_info
 
     # 1) Search the live catalog.
-    results = huggingface_search("biology", limit=50)
+    results = huggingface_search("biology", limit=1)
 
     # 2) Inspect a specific repo.
     info = huggingface_info("Anthropic/BioMysteryBench-full")
 
-    # 3) Download a snapshot of a repository you can access.
+    # 3) Inspect download options without downloading a snapshot.
     from scitex_dataset.general.huggingface import fetch_dataset
-    path = fetch_dataset(
-        "Anthropic/BioMysteryBench-full",
-        local_dir="./data/biomysterybench",
-    )
+    help(fetch_dataset)
 
 To see the available commands without fetching data:
 
@@ -171,12 +179,15 @@ To see the available commands without fetching data:
 
     scitex-dataset general huggingface --help
 
-To index up to 1,000 HuggingFace records in the shared store, run
+To index up to 1,000 HuggingFace records, check the destination first.
+Uncomment the last line to write to that store without prompting.
 
 .. code-block:: python
 
     from scitex_dataset import db_build
-    db_build(sources=["huggingface"])
+    from scitex_dataset.database import store_description
+    print(store_description())
+    # db_build(sources=["huggingface"])
 
 .. _benchmarks-and-references:
 
@@ -214,6 +225,9 @@ Shared dataset index
 .. code-block:: python
 
     from scitex_dataset import db_build, db_search, db_show_stats
-    db_build()                    # Refresh the default catalog sources
-    results = db_search("EEG")    # Search the shared index
-    stats = db_show_stats()       # Counts by source and last build time
+    from scitex_dataset.database import store_description
+    print(store_description())
+    # db_build()  # Optional. Refreshes the shared index without prompting.
+    # Search and statistics can create missing tables on first connection.
+    # results = db_search("EEG")    # Search the shared index
+    # stats = db_show_stats()       # Counts by source and last build time

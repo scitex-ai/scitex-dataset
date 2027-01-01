@@ -2,6 +2,7 @@
 
 import ast
 import asyncio
+import html
 import json
 import os
 import re
@@ -305,6 +306,37 @@ def test_shipped_cli_reference_contains_rendered_commands(command):
     anchors = set(re.findall(r'id="([^"]+)"', reference.read_text()))
     # Assert
     assert "scitex-dataset-" + command in anchors
+
+
+@pytest.fixture
+def cli_examples():
+    page = (MANUAL / "cli_reference.html").read_text(encoding="utf-8")
+    return [
+        html.unescape(line)
+        for line in re.findall(r'<div class="line">(.*?)</div>', page)
+        if "scitex-dataset" in line
+    ]
+
+
+@pytest.mark.parametrize(
+    "command",
+    ["$ scitex-dataset db build --dry-run", '$ scitex-dataset db search "EEG"'],
+)
+def test_cli_examples_include_copyable_commands(cli_examples, command):
+    # Arrange
+    # Act
+    found = command in cli_examples
+    # Assert
+    assert found
+
+
+def test_cli_examples_preserve_shell_punctuation(cli_examples):
+    # Arrange
+    typographic = re.compile(r"[–“”‘’]")
+    # Act
+    changed = [cmd for cmd in cli_examples if typographic.search(cmd)]
+    # Assert
+    assert not changed
 
 
 def test_cli_reference_omits_build_environment_version():
