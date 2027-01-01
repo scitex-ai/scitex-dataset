@@ -291,6 +291,19 @@ def test_nested_documentation_links_resolve_without_network(docs_tree):
     assert error is None
 
 
+def test_archives_without_manual_index_are_refused(docs_tree):
+    # Arrange
+    root, dist, contents = docs_tree
+    index = root / "src/scitex_dataset/_sphinx_html/index.html"
+    index.rename(index.with_name("guide.html"))
+    contents["guide.html"] = contents.pop("index.html")
+    _archives(dist, contents, contents)
+    # Act
+    error = _rejection(root, dist)
+    # Assert
+    assert error == "Missing documentation entry page: index.html"
+
+
 def test_shipped_manual_links_and_release_match():
     # Arrange
     bundle = ROOT / "src/scitex_dataset/_sphinx_html"
@@ -330,6 +343,29 @@ def test_missing_source_copy_is_refused(docs_tree):
         error
         == "Source archive documentation missing or changed: _sources/index.rst.txt"
     )
+
+
+def test_matching_skill_pages_without_entry_are_refused(docs_tree):
+    # Arrange
+    root, dist, contents = docs_tree
+    entry = root / "src/scitex_dataset" / SKILL_PAGE[0]
+    entry.rename(entry.with_name("guide.md"))
+    guide = "_skills/scitex-dataset/guide.md"
+    _archives(
+        dist,
+        contents,
+        contents,
+        wheel_skills=False,
+        source_skills=False,
+        extra_member={
+            "wheel": {guide: SKILL_PAGE[1]},
+            "source": {"src/scitex_dataset/" + guide: SKILL_PAGE[1]},
+        },
+    )
+    # Act
+    error = _rejection(root, dist)
+    # Assert
+    assert error == "Missing skill entry page: SKILL.md"
 
 
 def test_wheel_without_skill_pages_is_refused(docs_tree):
