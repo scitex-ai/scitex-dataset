@@ -87,15 +87,19 @@ def make_fetch_command(
             click.echo("No datasets fetched", err=True)
             raise SystemExit(1)
 
+        count = len(formatted)
+        summary = (
+            f"{count} catalog record" if count == 1 else f"{count} catalog records"
+        )
         if output:
             Path(output).write_text(json.dumps(formatted, indent=2))
-            click.echo(f"Saved {len(formatted)} {label} to {output}")
+            click.echo(f"Saved {summary} to {output}")
         else:
             if verbose:
                 for ds in formatted[:10]:
                     name = ds.get("name", "")[:60]
                     click.echo(f"  {ds.get('id', '?')}: {name}")
-            click.echo(f"Fetched {len(formatted)} {label}")
+            click.echo(f"Fetched {summary}")
             click.echo("Nothing was saved; -o FILE saves the records.", err=True)
 
     example = (
