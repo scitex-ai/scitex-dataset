@@ -56,11 +56,14 @@ def _archives(
     *,
     wheel_version="0.8.3",
     source_version="0.8.3",
+    extra_member=None,
 ):
     wheel_files = {"_sphinx_html/" + k: v for k, v in wheel_files.items()}
     source_files = {"_sphinx_html/" + k: v for k, v in source_files.items()}
     wheel_files.update([SKILL_PAGE] if wheel_skills else [])
     source_files.update([SKILL_PAGE] if source_skills else [])
+    if extra_member:
+        wheel_files.update(extra_member.get("wheel", {}))
     with zipfile.ZipFile(dist / "scitex_dataset-0.8.3-py3-none-any.whl", "w") as wheel:
         wheel.writestr(
             "scitex_dataset-0.8.3.dist-info/METADATA", _metadata(wheel_version)
@@ -72,6 +75,11 @@ def _archives(
         info = tarfile.TarInfo("scitex_dataset-0.8.3/PKG-INFO")
         info.size = len(data)
         source.addfile(info, io.BytesIO(data))
+        if extra_member:
+            for name, data in extra_member.get("source", {}).items():
+                info = tarfile.TarInfo("scitex_dataset-0.8.3/" + name)
+                info.size = len(data)
+                source.addfile(info, io.BytesIO(data))
         for name, data in source_files.items():
             info = tarfile.TarInfo("scitex_dataset-0.8.3/src/scitex_dataset/" + name)
             info.size = len(data)
@@ -84,6 +92,18 @@ def _rejection(root, dist):
     except ValueError as error:
         return str(error)
     return None
+
+
+@pytest.mark.parametrize("target", ["wheel", "source"])
+def test_local_environment_records_are_refused(docs_tree, target):
+    # Arrange
+    root, dist, contents = docs_tree
+    record = {".scitex/session/environments/example.json": b"{}"}
+    _archives(dist, contents, contents, extra_member={target: record})
+    # Act
+    error = _rejection(root, dist)
+    # Assert
+    assert error == "Local session environment record in distribution"
 
 
 @pytest.mark.parametrize("suffix", [".whl", ".tar.gz"])

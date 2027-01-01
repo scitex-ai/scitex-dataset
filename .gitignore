@@ -705,6 +705,7 @@ GITIGNORED/
 # Regenerable per-host state stays outside the Git index. Keep documentation
 # in the parent scope rather than inside runtime/.
 .scitex/*/runtime/
+.scitex/session/environments/
 
 # Claude Code session logs — runtime artifact, regenerated each session.
 /logs/

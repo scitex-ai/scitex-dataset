@@ -164,6 +164,7 @@ exclude = [
     "/.agents",
     "/.claude",
     "/GITIGNORED/**",
+    "/.scitex/session/environments/**",
     "/examples/*_out/**",
     # These repository checks read the release workflow directly.
     "/.github/workflows/**",
