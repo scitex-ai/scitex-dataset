@@ -35,13 +35,13 @@ import scitex_dataset
 
 ### Per-source `<src>_fetch` aliases
 
-Every catalog source exposes a top-level ``<src>_fetch`` re-binding of
-its ``fetch_all_datasets``, so the public API mirrors the MCP tool
-naming (``dataset_<src>_fetch``):
+Each catalog source exposes its `fetch_all_datasets` function as
+`<src>_fetch`. For GIN, use `gin_fetch` or the command line.
+See [MCP tools](11_mcp-tools.md) for the available server commands.
 
 ```python
 from scitex_dataset import (
-    openneuro_fetch, dandi_fetch, physionet_fetch,
+    openneuro_fetch, dandi_fetch, physionet_fetch, gin_fetch,
     zenodo_fetch, figshare_fetch, openml_fetch,
     moleculenet_fetch, geo_fetch, chembl_fetch, clinicaltrials_fetch,
 )
@@ -134,7 +134,7 @@ everything.
 
 | Submodule | Sources |
 |---|---|
-| `scitex_dataset.neuroscience` | OpenNeuro, DANDI, PhysioNet |
+| `scitex_dataset.neuroscience` | OpenNeuro, DANDI, PhysioNet, GIN |
 | `scitex_dataset.general` | Zenodo, Figshare, OpenML, HuggingFace, reference files |
 | `scitex_dataset.biology` | GEO |
 | `scitex_dataset.pharmacology` | MoleculeNet, ChEMBL |

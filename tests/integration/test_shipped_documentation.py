@@ -11,6 +11,40 @@ import pytest
 import tomllib
 
 ROOT = Path(__file__).resolve().parents[2]
+GUIDES = ROOT / "src/scitex_dataset/_skills/scitex-dataset"
+
+
+def test_catalog_guides_cover_registered_sources():
+    # Arrange
+    from scitex_dataset._sources import CATALOG_SOURCES
+
+    sources = (GUIDES / "14_data-sources.md").read_text(encoding="utf-8")
+    api = (GUIDES / "03_python-api.md").read_text(encoding="utf-8")
+    # Act
+    examples = sources.split("## Catalog sources")[1].split("## On-demand")[0]
+    missing = [
+        name
+        for name in CATALOG_SOURCES
+        if not re.search(rf"\b{name}\b", examples) or f"{name}_fetch" not in api
+    ]
+    # Assert
+    assert not missing and f"{len(CATALOG_SOURCES)} catalog sources" in sources
+
+
+def test_cli_guide_lists_visible_utilities():
+    # Arrange
+    from scitex_dataset._cli import main
+    from scitex_dataset._sources import SOURCE_INFO
+
+    guide = (GUIDES / "04_cli-reference.md").read_text(encoding="utf-8")
+    domains = {source["domain"] for source in SOURCE_INFO.values()}
+    # Act
+    utilities = {
+        name for name, cmd in main.commands.items() if not cmd.hidden
+    } - domains
+    table = guide.split("## Top-level groups")[1].split("## Legacy aliases")[0]
+    # Assert
+    assert utilities <= set(re.findall(r"\| `([\w-]+)` \|", table))
 
 
 @pytest.mark.parametrize("section", ["scitex-dataset", "scitex-dataset-mcp"])
