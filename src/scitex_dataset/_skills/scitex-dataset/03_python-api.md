@@ -69,13 +69,29 @@ Failure contract (OpenNeuro, PhysioNet, Zenodo, OpenML):
 
 | Symbol | Purpose |
 |---|---|
-| `huggingface_fetch(query, ...)` | Catalog-style adapter (uses ``search_hub``) |
+| `huggingface_fetch(query, ...)` | Search the catalog and return matching records |
 | `huggingface_search(query, ...)` | Live HuggingFace Hub search |
 | `huggingface_info(repo_id, ...)` | Dataset / model metadata |
-| `huggingface_download_file(...)` | Single-file download |
+| `huggingface_download_file(repo_id, filename, local_dir)` | Return the path to one cached file |
+| `download_dataset("hf", repo_id, dest)` | Download a snapshot and return its directory |
 
-For ``snapshot_download``-style fetch by repo_id, use
-``scitex_dataset.general.huggingface.fetch_dataset``.
+Each revision has its own directory in the cache. Replace the example repository and file.
+
+```python
+import scitex_dataset as sd
+snapshot = sd.download_dataset("hf", "demo/sample", "cache")
+print(snapshot / "data.csv")
+```
+
+In 0.18.3 the shared function searches the catalog. Download directly instead.
+
+```python
+from scitex_dataset.general.huggingface import fetch_dataset
+snapshot = fetch_dataset("demo/sample", local_dir="cache")
+print(snapshot / "data.csv")
+```
+
+The MCP tool named `huggingface_fetch` downloads a snapshot.
 
 ### Fetch a known file with provenance (matches `fetch_file` / `fetch_reference` / `list_references`)
 

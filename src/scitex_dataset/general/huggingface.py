@@ -25,12 +25,14 @@ user-scope (``$SCITEX_DIR/dataset/``, default ``~/.scitex/dataset/``).  See
 ``general/01_ecosystem_06_local-state-directories`` for the canonical layout.
 """
 
+import inspect
 import os
 import warnings
 from pathlib import Path
 from typing import Dict, List, Optional
 
-from .._config import runtime_dir as _runtime_dir, user_root as _user_root
+from .._config import runtime_dir as _runtime_dir
+from .._config import user_root as _user_root
 
 # Note: supports_return_as is a decorator from scitex_dev that formats output
 # It's optional and mainly for consistency with other modules
@@ -96,6 +98,14 @@ def _resolve_token(gated_token_var: str = "HF_TOKEN_PATH") -> Optional[str]:
             pass
 
     return None
+
+
+def _resume_options(download) -> Dict[str, bool]:
+    """Opt in only on older clients where resuming defaults to False."""
+    option = inspect.signature(download).parameters.get("resume_download")
+    if option is not None and option.default is False:
+        return {"resume_download": True}
+    return {}
 
 
 def _resolve_local_dir(
@@ -245,7 +255,7 @@ def fetch_dataset(
             token=token,
             max_workers=max_workers,
             force_download=False,
-            resume_download=True,
+            **_resume_options(snapshot_download),
         )
         return Path(result_path)
     finally:
@@ -412,7 +422,7 @@ def download_file(
             local_dir=None,  # Use cache_dir
             token=token,
             force_download=False,
-            resume_download=True,
+            **_resume_options(hf_hub_download),
         )
         return Path(file_path)
     except Exception as e:

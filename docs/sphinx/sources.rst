@@ -1,9 +1,9 @@
 Data Sources
 ============
 
-scitex-dataset supports **10 catalog sources** (enumerable, indexable
-into the shared full-text dataset index) plus **HuggingFace Hub**
-(on-demand fetch by repo_id; not indexed by default).
+The shared search index covers **11 catalog sources** by default.
+Use **HuggingFace Hub** on demand to fetch a repository by ID.
+See :ref:`benchmarks-and-references` for the other four registered sources.
 
 Every catalog source exposes the same two callables —
 ``fetch_all_datasets()`` and ``format_dataset(ds)`` — so they plug
@@ -55,6 +55,20 @@ PhysioNet — physiological waveforms
 
     from scitex_dataset import physionet_fetch
     records = physionet_fetch()
+
+GIN — G-Node research repositories
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+`GIN <https://gin.g-node.org>`_ hosts neuroscience data and analysis code.
+
+.. code-block:: bash
+
+    scitex-dataset neuroscience gin fetch -n 50
+
+.. code-block:: python
+
+    from scitex_dataset import gin_fetch
+    records = gin_fetch(max_datasets=50)
 
 Zenodo — general scientific data (CERN)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -136,39 +150,70 @@ the standard ``fetch_all_datasets()`` adapter calls
 
 .. code-block:: python
 
-    from scitex_dataset import hf_search, hf_info, hf_fetch
+    from scitex_dataset import huggingface_search, huggingface_info
 
     # 1) Search the live catalog.
-    results = hf_search("biology", limit=50)
+    results = huggingface_search("biology", limit=50)
 
     # 2) Inspect a specific repo.
-    info = hf_info("Anthropic/BioMysteryBench-full")
+    info = huggingface_info("Anthropic/BioMysteryBench-full")
 
-    # 3) Snapshot-download (gated repos auto-resolve HF_TOKEN /
-    #    HF_TOKEN_PATH / ~/.bash.d/secrets/access_tokens/huggingface.txt).
+    # 3) Download a snapshot of a repository you can access.
     from scitex_dataset.general.huggingface import fetch_dataset
     path = fetch_dataset(
         "Anthropic/BioMysteryBench-full",
         local_dir="./data/biomysterybench",
     )
 
-CLI mirror::
+To see the available commands without fetching data:
 
-    scitex-dataset general huggingface (fetch | search | info | download-file)
+.. code-block:: bash
 
-To opt HuggingFace into the local index explicitly (capped at 1000 items):
+    scitex-dataset general huggingface --help
+
+To index up to 1,000 HuggingFace records in the shared store, run
 
 .. code-block:: python
 
     from scitex_dataset import db_build
     db_build(sources=["huggingface"])
 
-Local Database
---------------
+.. _benchmarks-and-references:
+
+Science benchmarks and reference files
+--------------------------------------
+
+These sources are outside the default search index.
+
+- **CORE-Bench** tests whether a published analysis can be reproduced.
+- **BixBench** contains bioinformatics analysis tasks.
+- **BioMysteryBench** contains biological research questions.
+  Access to the full collection requires approval.
+
+Inspect each workflow without downloading data. When preparing a task,
+keep reference answers and grading files out of the solver's inputs.
+
+.. code-block:: bash
+
+    scitex-dataset ai-for-science corebench --help
+    scitex-dataset ai-for-science bixbench --help
+    scitex-dataset ai-for-science biomysterybench --help
+
+**Reference files** such as MNIST have a recorded checksum, license and
+citation. List the available files before choosing one.
+
+.. code-block:: bash
+
+    scitex-dataset general reference list
+
+.. _local-database:
+
+Shared dataset index
+--------------------
 
 .. code-block:: python
 
-    from scitex_dataset import db_build, db_search, db_stats
-    db_build()                    # Build / refresh (catalog sources only)
-    results = db_search("EEG")    # Offline FTS5 search
-    db_stats()                    # Per-source counts, size, last-build time
+    from scitex_dataset import db_build, db_search, db_show_stats
+    db_build()                    # Refresh the default catalog sources
+    results = db_search("EEG")    # Search the shared index
+    stats = db_show_stats()       # Counts by source and last build time

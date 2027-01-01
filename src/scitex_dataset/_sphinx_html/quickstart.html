@@ -6,16 +6,16 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quickstart &mdash; scitex-dataset v0.18.3</title>
+  <title>Quickstart &mdash; scitex-dataset v0.18.4</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
-      <link rel="stylesheet" type="text/css" href="_static/navigation.css?v=8eee2857" />
+      <link rel="stylesheet" type="text/css" href="_static/navigation.css?v=a7f89354" />
 
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=29ae757a"></script>
+      <script src="_static/documentation_options.js?v=8dd6f163"></script>
       <script src="_static/doctools.js?v=9bcbadda"></script>
       <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -98,6 +98,7 @@
 <li class="toctree-l3"><a class="reference internal" href="sources.html#openneuro-bids-neuroimaging">OpenNeuro — BIDS neuroimaging</a></li>
 <li class="toctree-l3"><a class="reference internal" href="sources.html#dandi-archive-nwb-neurophysiology">DANDI Archive — NWB neurophysiology</a></li>
 <li class="toctree-l3"><a class="reference internal" href="sources.html#physionet-physiological-waveforms">PhysioNet — physiological waveforms</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sources.html#gin-g-node-research-repositories">GIN — G-Node research repositories</a></li>
 <li class="toctree-l3"><a class="reference internal" href="sources.html#zenodo-general-scientific-data-cern">Zenodo — general scientific data (CERN)</a></li>
 <li class="toctree-l3"><a class="reference internal" href="sources.html#figshare-research-data-sharing">Figshare — research data sharing</a></li>
 <li class="toctree-l3"><a class="reference internal" href="sources.html#openml-ml-datasets-and-benchmarks">OpenML — ML datasets and benchmarks</a></li>
@@ -111,7 +112,8 @@
 <li class="toctree-l3"><a class="reference internal" href="sources.html#huggingface-hub">HuggingFace Hub</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="sources.html#local-database">Local Database</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sources.html#science-benchmarks-and-reference-files">Science benchmarks and reference files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sources.html#shared-dataset-index">Shared dataset index</a></li>
 </ul>
 </li>
 </ul>
@@ -243,6 +245,7 @@
 <li class="toctree-l4"><a class="reference internal" href="api/scitex_dataset.html#scitex_dataset.general.huggingface.download_file"><code class="docutils literal notranslate"><span class="pre">download_file()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="api/scitex_dataset.html#scitex_dataset.general.huggingface._resolve_local_dir"><code class="docutils literal notranslate"><span class="pre">_resolve_local_dir()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="api/scitex_dataset.html#scitex_dataset.general.huggingface._resolve_token"><code class="docutils literal notranslate"><span class="pre">_resolve_token()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="api/scitex_dataset.html#scitex_dataset.general.huggingface._resume_options"><code class="docutils literal notranslate"><span class="pre">_resume_options()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="api/scitex_dataset.html#scitex_dataset.general.huggingface._runtime_dir"><code class="docutils literal notranslate"><span class="pre">_runtime_dir()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="api/scitex_dataset.html#scitex_dataset.general.huggingface._user_root"><code class="docutils literal notranslate"><span class="pre">_user_root()</span></code></a></li>
 </ul>
@@ -329,8 +332,8 @@
              
   <section id="quickstart">
 <h1>Quickstart<a class="headerlink" href="#quickstart" title="Link to this heading"></a></h1>
-<p>This guide gets you to a first dataset fetch in under a minute, then
-shows the local index and the HuggingFace flow.</p>
+<p>Fetch dataset records, filter them in memory, and search the shared
+index or Hugging Face Hub.</p>
 <section id="install">
 <h2>Install<a class="headerlink" href="#install" title="Link to this heading"></a></h2>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>scitex-dataset
@@ -342,11 +345,12 @@ pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"scit
 </section>
 <section id="python-api">
 <h2>Python API<a class="headerlink" href="#python-api" title="Link to this heading"></a></h2>
-<p>The package exposes per-source <code class="docutils literal notranslate"><span class="pre">&lt;src&gt;_fetch</span></code> aliases plus a unified
-<code class="docutils literal notranslate"><span class="pre">filter_results</span></code> helper. Every alias has a matching MCP tool of the
-same name (under the <code class="docutils literal notranslate"><span class="pre">dataset</span></code> namespace).</p>
+<p>Use a source’s <code class="docutils literal notranslate"><span class="pre">&lt;src&gt;_fetch</span></code> function to retrieve records and
+<code class="docutils literal notranslate"><span class="pre">filter_results</span></code> to narrow the results. For available MCP tools,
+run <code class="docutils literal notranslate"><span class="pre">scitex-dataset</span> <span class="pre">mcp</span> <span class="pre">list-tools</span> <span class="pre">-v</span></code>.</p>
+<p>There are 16 registered sources, 11 indexed by default.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">scitex_dataset</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-    <span class="n">openneuro_fetch</span><span class="p">,</span> <span class="n">dandi_fetch</span><span class="p">,</span> <span class="n">huggingface_search</span><span class="p">,</span>
+    <span class="n">openneuro_fetch</span><span class="p">,</span> <span class="n">huggingface_search</span><span class="p">,</span>
     <span class="n">filter_results</span><span class="p">,</span> <span class="n">format_dataset</span><span class="p">,</span> <span class="n">list_sources</span><span class="p">,</span>
     <span class="n">db_build</span><span class="p">,</span> <span class="n">db_search</span><span class="p">,</span>
 <span class="p">)</span>
@@ -368,7 +372,7 @@ same name (under the <code class="docutils literal notranslate"><span class="pre
 <span class="n">db_search</span><span class="p">(</span><span class="s2">"Alzheimer EEG"</span><span class="p">)</span>
 
 <span class="c1"># 5) Inspect the supported sources.</span>
-<span class="n">list_sources</span><span class="p">()[</span><span class="s2">"count"</span><span class="p">]</span>   <span class="c1"># 11</span>
+<span class="n">list_sources</span><span class="p">()[</span><span class="s2">"count"</span><span class="p">]</span>
 </pre></div>
 </div>
 </section>
@@ -384,7 +388,7 @@ scitex-dataset<span class="w"> </span>general<span class="w"> </span>zenodo<span
 scitex-dataset<span class="w"> </span>general<span class="w"> </span>huggingface<span class="w"> </span>fetch<span class="w"> </span>Anthropic/BioMysteryBench-full
 scitex-dataset<span class="w"> </span>general<span class="w"> </span>huggingface<span class="w"> </span>search<span class="w"> </span><span class="s2">"biology"</span><span class="w"> </span>-n<span class="w"> </span><span class="m">10</span><span class="w"> </span>--json
 
-<span class="c1"># Local index</span>
+<span class="c1"># Shared index</span>
 scitex-dataset<span class="w"> </span>db<span class="w"> </span>build
 scitex-dataset<span class="w"> </span>db<span class="w"> </span>search<span class="w"> </span><span class="s2">"Alzheimer EEG"</span>
 scitex-dataset<span class="w"> </span>db<span class="w"> </span>show-stats
