@@ -27,6 +27,7 @@ SPEC.loader.exec_module(CHECK)
 
 @pytest.fixture
 def docs_tree(tmp_path):
+    (tmp_path / "pyproject.toml").write_bytes(b'[project]\nversion = "0.8.3"\n')
     contents = {
         THEME_LICENSE: (
             ROOT / "src/scitex_dataset/_sphinx_html" / THEME_LICENSE
@@ -46,6 +47,17 @@ def docs_tree(tmp_path):
     dist = tmp_path / "dist"
     dist.mkdir()
     return tmp_path, dist, contents
+
+
+def test_previous_release_with_matching_pages_is_refused(docs_tree):
+    # Arrange
+    root, dist, contents = docs_tree
+    _archives(dist, contents, contents)
+    (root / "pyproject.toml").write_bytes(b'[project]\nversion = "0.8.4"\n')
+    # Act
+    error = _rejection(root, dist)
+    # Assert
+    assert error == "Distribution version 0.8.3 differs from pyproject.toml 0.8.4"
 
 
 def _metadata(version):

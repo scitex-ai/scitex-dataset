@@ -6,11 +6,17 @@ import hashlib
 import json
 import pathlib
 import posixpath
+import sys
 import tarfile
 import zipfile
 from email.parser import BytesHeaderParser
 from html.parser import HTMLParser
 from urllib.parse import unquote, urlsplit
+
+if sys.version_info >= (3, 11):
+    import tomllib
+else:
+    import tomli as tomllib
 
 MARKERS = {".gitignore", ".buildinfo", ".nojekyll"}
 # Exact LICENSE shipped by sphinx-rtd-theme 3.1.1, including its copyright.
@@ -123,6 +129,12 @@ def check(source_root, distribution_root):
         or wheels[0].name != f"{release}-py3-none-any.whl"
     ):
         raise ValueError("Distribution filenames do not match")
+    with (pathlib.Path(source_root) / "pyproject.toml").open("rb") as project:
+        declared = tomllib.load(project)["project"]["version"]
+    if version != declared:
+        raise ValueError(
+            f"Distribution version {version} differs from pyproject.toml {declared}"
+        )
     _check_pages(
         {
             name: data

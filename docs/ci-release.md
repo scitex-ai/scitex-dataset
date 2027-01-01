@@ -23,12 +23,17 @@ For a build made with `python -m build --outdir "$RUNNER_TEMP/dist"`, use
 `python docs/check_documentation_artifacts.py --dist-dir "$RUNNER_TEMP/dist"`
 in the same checkout. Only the selected directory is checked.
 The command checks that the wheel and source archive agree on the package
-name and version in their filenames and internal metadata. It compares public
+name and version in their filenames and internal metadata. It also checks
+the version against the checkout's `pyproject.toml` so an old pair of archives
+cannot pass alongside an outdated manual. The command compares public
 documentation and skill pages byte for byte with the checkout. It also checks
 local HTML links, images and heading IDs without contacting external sites.
 Each HTML title must show the distribution version. The integration test
 compares the same titles with the version in `pyproject.toml`.
 The release workflow checks the tag. Run this local command separately.
+
+Python 3.11 and newer use the standard library. Python 3.10 needs
+`tomli` from the docs extra.
 
 Hatch reads the first root VCS ignore file. Nested Git ignore exceptions keep
 inputs tracked but are not sufficient for Hatch selection. The narrow
