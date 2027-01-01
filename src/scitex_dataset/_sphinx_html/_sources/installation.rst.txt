@@ -23,30 +23,35 @@ Clone and install in development mode:
 
 .. code-block:: bash
 
-    git clone https://github.com/ywatanabe1989/scitex-dataset.git
+    git clone https://github.com/scitex-ai/scitex-dataset.git
     cd scitex-dataset
     pip install -e ".[dev]"
 
 Optional Dependencies
 ---------------------
 
-Install with all optional features:
+Choose the features you need. The ``all`` extra includes development
+and documentation tools as well as the server and client integrations.
 
 .. code-block:: bash
 
-    pip install scitex-dataset[all]
+    # MCP server
+    pip install "scitex-dataset[mcp]"
 
-MCP server support:
+    # Hugging Face Hub
+    pip install "scitex-dataset[huggingface]"
 
-.. code-block:: bash
+    # Django app
+    pip install "scitex-dataset[server]"
 
-    pip install scitex-dataset[mcp]
+    # Build the manual
+    pip install "scitex-dataset[docs]"
 
-HuggingFace Hub support:
+    # Tests and linting
+    pip install "scitex-dataset[dev]"
 
-.. code-block:: bash
-
-    pip install scitex-dataset[huggingface]
+    # All of the above
+    pip install "scitex-dataset[all]"
 
 Verification
 ------------

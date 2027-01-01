@@ -15,7 +15,7 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=29ae757a"></script>
+      <script src="_static/documentation_options.js?v=8dd6f163"></script>
       <script src="_static/doctools.js?v=9bcbadda"></script>
       <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -98,6 +98,7 @@
 <li class="toctree-l3"><a class="reference internal" href="#openneuro-bids-neuroimaging">OpenNeuro — BIDS neuroimaging</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#dandi-archive-nwb-neurophysiology">DANDI Archive — NWB neurophysiology</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#physionet-physiological-waveforms">PhysioNet — physiological waveforms</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#gin-g-node-research-repositories">GIN — G-Node research repositories</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#zenodo-general-scientific-data-cern">Zenodo — general scientific data (CERN)</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#figshare-research-data-sharing">Figshare — research data sharing</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#openml-ml-datasets-and-benchmarks">OpenML — ML datasets and benchmarks</a></li>
@@ -111,7 +112,8 @@
 <li class="toctree-l3"><a class="reference internal" href="#huggingface-hub">HuggingFace Hub</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="#local-database">Local Database</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#science-benchmarks-and-reference-files">Science benchmarks and reference files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#shared-dataset-index">Shared dataset index</a></li>
 </ul>
 </li>
 </ul>
@@ -329,9 +331,9 @@
              
   <section id="data-sources">
 <h1>Data Sources<a class="headerlink" href="#data-sources" title="Link to this heading"></a></h1>
-<p>scitex-dataset supports <strong>10 catalog sources</strong> (enumerable, indexable
-into the shared full-text dataset index) plus <strong>HuggingFace Hub</strong>
-(on-demand fetch by repo_id; not indexed by default).</p>
+<p>The shared search index covers <strong>11 catalog sources</strong> by default.
+Use <strong>HuggingFace Hub</strong> on demand to fetch a repository by ID.
+See <a class="reference internal" href="#benchmarks-and-references"><span class="std std-ref">Science benchmarks and reference files</span></a> for the other four registered sources.</p>
 <p>Every catalog source exposes the same two callables —
 <code class="docutils literal notranslate"><span class="pre">fetch_all_datasets()</span></code> and <code class="docutils literal notranslate"><span class="pre">format_dataset(ds)</span></code> — so they plug
 uniformly into <code class="docutils literal notranslate"><span class="pre">scitex_dataset.database.build()</span></code> and
@@ -369,6 +371,17 @@ re-exports each as <code class="docutils literal notranslate"><span class="pre">
 </div>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">scitex_dataset</span><span class="w"> </span><span class="kn">import</span> <span class="n">physionet_fetch</span>
 <span class="n">records</span> <span class="o">=</span> <span class="n">physionet_fetch</span><span class="p">()</span>
+</pre></div>
+</div>
+</section>
+<section id="gin-g-node-research-repositories">
+<h3>GIN — G-Node research repositories<a class="headerlink" href="#gin-g-node-research-repositories" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://gin.g-node.org">GIN</a> hosts neuroscience data and analysis code.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>scitex-dataset<span class="w"> </span>neuroscience<span class="w"> </span>gin<span class="w"> </span>fetch<span class="w"> </span>-n<span class="w"> </span><span class="m">50</span>
+</pre></div>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">scitex_dataset</span><span class="w"> </span><span class="kn">import</span> <span class="n">gin_fetch</span>
+<span class="n">records</span> <span class="o">=</span> <span class="n">gin_fetch</span><span class="p">(</span><span class="n">max_datasets</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
 </pre></div>
 </div>
 </section>
@@ -433,16 +446,15 @@ re-exports each as <code class="docutils literal notranslate"><span class="pre">
 <p><a class="reference external" href="https://huggingface.co">HuggingFace Hub</a> has no bounded catalog, so
 the standard <code class="docutils literal notranslate"><span class="pre">fetch_all_datasets()</span></code> adapter calls
 <code class="docutils literal notranslate"><span class="pre">search_hub(query=&quot;&quot;,</span> <span class="pre">limit=1000)</span></code>. Three workflows:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">scitex_dataset</span><span class="w"> </span><span class="kn">import</span> <span class="n">hf_search</span><span class="p">,</span> <span class="n">hf_info</span><span class="p">,</span> <span class="n">hf_fetch</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">scitex_dataset</span><span class="w"> </span><span class="kn">import</span> <span class="n">huggingface_search</span><span class="p">,</span> <span class="n">huggingface_info</span>
 
 <span class="c1"># 1) Search the live catalog.</span>
-<span class="n">results</span> <span class="o">=</span> <span class="n">hf_search</span><span class="p">(</span><span class="s2">"biology"</span><span class="p">,</span> <span class="n">limit</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
+<span class="n">results</span> <span class="o">=</span> <span class="n">huggingface_search</span><span class="p">(</span><span class="s2">"biology"</span><span class="p">,</span> <span class="n">limit</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
 
 <span class="c1"># 2) Inspect a specific repo.</span>
-<span class="n">info</span> <span class="o">=</span> <span class="n">hf_info</span><span class="p">(</span><span class="s2">"Anthropic/BioMysteryBench-full"</span><span class="p">)</span>
+<span class="n">info</span> <span class="o">=</span> <span class="n">huggingface_info</span><span class="p">(</span><span class="s2">"Anthropic/BioMysteryBench-full"</span><span class="p">)</span>
 
-<span class="c1"># 3) Snapshot-download (gated repos auto-resolve HF_TOKEN /</span>
-<span class="c1">#    HF_TOKEN_PATH / ~/.bash.d/secrets/access_tokens/huggingface.txt).</span>
+<span class="c1"># 3) Download a snapshot of a repository you can access.</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_dataset.general.huggingface</span><span class="w"> </span><span class="kn">import</span> <span class="n">fetch_dataset</span>
 <span class="n">path</span> <span class="o">=</span> <span class="n">fetch_dataset</span><span class="p">(</span>
     <span class="s2">"Anthropic/BioMysteryBench-full"</span><span class="p">,</span>
@@ -450,23 +462,45 @@ the standard <code class="docutils literal notranslate"><span class="pre">fetch_
 <span class="p">)</span>
 </pre></div>
 </div>
-<p>CLI mirror:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">scitex</span><span class="o">-</span><span class="n">dataset</span> <span class="n">general</span> <span class="n">huggingface</span> <span class="p">(</span><span class="n">fetch</span> <span class="o">|</span> <span class="n">search</span> <span class="o">|</span> <span class="n">info</span> <span class="o">|</span> <span class="n">download</span><span class="o">-</span><span class="n">file</span><span class="p">)</span>
+<p>To see the available commands without fetching data:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>scitex-dataset<span class="w"> </span>general<span class="w"> </span>huggingface<span class="w"> </span>--help
 </pre></div>
 </div>
-<p>To opt HuggingFace into the local index explicitly (capped at 1000 items):</p>
+<p>To index up to 1,000 HuggingFace records in the shared store, run</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">scitex_dataset</span><span class="w"> </span><span class="kn">import</span> <span class="n">db_build</span>
 <span class="n">db_build</span><span class="p">(</span><span class="n">sources</span><span class="o">=</span><span class="p">[</span><span class="s2">"huggingface"</span><span class="p">])</span>
 </pre></div>
 </div>
 </section>
 </section>
-<section id="local-database">
-<h2>Local Database<a class="headerlink" href="#local-database" title="Link to this heading"></a></h2>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">scitex_dataset</span><span class="w"> </span><span class="kn">import</span> <span class="n">db_build</span><span class="p">,</span> <span class="n">db_search</span><span class="p">,</span> <span class="n">db_stats</span>
-<span class="n">db_build</span><span class="p">()</span>                    <span class="c1"># Build / refresh (catalog sources only)</span>
-<span class="n">results</span> <span class="o">=</span> <span class="n">db_search</span><span class="p">(</span><span class="s2">"EEG"</span><span class="p">)</span>    <span class="c1"># Offline FTS5 search</span>
-<span class="n">db_stats</span><span class="p">()</span>                    <span class="c1"># Per-source counts, size, last-build time</span>
+<section id="science-benchmarks-and-reference-files">
+<span id="benchmarks-and-references"></span><h2>Science benchmarks and reference files<a class="headerlink" href="#science-benchmarks-and-reference-files" title="Link to this heading"></a></h2>
+<p>These sources are outside the default search index.</p>
+<ul class="simple">
+<li><p><strong>CORE-Bench</strong> tests whether a published analysis can be reproduced.</p></li>
+<li><p><strong>BixBench</strong> contains bioinformatics analysis tasks.</p></li>
+<li><p><strong>BioMysteryBench</strong> contains biological research questions.
+Access to the full collection requires approval.</p></li>
+</ul>
+<p>Inspect each workflow without downloading data. When preparing a task,
+keep reference answers and grading files out of the solver’s inputs.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>scitex-dataset<span class="w"> </span>ai-for-science<span class="w"> </span>corebench<span class="w"> </span>--help
+scitex-dataset<span class="w"> </span>ai-for-science<span class="w"> </span>bixbench<span class="w"> </span>--help
+scitex-dataset<span class="w"> </span>ai-for-science<span class="w"> </span>biomysterybench<span class="w"> </span>--help
+</pre></div>
+</div>
+<p><strong>Reference files</strong> such as MNIST have a recorded checksum, license and
+citation. List the available files before choosing one.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>scitex-dataset<span class="w"> </span>general<span class="w"> </span>reference<span class="w"> </span>list
+</pre></div>
+</div>
+</section>
+<section id="shared-dataset-index">
+<span id="local-database"></span><h2>Shared dataset index<a class="headerlink" href="#shared-dataset-index" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">scitex_dataset</span><span class="w"> </span><span class="kn">import</span> <span class="n">db_build</span><span class="p">,</span> <span class="n">db_search</span><span class="p">,</span> <span class="n">db_show_stats</span>
+<span class="n">db_build</span><span class="p">()</span>                    <span class="c1"># Refresh the default catalog sources</span>
+<span class="n">results</span> <span class="o">=</span> <span class="n">db_search</span><span class="p">(</span><span class="s2">"EEG"</span><span class="p">)</span>    <span class="c1"># Search the shared index</span>
+<span class="n">stats</span> <span class="o">=</span> <span class="n">db_show_stats</span><span class="p">()</span>       <span class="c1"># Counts by source and last build time</span>
 </pre></div>
 </div>
 </section>

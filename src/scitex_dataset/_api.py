@@ -157,7 +157,7 @@ def download_dataset(
         raise NotImplementedError(
             f"download_dataset: source {src!r} is catalog-only today; "
             f"a download adapter has not yet been wired up. "
-            f"Track at https://github.com/ywatanabe1989/scitex-dataset/issues"
+            "Track at https://github.com/scitex-ai/scitex-dataset/issues"
         )
     raise ValueError(
         f"download_dataset: unknown source {source!r}. "

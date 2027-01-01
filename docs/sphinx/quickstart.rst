@@ -1,8 +1,8 @@
 Quickstart
 ==========
 
-This guide gets you to a first dataset fetch in under a minute, then
-shows the local index and the HuggingFace flow.
+Fetch dataset records, filter them in memory, and search the shared
+index or Hugging Face Hub.
 
 Install
 -------
@@ -17,14 +17,16 @@ Install
 Python API
 ----------
 
-The package exposes per-source ``<src>_fetch`` aliases plus a unified
-``filter_results`` helper. Every alias has a matching MCP tool of the
-same name (under the ``dataset`` namespace).
+Use a source's ``<src>_fetch`` function to retrieve records and
+``filter_results`` to narrow the results. For available MCP tools,
+run ``scitex-dataset mcp list-tools -v``.
+
+There are 16 registered sources, 11 indexed by default.
 
 .. code-block:: python
 
     from scitex_dataset import (
-        openneuro_fetch, dandi_fetch, huggingface_search,
+        openneuro_fetch, huggingface_search,
         filter_results, format_dataset, list_sources,
         db_build, db_search,
     )
@@ -46,7 +48,7 @@ same name (under the ``dataset`` namespace).
     db_search("Alzheimer EEG")
 
     # 5) Inspect the supported sources.
-    list_sources()["count"]   # 11
+    list_sources()["count"]
 
 CLI
 ---
@@ -64,7 +66,7 @@ The CLI uses the SciTeX 3-level grammar
     scitex-dataset general huggingface fetch Anthropic/BioMysteryBench-full
     scitex-dataset general huggingface search "biology" -n 10 --json
 
-    # Local index
+    # Shared index
     scitex-dataset db build
     scitex-dataset db search "Alzheimer EEG"
     scitex-dataset db show-stats

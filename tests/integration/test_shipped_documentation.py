@@ -1,5 +1,6 @@
 """Check documentation identity in a genuinely uninstalled interpreter."""
 
+import ast
 import asyncio
 import json
 import os
@@ -13,6 +14,70 @@ import tomllib
 
 ROOT = Path(__file__).resolve().parents[2]
 GUIDES = ROOT / "src/scitex_dataset/_skills/scitex-dataset"
+MANUAL = ROOT / "src/scitex_dataset/_sphinx_html"
+
+
+@pytest.mark.parametrize(
+    "guide",
+    [GUIDES / "01_installation.md", MANUAL / "_sources/installation.rst.txt"],
+)
+def test_installation_guides_clone_package_repository(guide):
+    # Arrange
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
+    # Act
+    urls = re.findall(r"git clone (\S+)", guide.read_text(encoding="utf-8"))
+    # Assert
+    assert urls == [project["urls"]["Repository"]]
+
+
+def test_quickstart_distinguishes_registered_and_indexed_sources():
+    # Arrange
+    from scitex_dataset import list_sources
+    from scitex_dataset._sources import CATALOG_SOURCES
+
+    guide = (MANUAL / "_sources/quickstart.rst.txt").read_text(encoding="utf-8")
+    # Act
+    counts = re.findall(r"(\d+) registered sources, (\d+) indexed by default", guide)
+    # Assert
+    assert counts == [(str(list_sources()["count"]), str(len(CATALOG_SOURCES)))]
+
+
+def test_source_guide_imports_public_functions():
+    # Arrange
+    import scitex_dataset
+
+    guide = (MANUAL / "_sources/sources.rst.txt").read_text(encoding="utf-8")
+    imports = re.findall(r"^    from scitex_dataset import .*", guide, re.MULTILINE)
+    # Act
+    names = [
+        item.name for line in imports for item in ast.parse(line.strip()).body[0].names
+    ]
+    # Assert
+    assert names and set(names) <= set(dir(scitex_dataset))
+
+
+def test_source_guide_covers_all_registered_sources():
+    # Arrange
+    from scitex_dataset._sources import ALL_SOURCES, DOMAIN_OF
+
+    guide = (MANUAL / "_sources/sources.rst.txt").read_text(encoding="utf-8")
+    # Act
+    commands = set(re.findall(r"^    scitex-dataset ([\w-]+) ([\w-]+) ", guide, re.M))
+    # Assert
+    assert commands == {(DOMAIN_OF[name], name) for name in ALL_SOURCES}
+
+
+def test_source_guide_shows_every_catalog_command():
+    # Arrange
+    from scitex_dataset._sources import CATALOG_SOURCES, SOURCE_INFO
+
+    guide = (MANUAL / "_sources/sources.rst.txt").read_text(encoding="utf-8")
+    # Act
+    commands = re.findall(r"scitex-dataset ([\w-]+) (\w+) fetch\b", guide)
+    # Assert
+    assert sorted(commands) == sorted(
+        (SOURCE_INFO[name]["domain"], name) for name in CATALOG_SOURCES
+    )
 
 
 async def _server_tool_names():
@@ -157,6 +222,20 @@ def test_documentation_import_root_is_independent_of_cwd(isolated_configuration)
     observed = isolated_configuration["root"]
     # Assert
     assert observed == expected
+
+
+def test_all_manual_titles_match_project_version():
+    # Arrange
+    version = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["version"]
+    pages = list(MANUAL.rglob("*.html"))
+    # Act
+    stale = [
+        page.relative_to(MANUAL)
+        for page in pages
+        if f"v{version}</title>" not in page.read_text(encoding="utf-8")
+    ]
+    # Assert
+    assert pages and not stale, stale
 
 
 def test_shipped_documentation_identifies_its_source_version():

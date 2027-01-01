@@ -15,7 +15,7 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=29ae757a"></script>
+      <script src="_static/documentation_options.js?v=8dd6f163"></script>
       <script src="_static/doctools.js?v=9bcbadda"></script>
       <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -97,6 +97,7 @@
 <li class="toctree-l3"><a class="reference internal" href="sources.html#openneuro-bids-neuroimaging">OpenNeuro — BIDS neuroimaging</a></li>
 <li class="toctree-l3"><a class="reference internal" href="sources.html#dandi-archive-nwb-neurophysiology">DANDI Archive — NWB neurophysiology</a></li>
 <li class="toctree-l3"><a class="reference internal" href="sources.html#physionet-physiological-waveforms">PhysioNet — physiological waveforms</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sources.html#gin-g-node-research-repositories">GIN — G-Node research repositories</a></li>
 <li class="toctree-l3"><a class="reference internal" href="sources.html#zenodo-general-scientific-data-cern">Zenodo — general scientific data (CERN)</a></li>
 <li class="toctree-l3"><a class="reference internal" href="sources.html#figshare-research-data-sharing">Figshare — research data sharing</a></li>
 <li class="toctree-l3"><a class="reference internal" href="sources.html#openml-ml-datasets-and-benchmarks">OpenML — ML datasets and benchmarks</a></li>
@@ -110,7 +111,8 @@
 <li class="toctree-l3"><a class="reference internal" href="sources.html#huggingface-hub">HuggingFace Hub</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="sources.html#local-database">Local Database</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sources.html#science-benchmarks-and-reference-files">Science benchmarks and reference files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sources.html#shared-dataset-index">Shared dataset index</a></li>
 </ul>
 </li>
 </ul>
@@ -328,7 +330,9 @@
              
   <section id="scitex-dataset-multi-domain-scientific-dataset-fetcher">
 <h1>scitex-dataset - Multi-domain Scientific Dataset Fetcher<a class="headerlink" href="#scitex-dataset-multi-domain-scientific-dataset-fetcher" title="Link to this heading"></a></h1>
-<p><strong>scitex-dataset</strong> is a unified Python interface for discovering and fetching scientific datasets across <strong>11 repositories</strong> — neuroscience (OpenNeuro, DANDI, PhysioNet), general science (Zenodo, Figshare, OpenML, HuggingFace Hub), biology (GEO), pharmacology (MoleculeNet, ChEMBL), and medical (ClinicalTrials.gov).</p>
+<p><strong>scitex-dataset</strong> provides Python and command-line access to <strong>11 catalog sources</strong>
+plus Hugging Face Hub, three science benchmarks and a reference file
+registry. See <a class="reference internal" href="sources.html"><span class="doc">Data Sources</span></a> for examples.</p>
 <div class="toctree-wrapper compound">
 <p class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
 <ul>
@@ -362,7 +366,8 @@
 <li class="toctree-l1"><a class="reference internal" href="sources.html">Data Sources</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="sources.html#catalog-sources">Catalog sources</a></li>
 <li class="toctree-l2"><a class="reference internal" href="sources.html#on-demand-source">On-demand source</a></li>
-<li class="toctree-l2"><a class="reference internal" href="sources.html#local-database">Local Database</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sources.html#science-benchmarks-and-reference-files">Science benchmarks and reference files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sources.html#shared-dataset-index">Shared dataset index</a></li>
 </ul>
 </li>
 </ul>
@@ -428,7 +433,7 @@
 <section id="key-features">
 <h2>Key Features<a class="headerlink" href="#key-features" title="Link to this heading"></a></h2>
 <ul class="simple">
-<li><p><strong>Unified Interface</strong>: Single API across 10 catalog sources + HuggingFace Hub (on-demand)</p></li>
+<li><p><strong>Unified Interface</strong>: Search catalog records and fetch files from HuggingFace Hub</p></li>
 <li><p><strong>Multi-domain</strong>: Neuroscience, biology, pharmacology, medical, and general science</p></li>
 <li><p><strong>Full-text Dataset Index</strong>: Build a searchable catalogue in the shared SciTeX store via <code class="docutils literal notranslate"><span class="pre">db_build()</span></code></p></li>
 <li><p><strong>CLI &amp; Python API</strong>: Use from command line or import as a library</p></li>
@@ -437,22 +442,40 @@
 </section>
 <section id="supported-sources">
 <h2>Supported Sources<a class="headerlink" href="#supported-sources" title="Link to this heading"></a></h2>
-<p><em>Neuroscience</em>
-- <strong>OpenNeuro</strong>: BIDS-formatted neuroimaging (MRI, EEG, MEG, iEEG, PET)
-- <strong>DANDI Archive</strong>: NWB-formatted neurophysiology data
-- <strong>PhysioNet</strong>: Physiological signal databases (ECG, EEG, waveforms)</p>
-<p><em>General Science</em>
-- <strong>Zenodo</strong>: General scientific data repository (CERN)
-- <strong>Figshare</strong>: Research data sharing platform
-- <strong>OpenML</strong>: Machine learning datasets and benchmarks
-- <strong>HuggingFace Hub</strong>: ML datasets and models (on-demand)</p>
-<p><em>Biology</em>
-- <strong>GEO</strong>: Gene Expression Omnibus (NCBI) — transcriptomics, microarray</p>
-<p><em>Pharmacology</em>
-- <strong>MoleculeNet</strong>: Molecular ML benchmark suite
-- <strong>ChEMBL</strong>: Bioactivity database (EBI) — IC50/Ki/EC50 assays</p>
-<p><em>Medical</em>
-- <strong>ClinicalTrials.gov</strong>: NIH clinical study registry</p>
+<p><em>Neuroscience</em></p>
+<ul class="simple">
+<li><p><strong>OpenNeuro</strong>: BIDS-formatted neuroimaging (MRI, EEG, MEG, iEEG, PET)</p></li>
+<li><p><strong>DANDI Archive</strong>: NWB-formatted neurophysiology data</p></li>
+<li><p><strong>PhysioNet</strong>: Physiological signal databases (ECG, EEG, waveforms)</p></li>
+<li><p><strong>GIN</strong>: G-Node repositories for neuroscience data</p></li>
+</ul>
+<p><em>General Science</em></p>
+<ul class="simple">
+<li><p><strong>Zenodo</strong>: General scientific data repository (CERN)</p></li>
+<li><p><strong>Figshare</strong>: Research data sharing platform</p></li>
+<li><p><strong>OpenML</strong>: Machine learning datasets and benchmarks</p></li>
+<li><p><strong>HuggingFace Hub</strong>: ML datasets and models (on-demand)</p></li>
+</ul>
+<p><em>Biology</em></p>
+<ul class="simple">
+<li><p><strong>GEO</strong>: Gene Expression Omnibus (NCBI) — transcriptomics, microarray</p></li>
+</ul>
+<p><em>Pharmacology</em></p>
+<ul class="simple">
+<li><p><strong>MoleculeNet</strong>: Molecular ML benchmark suite</p></li>
+<li><p><strong>ChEMBL</strong>: Bioactivity database (EBI) — IC50/Ki/EC50 assays</p></li>
+</ul>
+<p><em>Medical</em></p>
+<ul class="simple">
+<li><p><strong>ClinicalTrials.gov</strong>: NIH clinical study registry</p></li>
+</ul>
+<p><em>Science benchmarks and reference files</em></p>
+<ul class="simple">
+<li><p><strong>CORE-Bench</strong> checks whether published computational results can be reproduced.</p></li>
+<li><p><strong>BixBench</strong> provides bioinformatics analysis tasks.</p></li>
+<li><p><strong>BioMysteryBench</strong> asks research questions about biological data.</p></li>
+<li><p><strong>Reference files</strong> include MNIST with a checksum, license and citation.</p></li>
+</ul>
 </section>
 <section id="quick-example">
 <h2>Quick Example<a class="headerlink" href="#quick-example" title="Link to this heading"></a></h2>
@@ -479,7 +502,7 @@ scitex-dataset<span class="w"> </span>neuroscience<span class="w"> </span>openne
 <span class="c1"># Search for datasets</span>
 scitex-dataset<span class="w"> </span>general<span class="w"> </span>huggingface<span class="w"> </span>search<span class="w"> </span><span class="s2">"biology"</span><span class="w"> </span>-n<span class="w"> </span><span class="m">20</span>
 
-<span class="c1"># Build/search the local database</span>
+<span class="c1"># Build and search the shared dataset index</span>
 scitex-dataset<span class="w"> </span>db<span class="w"> </span>build
 scitex-dataset<span class="w"> </span>db<span class="w"> </span>search<span class="w"> </span><span class="s2">"Alzheimer EEG"</span>
 

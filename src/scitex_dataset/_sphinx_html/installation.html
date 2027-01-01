@@ -15,7 +15,7 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=29ae757a"></script>
+      <script src="_static/documentation_options.js?v=8dd6f163"></script>
       <script src="_static/doctools.js?v=9bcbadda"></script>
       <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -98,6 +98,7 @@
 <li class="toctree-l3"><a class="reference internal" href="sources.html#openneuro-bids-neuroimaging">OpenNeuro — BIDS neuroimaging</a></li>
 <li class="toctree-l3"><a class="reference internal" href="sources.html#dandi-archive-nwb-neurophysiology">DANDI Archive — NWB neurophysiology</a></li>
 <li class="toctree-l3"><a class="reference internal" href="sources.html#physionet-physiological-waveforms">PhysioNet — physiological waveforms</a></li>
+<li class="toctree-l3"><a class="reference internal" href="sources.html#gin-g-node-research-repositories">GIN — G-Node research repositories</a></li>
 <li class="toctree-l3"><a class="reference internal" href="sources.html#zenodo-general-scientific-data-cern">Zenodo — general scientific data (CERN)</a></li>
 <li class="toctree-l3"><a class="reference internal" href="sources.html#figshare-research-data-sharing">Figshare — research data sharing</a></li>
 <li class="toctree-l3"><a class="reference internal" href="sources.html#openml-ml-datasets-and-benchmarks">OpenML — ML datasets and benchmarks</a></li>
@@ -111,7 +112,8 @@
 <li class="toctree-l3"><a class="reference internal" href="sources.html#huggingface-hub">HuggingFace Hub</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="sources.html#local-database">Local Database</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sources.html#science-benchmarks-and-reference-files">Science benchmarks and reference files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sources.html#shared-dataset-index">Shared dataset index</a></li>
 </ul>
 </li>
 </ul>
@@ -346,7 +348,7 @@
 <section id="development-installation">
 <h2>Development Installation<a class="headerlink" href="#development-installation" title="Link to this heading"></a></h2>
 <p>Clone and install in development mode:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/ywatanabe1989/scitex-dataset.git
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/scitex-ai/scitex-dataset.git
 <span class="nb">cd</span><span class="w"> </span>scitex-dataset
 pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">".[dev]"</span>
 </pre></div>
@@ -354,16 +356,25 @@ pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </s
 </section>
 <section id="optional-dependencies">
 <h2>Optional Dependencies<a class="headerlink" href="#optional-dependencies" title="Link to this heading"></a></h2>
-<p>Install with all optional features:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>scitex-dataset<span class="o">[</span>all<span class="o">]</span>
-</pre></div>
-</div>
-<p>MCP server support:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>scitex-dataset<span class="o">[</span>mcp<span class="o">]</span>
-</pre></div>
-</div>
-<p>HuggingFace Hub support:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>scitex-dataset<span class="o">[</span>huggingface<span class="o">]</span>
+<p>Choose the features you need. The <code class="docutils literal notranslate"><span class="pre">all</span></code> extra includes development
+and documentation tools as well as the server and client integrations.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># MCP server</span>
+pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"scitex-dataset[mcp]"</span>
+
+<span class="c1"># Hugging Face Hub</span>
+pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"scitex-dataset[huggingface]"</span>
+
+<span class="c1"># Django app</span>
+pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"scitex-dataset[server]"</span>
+
+<span class="c1"># Build the manual</span>
+pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"scitex-dataset[docs]"</span>
+
+<span class="c1"># Tests and linting</span>
+pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"scitex-dataset[dev]"</span>
+
+<span class="c1"># All of the above</span>
+pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"scitex-dataset[all]"</span>
 </pre></div>
 </div>
 </section>

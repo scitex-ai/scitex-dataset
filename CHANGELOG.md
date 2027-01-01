@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Cover all registered sources in the manual and distinguish the 11 default
+  catalog sources from on-demand access, benchmarks and reference files.
+- Correct Python examples, installation instructions and repository links.
+
 ## [0.18.3] - 2027-01-01
 
 - Update the README badges and link directly to the CLI and MCP command references.
