@@ -141,9 +141,8 @@ The index lives in a shared PostgreSQL store. Check the destination with
 `scitex_dataset.database.store_description()` before connecting.
 `SCITEX_STORE_DSN` selects the store. Both `db_search()` and `db_show_stats()`
 can create missing index tables on the first connection.
-If `db_show_stats()["exists"]` is
-false, the index has no records. The result still includes `store` and
-`message`, but no counts or build time.
+If `db_show_stats()["exists"]` is false, the index has no records. The result
+still includes `store` and `message`, but no counts or build time.
 
 Query words are stemmed and English stopwords are dropped, which the
 previous tokeniser did neither of: `studies` now finds a dataset that says
