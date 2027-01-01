@@ -272,21 +272,21 @@ scitex-dataset mcp list-tools -v            # list MCP tools
 
 <br>
 
-AI agents can discover and query neuroscience datasets autonomously.
+Use these names with the standalone server. Run
+`scitex-dataset mcp list-tools -v` for all tools and parameters.
 
 | Tool | Description |
 |------|-------------|
-| `dataset_list_sources` | Enumerate the supported sources |
-| `dataset_filter_results` | Filter / rank fetched datasets in memory |
-| `dataset_<src>_fetch` | One per catalog source (10 total) |
-| `dataset_huggingface_fetch` / `_search` / `_info` / `_download_file` | HuggingFace family |
-| `dataset_fetch_file` / `dataset_fetch_reference` / `dataset_list_references` | sha256-verified file fetch with provenance |
-| `dataset_db_build` / `_search` / `_show_stats` | Full-text dataset index |
-| `dataset_skills_list` / `_get` | Bundled skill pages |
+| `list_sources` | List supported repositories |
+| `openneuro_fetch` | Fetch OpenNeuro metadata |
+| `filter_results` | Filter and rank records in memory |
+| `huggingface_search` | Search HuggingFace Hub |
+| `fetch_reference` | Fetch a reference file and verify its checksum |
+| `db_search` | Search the dataset index |
+| `db_show_stats` | Show index statistics |
+| `skills_get` | Read a bundled guide |
 
-<sub><b>Table 2.</b> MCP tools across catalog fetchers, HuggingFace,
-verified file fetch, the dataset index, and skill introspection. Every MCP tool has a matching
-public Python alias (e.g. ``scitex_dataset.openneuro_fetch``).</sub>
+<sub><b>Table 2.</b> Selected standalone MCP tools.</sub>
 
 ```bash
 scitex-dataset mcp start

@@ -1,5 +1,6 @@
 """Check documentation identity in a genuinely uninstalled interpreter."""
 
+import asyncio
 import json
 import os
 import re
@@ -12,6 +13,43 @@ import tomllib
 
 ROOT = Path(__file__).resolve().parents[2]
 GUIDES = ROOT / "src/scitex_dataset/_skills/scitex-dataset"
+
+
+async def _server_tool_names():
+    from fastmcp import Client
+
+    from scitex_dataset._mcp.server import mcp
+
+    async with Client(mcp) as client:
+        return {tool.name for tool in await client.list_tools()}
+
+
+def test_mcp_reference_matches_standalone_server():
+    # Arrange
+    reference = (GUIDES / "11_mcp-tools.md").read_text(encoding="utf-8")
+    names = re.findall(r"^\| `(\w+)` \|", reference, re.MULTILINE)
+    # Act
+    registered = asyncio.run(_server_tool_names())
+    # Assert
+    assert sorted(names) == sorted(registered)
+
+
+@pytest.mark.parametrize(
+    "page, heading",
+    [(ROOT / "README.md", "<strong>MCP Server"), (GUIDES / "SKILL.md", "## MCP Tools")],
+)
+def test_mcp_examples_use_registered_names(page, heading):
+    # Arrange
+    reference = (GUIDES / "11_mcp-tools.md").read_text(encoding="utf-8")
+    table = (
+        page.read_text(encoding="utf-8").split(heading, 1)[1].split("| Tool |", 1)[1]
+    )
+    pattern = r"^\| `(\w+)` \|"
+    # Act
+    examples = set(re.findall(pattern, table.split("\n\n", 1)[0], re.MULTILINE))
+    names = set(re.findall(pattern, reference, re.MULTILINE))
+    # Assert
+    assert examples and examples <= names
 
 
 def test_catalog_guides_cover_registered_sources():

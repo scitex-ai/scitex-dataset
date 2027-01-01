@@ -30,8 +30,8 @@ import scitex_dataset
 |---|---|
 | `search_datasets(records, **filters)` | Filter an in-memory list |
 | `sort_datasets(records, by=...)` | Sort by `downloads`, `date`, … |
-| `filter_results(records, **filters, sort_by=...)` | Search + sort + slice (matches the ``dataset_filter_results`` MCP tool) |
-| `list_sources()` | Dict of the supported sources (matches ``dataset_list_sources``) |
+| `filter_results(records, **filters, sort_by=...)` | Search + sort + slice (matches the ``filter_results`` MCP tool) |
+| `list_sources()` | Dict of the supported sources (matches ``list_sources``) |
 
 ### Per-source `<src>_fetch` aliases
 
@@ -77,7 +77,7 @@ Failure contract (OpenNeuro, PhysioNet, Zenodo, OpenML):
 For ``snapshot_download``-style fetch by repo_id, use
 ``scitex_dataset.general.huggingface.fetch_dataset``.
 
-### Fetch a known file with provenance (matches `dataset_fetch_file` / `dataset_fetch_reference` / `dataset_list_references`)
+### Fetch a known file with provenance (matches `fetch_file` / `fetch_reference` / `list_references`)
 
 | Symbol | Purpose |
 |---|---|
@@ -113,7 +113,7 @@ The registry lives in `scitex_dataset.general.reference.REFERENCES` (one
 dict per file). `download_dataset("reference", "mnist", dest)` routes there
 too.
 
-### Database (matches `dataset_db_*` MCP tools)
+### Database (matches `db_*` MCP tools)
 
 | Symbol | Purpose |
 |---|---|
@@ -170,7 +170,7 @@ db_search("Alzheimer EEG")
 ## See also
 
 - [14_data-sources.md](14_data-sources.md) — per-source endpoint details
-- [11_mcp-tools.md](11_mcp-tools.md) — MCP equivalents (1:1 with the aliases above)
+- [11_mcp-tools.md](11_mcp-tools.md) — standalone server tool names
 - [04_cli-reference.md](04_cli-reference.md) — CLI grammar
 
 ## Portable known-file manifests
