@@ -117,6 +117,8 @@ def check(source_root, distribution_root):
         for folder, label in BUNDLES.items()
         for name, content in _read_bundle(package / folder, label).items()
     }
+    if ("_skills/scitex-dataset", "SKILL.md") not in expected:
+        raise ValueError("Missing skill entry page: SKILL.md")
     if hashlib.sha256(expected.get(THEME_LICENSE, b"")).hexdigest() != THEME_SHA256:
         raise ValueError("Missing or changed Sphinx theme license")
     dist = pathlib.Path(distribution_root)
