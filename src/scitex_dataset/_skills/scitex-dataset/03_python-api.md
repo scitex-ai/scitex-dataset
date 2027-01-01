@@ -75,23 +75,18 @@ Failure contract (OpenNeuro, PhysioNet, Zenodo, OpenML):
 | `huggingface_download_file(repo_id, filename, local_dir)` | Return the path to one cached file |
 | `download_dataset("hf", repo_id, dest)` | Download a snapshot and return its directory |
 
-Use the returned path to read the files. The Hub stores each revision
-in its own directory under the cache you choose.
+Each revision has its own directory in the cache. Replace the example repository and file.
 
 ```python
 import scitex_dataset as sd
-
 snapshot = sd.download_dataset("hf", "demo/sample", "cache")
 print(snapshot / "data.csv")
 ```
 
-Replace `demo/sample` and `data.csv` with your repository and file.
-In 0.18.3 the shared download function searches the catalog. Use this call
-to download a snapshot in that version.
+In 0.18.3 the shared function searches the catalog. Download directly instead.
 
 ```python
 from scitex_dataset.general.huggingface import fetch_dataset
-
 snapshot = fetch_dataset("demo/sample", local_dir="cache")
 print(snapshot / "data.csv")
 ```
