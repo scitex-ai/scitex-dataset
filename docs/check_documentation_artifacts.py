@@ -80,6 +80,13 @@ def _check_metadata(data, version):
         raise ValueError("Distribution metadata does not match filename")
 
 
+def _check_session_records(names):
+    for name in names:
+        path = pathlib.PurePosixPath(name)
+        if "/.scitex/session/environments/" in f"/{path}/":
+            raise ValueError("Local session environment record in distribution")
+
+
 def check(source_root, distribution_root):
     package = pathlib.Path(source_root) / "src/scitex_dataset"
     expected = {
@@ -109,6 +116,7 @@ def check(source_root, distribution_root):
     ):
         raise ValueError("Distribution filenames do not match")
     with zipfile.ZipFile(wheels[0]) as wheel:
+        _check_session_records(wheel.namelist())
         if len(wheel.namelist()) != len(set(wheel.namelist())):
             raise ValueError("Duplicate wheel members are not admitted")
         metadata = f"{release}.dist-info/METADATA"
@@ -120,6 +128,7 @@ def check(source_root, distribution_root):
             if member not in wheel.namelist() or wheel.read(member) != content:
                 raise ValueError(f"Wheel {BUNDLES[folder]} missing or changed: {name}")
     with tarfile.open(archives[0]) as archive:
+        _check_session_records(archive.getnames())
         members = [member for member in archive.getmembers() if member.isfile()]
         names = [member.name for member in members]
         if len(names) != len(set(names)):
