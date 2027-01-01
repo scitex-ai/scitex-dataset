@@ -134,6 +134,22 @@ def test_mcp_examples_use_registered_names(page, heading):
     assert examples and examples <= names
 
 
+def test_quick_start_groups_sources_by_python_module():
+    # Arrange
+    from scitex_dataset._sources import SOURCE_INFO
+
+    guide = (GUIDES / "02_quick-start.md").read_text(encoding="utf-8")
+    expected = {}
+    for source in SOURCE_INFO.values():
+        module = source["domain"].replace("-", "_")
+        expected.setdefault(module, set()).add(source["name"])
+    # Act
+    rows = re.findall(r"^- `scitex_dataset\.(\w+)` — (.+)$", guide, re.MULTILINE)
+    actual = {module: set(names.split(", ")) for module, names in rows}
+    # Assert
+    assert actual == expected
+
+
 def test_catalog_guides_cover_registered_sources():
     # Arrange
     from scitex_dataset._sources import CATALOG_SOURCES
