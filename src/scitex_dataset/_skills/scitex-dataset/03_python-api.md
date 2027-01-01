@@ -137,9 +137,11 @@ too.
 | `db_search(query, ...)` | Search the index (words AND; `"phrases"`; `or`; `-not`) |
 | `db_show_stats()` | Index statistics — per-source counts, total, store, last build |
 
-The index lives in the shared SciTeX store, so there is no path argument
-and no path in the stats. `scitex_dataset.database.store_description()`
-reports which store was resolved; `SCITEX_STORE_DSN` repoints it.
+The index lives in a shared PostgreSQL store. Check the destination with
+`scitex_dataset.database.store_description()` before connecting.
+`SCITEX_STORE_DSN` selects the store. If `db_show_stats()["exists"]` is
+false, the index has no records. The result still includes `store` and
+`message`, but no counts or build time.
 
 Query words are stemmed and English stopwords are dropped, which the
 previous tokeniser did neither of: `studies` now finds a dataset that says
@@ -150,12 +152,12 @@ everything.
 
 | Submodule | Sources |
 |---|---|
-| `scitex_dataset.neuroscience` | OpenNeuro, DANDI, PhysioNet, GIN |
-| `scitex_dataset.general` | Zenodo, Figshare, OpenML, HuggingFace, reference files |
+| `scitex_dataset.neuroscience` | OpenNeuro, DANDI Archive, PhysioNet, GIN (G-Node Infrastructure) |
+| `scitex_dataset.general` | Zenodo, Figshare, OpenML, HuggingFace Hub, Reference files |
 | `scitex_dataset.biology` | GEO |
 | `scitex_dataset.pharmacology` | MoleculeNet, ChEMBL |
 | `scitex_dataset.medical` | ClinicalTrials.gov |
-| `scitex_dataset.database` | Dataset-index build + search |
+| `scitex_dataset.ai_for_science` | CORE-Bench, BixBench, BioMysteryBench |
 
 Catalog modules expose `fetch_all_datasets()` and `format_dataset(ds)`.
 
@@ -165,7 +167,7 @@ Catalog modules expose `fetch_all_datasets()` and `format_dataset(ds)`.
 from scitex_dataset import (
     format_dataset,
     openneuro_fetch, huggingface_search, filter_results, list_sources,
-    db_build, db_search,
+    db_show_stats, db_search,
 )
 
 # 1) Fetch OpenNeuro metadata.
@@ -177,9 +179,9 @@ top = filter_results(records, modality="mri", min_subjects=20, sort_by="download
 # 3) Search HF Hub directly.
 hf_hits = huggingface_search("biology", limit=20)
 
-# 4) Use a configured PostgreSQL store.
-db_build()
-db_search("Alzheimer EEG")
+# 4) Search the configured index without rebuilding it.
+if db_show_stats()["exists"]:
+    hits = db_search("Alzheimer EEG")
 ```
 
 ## See also

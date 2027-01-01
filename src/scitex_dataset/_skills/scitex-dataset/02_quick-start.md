@@ -29,10 +29,10 @@ for ds in db_search("EEG epilepsy", limit=5):
     print(ds["id"], ds["name"])
 ```
 
-`scitex_dataset.database` searches the shared PostgreSQL index. Check
-`scitex-dataset db show-stats` first. If you need to build the index,
-preview the destination with `scitex-dataset db build --dry-run`.
-`scitex-dataset db build` writes to that store.
+`scitex_dataset.database` searches the shared PostgreSQL index.
+Preview the destination with `scitex-dataset db build --dry-run` before
+connecting. Use `scitex-dataset db show-stats` to check the record count.
+If you need to populate the index, `scitex-dataset db build` writes to that store.
 
 ## CLI
 

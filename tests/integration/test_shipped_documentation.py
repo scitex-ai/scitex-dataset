@@ -134,17 +134,24 @@ def test_mcp_examples_use_registered_names(page, heading):
     assert examples and examples <= names
 
 
-def test_quick_start_groups_sources_by_python_module():
+@pytest.mark.parametrize(
+    "page, pattern",
+    [
+        ("02_quick-start.md", r"^- `scitex_dataset\.(\w+)` — (.+)$"),
+        ("03_python-api.md", r"^\| `scitex_dataset\.(\w+)` \| (.+) \|$"),
+    ],
+)
+def test_guides_group_sources_by_python_module(page, pattern):
     # Arrange
     from scitex_dataset._sources import SOURCE_INFO
 
-    guide = (GUIDES / "02_quick-start.md").read_text(encoding="utf-8")
+    guide = (GUIDES / page).read_text(encoding="utf-8")
     expected = {}
     for source in SOURCE_INFO.values():
         module = source["domain"].replace("-", "_")
         expected.setdefault(module, set()).add(source["name"])
     # Act
-    rows = re.findall(r"^- `scitex_dataset\.(\w+)` — (.+)$", guide, re.MULTILINE)
+    rows = re.findall(pattern, guide, re.MULTILINE)
     actual = {module: set(names.split(", ")) for module, names in rows}
     # Assert
     assert actual == expected
