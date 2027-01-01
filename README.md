@@ -303,23 +303,24 @@ scitex-dataset mcp start
 
 <br>
 
-Skills provide workflow-oriented guides that AI agents query to discover capabilities and usage patterns.
+Read the bundled guides offline. Use the full page ID, including its number.
 
 ```bash
 scitex-dataset skills list              # List available skill pages
 scitex-dataset skills get SKILL         # Show main skill page
+scitex-dataset skills get 04_cli-reference
 scitex-dev skills export --package scitex-dataset  # Export to Claude Code
 ```
 
-| Skill | Content |
+| Page ID | Content |
 |-------|---------|
-| `installation` | pip install + extras + verify |
-| `quick-start` | Search, fetch, sort across sources |
-| `python-api` | Top-level exports, domain submodules, examples |
-| `cli-reference` | CLI grammar, domains, flags, config precedence |
-| `mcp-tools` | MCP tools for AI agents |
-| `env-vars` | SCITEX_* environment variables |
-| `data-sources` | All supported repositories |
+| `01_installation` | Install the package, choose extras and verify the installation |
+| `02_quick-start` | Search, fetch and sort datasets |
+| `03_python-api` | Python functions, domain modules and examples |
+| `04_cli-reference` | Commands, options and configuration precedence |
+| `11_mcp-tools` | MCP tool names and descriptions |
+| `12_env-vars` | Environment variables |
+| `14_data-sources` | Repositories and examples by domain |
 
 </details>
 
