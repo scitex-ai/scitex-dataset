@@ -1,30 +1,47 @@
 /* The bundled manual uses system fonts. Keep the theme controls visible. */
 .wy-nav-top .fa-bars::before {
-    content: "Menu";
-    font: bold 16px system-ui, sans-serif;
-    padding: 12px 4px;
+  content: "Menu";
+  font:
+    bold 16px system-ui,
+    sans-serif;
+  padding: 12px 4px;
 }
 
 .wy-breadcrumbs .icon-home::before {
-    content: "Home";
-    font: inherit;
+  content: "Home";
+  font: inherit;
 }
 
 .wy-side-nav-search .icon-home::before {
-    content: none;
+  content: none;
 }
 
 .wy-menu-vertical li button.toctree-expand::before {
-    content: "+";
-    font: bold 16px system-ui, sans-serif;
+  content: "+";
+  font:
+    bold 16px system-ui,
+    sans-serif;
 }
 
 .wy-menu-vertical li.current > a button.toctree-expand::before,
 .wy-menu-vertical li.on a button.toctree-expand::before {
-    content: "−";
+  content: "−";
 }
 
 .rst-footer-buttons .fa-arrow-circle-left::before,
 .rst-footer-buttons .fa-arrow-circle-right::before {
-    content: none;
+  content: none;
+}
+
+/* Long Python names, defaults and paths must fit beside the navigation. */
+@media (max-width: 1024px) {
+  .rst-content dl.py {
+    overflow-wrap: anywhere;
+  }
+
+  .rst-content dt.sig,
+  .rst-content dt.sig .pre {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }
