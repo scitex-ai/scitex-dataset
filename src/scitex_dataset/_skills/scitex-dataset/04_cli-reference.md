@@ -82,7 +82,9 @@ The `_config.find_config_path(cli_path=...)` Python helper checks:
 Runtime files (snapshots, caches, logs) live under
 `<scope-root>/runtime/`. The dataset index does not: it lives in the shared
 SciTeX store selected by `SCITEX_STORE_DSN`. Use `db build --dry-run` to
-preview the destination without connecting. Both `db show-stats` and
+preview the destination and selected sources without connecting.
+Without `--dry-run`, the build writes without asking for confirmation.
+Both `db show-stats` and
 `db search` can create missing index tables on the first connection.
 `db show-stats --json` includes the store even when the index is empty.
 
