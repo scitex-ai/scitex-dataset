@@ -1,59 +1,30 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-"""Example 04: Demonstrate scitex-dataset MCP tools.
+"""Call two registered MCP tools locally with scitex-dataset[mcp].
 
-Calls the same tools that `scitex-dataset mcp start` exposes,
-directly as Python functions, and writes a sample payload to the
-@stx.session output directory.
-
-Usage:
-    python 04_mcp_server.py
+Run python examples/04_mcp_server.py. The sample needs no external service.
 """
 
-import json
-from pathlib import Path
+import asyncio
 
-import scitex as stx
+from fastmcp import Client
 
-from scitex_dataset._mcp.server import (
-    dataset_list_sources,
-    dataset_openneuro_fetch,
-)
+from scitex_dataset._mcp.server import mcp
 
 
-@stx.session
-def main(
-    CONFIG=stx.session.INJECTED,
-    logger=stx.session.INJECTED,
-):
-    """Exercise dataset_list_sources + dataset_openneuro_fetch MCP tools."""
-    OUT = Path(CONFIG.SDIR_OUT)
-
-    logger.info("=== MCP Tool: dataset_list_sources ===")
-    sources = dataset_list_sources()
-    for key, info in sources["sources"].items():
-        logger.info(f"  {key}: {info['description']} ({info['domain']})")
-    logger.info(f"  Total sources: {sources['count']}")
-
-    logger.info("=== MCP Tool: dataset_openneuro_fetch ===")
-    datasets = dataset_openneuro_fetch(max_datasets=5, batch_size=5)
-    logger.info(f"  Fetched {len(datasets)} datasets")
-    for ds in datasets:
-        logger.info(f"  {ds['id']}: {ds['name'][:60]}")
-
-    output_path = OUT / "mcp_demo_output.json"
-    with open(output_path, "w") as f:
-        json.dump({"sources": sources, "sample_datasets": datasets}, f, indent=2)
-    logger.info(f"Saved to {output_path}")
-
-    logger.info("=== Starting MCP Server ===")
-    logger.info("  CLI:    scitex-dataset mcp start")
-    logger.info("  Python: fastmcp run scitex_dataset._mcp.server:mcp")
-    logger.info("  Tools:  scitex-dataset mcp list-tools")
-    return 0
+async def main():
+    """List the sources and filter two example records in memory."""
+    records = [
+        {"name": "ds-001", "primary_modality": "mri", "n_subjects": 10},
+        {"name": "ds-002", "primary_modality": "eeg", "n_subjects": 5},
+    ]
+    async with Client(mcp) as client:
+        sources = await client.call_tool("list_sources", {})
+        print("Registered sources:", sources.data["count"])
+        result = await client.call_tool(
+            "filter_results", {"datasets": records, "modality": "mri"}
+        )
+        print("MRI datasets:", [record["name"] for record in result.data])
 
 
 if __name__ == "__main__":
-    main()
-
-# EOF
+    asyncio.run(main())

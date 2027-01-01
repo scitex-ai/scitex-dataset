@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+from scitex_dataset import FetchError
 from scitex_dataset.cache import _stage_snapshot
 from scitex_dataset.project._fetch import _link_into_project
 
@@ -113,3 +114,36 @@ def test_retry_restores_cache_and_keeps_project_edit(tmp_path):
         b"original",
         b"longer project edit",
     )
+
+
+@pytest.mark.parametrize("new_path", ["a", "a/x.csv/part", "replacement.csv"])
+def test_revision_replaces_complete_tree(tmp_path, new_path):
+    # Arrange
+    files = _stage_project(tmp_path, ["a", "retired"])
+    retry = tmp_path / "retry"
+    snapshot = retry / "snapshot"
+    target = snapshot / new_path
+    target.parent.mkdir(parents=True)
+    target.write_bytes(b"new")
+    # Act
+    _stage_snapshot(retry, snapshot, files, lambda *_: None)
+    current = {
+        p.relative_to(files).as_posix(): p.read_bytes()
+        for p in files.rglob("*")
+        if p.is_file()
+    }
+    # Assert
+    assert (current, (tmp_path / "project/retired/x.csv").read_bytes()) == (
+        {new_path: b"new"},
+        b"original",
+    )
+
+
+def test_empty_snapshot_is_rejected(tmp_path):
+    # Arrange
+    snapshot = tmp_path / "snapshot"
+    snapshot.mkdir()
+    # Act
+    # Assert
+    with pytest.raises(FetchError, match="empty"):
+        _stage_snapshot(tmp_path, snapshot, tmp_path / "files", lambda *_: None)

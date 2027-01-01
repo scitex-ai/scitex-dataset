@@ -7,7 +7,7 @@ tags: [scitex-dataset-project-datasets]
 One operation set, three surfaces — Python, REST (`/api/v1/dataset/`) and MCP
 (`dataset_<resource>_<verb>`):
 
-| Python (`stx.dataset.`) | REST | MCP tool |
+| Python (`sd.`) | REST | MCP tool |
 |---|---|---|
 | `datasets_list(q, repository=, domain=, modality=, license=, min_size_bytes=, max_size_bytes=)` | `GET datasets` | `dataset_datasets_list` |
 | `datasets_get(dataset)` | `GET datasets/{dataset_id}` | `dataset_datasets_get` |
@@ -18,12 +18,14 @@ One operation set, three surfaces — Python, REST (`/api/v1/dataset/`) and MCP
 | `jobs_get(project, job)` | `GET jobs/{job_id}?project=` | `dataset_jobs_get` |
 | `curated_datasets_list()` / `curated_datasets_get(benchmark)` | `GET curated-datasets[/{id}]` | `dataset_curated_datasets_*` |
 
-```python
-import scitex as stx
+Catalog search requires a configured PostgreSQL index.
 
-hits = stx.dataset.datasets_list("eeg motor imagery", limit=5)["results"]
-stx.dataset.project_datasets_create(".", "reference:mnist-idx")          # pins it
-stx.dataset.project_datasets_fetch(".", "reference:mnist-idx", wait=True)  # cache -> data/mnist-idx
+```python
+import scitex_dataset as sd
+
+hits = sd.datasets_list("eeg motor imagery", limit=5)["results"]
+sd.project_datasets_create(".", "reference:mnist-idx")          # pins it
+sd.project_datasets_fetch(".", "reference:mnist-idx", wait=True)  # cache -> data/mnist-idx
 ```
 
 - A dataset id is `<repository>:<accession>` (`openneuro:ds004362`,
@@ -36,7 +38,8 @@ stx.dataset.project_datasets_fetch(".", "reference:mnist-idx", wait=True)  # cac
   as the MNIST dataset. Project outputs (`data/results`, figures) are never
   listed — they belong to the host's file browser.
 - Fetching goes through the shared cache (`$SCITEX_DATASET_CACHE`, default
-  `~/.scitex/dataset/cache`): downloaded once, hard-linked into each project;
+  `~/.scitex/dataset/cache`): downloaded once, hard-linked on the same filesystem. Treat these inputs as read-only.
+  Copy them before editing to keep changes out of other projects.
   LRU eviction to `cache.max_bytes` of the dataset config.
 - On a host, a fetch is admitted by the host's storage gate
   (`scitex_sdk.host.require_storage_write`: quota and spend controls); with no

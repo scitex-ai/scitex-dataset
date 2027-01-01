@@ -20,6 +20,7 @@ scitex-dataset ai-for-science corebench screen \
 
 ```python
 from scitex_dataset.ai_for_science import screen_eligibility, write_eligibility_result
+raw = "/data/ai-for-science/corebench/raw"
 result = screen_eligibility("criteria.yaml", raw_dir=raw, fetch=True)
 write_eligibility_result(result, "eligibility.json")
 result["selected"]    # native ids in order; pass each to prepare(only=...)

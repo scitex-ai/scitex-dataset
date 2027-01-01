@@ -19,7 +19,7 @@ import scitex_dataset
 
 | Symbol | Purpose |
 |---|---|
-| `fetch_datasets(query=...)` | Fetch from OpenNeuro |
+| `fetch_datasets(first=10)` | Fetch from OpenNeuro |
 | `fetch_all_datasets()` | Iterate full OpenNeuro catalog |
 | `format_dataset(ds)` | Normalize a record |
 | `__version__` | Package version |
@@ -29,7 +29,7 @@ import scitex_dataset
 | Symbol | Purpose |
 |---|---|
 | `search_datasets(records, **filters)` | Filter an in-memory list |
-| `sort_datasets(records, by=...)` | Sort by `downloads`, `date`, … |
+| `sort_datasets(records, by=...)` | Sort by `downloads`, `created`, … |
 | `filter_results(records, **filters, sort_by=...)` | Search + sort + slice (matches the ``filter_results`` MCP tool) |
 | `list_sources()` | Dict of the supported sources (matches ``list_sources``) |
 
@@ -98,8 +98,8 @@ The MCP tool named `huggingface_fetch` downloads a snapshot.
 | Symbol | Purpose |
 |---|---|
 | `fetch_file(url, sha256, dest_dir, filename=None, *, timeout=60.0, replace=False, license=None, citation=None)` | Download one file, verify its sha256, keep it in `dest_dir`, return a `FetchRecord` |
-| `fetch_reference(name, dest_dir, *, timeout=60.0, replace=False)` | Same, for a registered reference file (e.g. `"mnist"`), with its license + citation |
-| `list_references()` | Registered reference files (`id`, `url`, `sha256`, `size_bytes`, `license`, `citation`, …) |
+| `fetch_reference(name, dest_dir, *, timeout=60.0, replace=False)` | One record for a single file, a list for a group |
+| `list_references()` | Entries with `url` and `sha256` or a `files` list |
 | `FetchRecord` | Frozen dataclass: `url`, `sha256`, `size_bytes`, `path`, `retrieved_at` (ISO UTC), `cached`, `license`, `citation`; `.to_dict()` |
 | `FetchError` | Raised on a sha256 mismatch or truncated body |
 
@@ -126,7 +126,7 @@ rec.to_dict()   # JSON-ready provenance (license, citation, retrieved_at, ...)
 ```
 
 The registry lives in `scitex_dataset.general.reference.REFERENCES` (one
-dict per file). `download_dataset("reference", "mnist", dest)` routes there
+dict per entry). `download_dataset("reference", "mnist", dest)` routes there
 too.
 
 ### Database (matches `db_*` MCP tools)
@@ -157,8 +157,7 @@ everything.
 | `scitex_dataset.medical` | ClinicalTrials.gov |
 | `scitex_dataset.database` | Dataset-index build + search |
 
-Each domain module exposes per-source modules with the standard
-``fetch_all_datasets() / format_dataset(ds)`` contract.
+Catalog modules expose `fetch_all_datasets()` and `format_dataset(ds)`.
 
 ## Examples
 
@@ -169,7 +168,7 @@ from scitex_dataset import (
     db_build, db_search,
 )
 
-# 1) Fetch from any source via the alias.
+# 1) Fetch OpenNeuro metadata.
 records = [format_dataset(r) for r in openneuro_fetch(max_datasets=200)]
 
 # 2) Filter + rank in memory.
@@ -178,7 +177,7 @@ top = filter_results(records, modality="mri", min_subjects=20, sort_by="download
 # 3) Search HF Hub directly.
 hf_hits = huggingface_search("biology", limit=20)
 
-# 4) Build the dataset index and query it.
+# 4) Use a configured PostgreSQL store.
 db_build()
 db_search("Alzheimer EEG")
 ```

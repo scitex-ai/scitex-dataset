@@ -142,14 +142,14 @@ from .search import search_datasets, sort_datasets
 
 
 def list_sources() -> dict:
-    """Return the source registry — matches ``dataset_list_sources`` MCP tool."""
+    """Return the source registry — matches ``list_sources`` MCP tool."""
     from ._sources import SOURCE_INFO
 
     return {"sources": SOURCE_INFO, "count": len(SOURCE_INFO)}
 
 
 def filter_results(datasets, **kwargs):
-    """Filter and rank dataset dicts — matches ``dataset_filter_results`` MCP tool."""
+    """Filter and rank dataset dicts — matches ``filter_results`` MCP tool."""
     from .search import search_datasets as _search
     from .search import sort_datasets as _sort
 
@@ -179,8 +179,8 @@ __all__ = [
     "db_build",
     "db_search",
     "db_show_stats",
-    # Search + filter (MCP parity with ``dataset_filter_results`` /
-    # ``dataset_list_sources``)
+    # Search + filter (MCP parity with ``filter_results`` /
+    # ``list_sources``)
     "filter_results",
     "list_sources",
     # Per-source ``<src>_fetch`` aliases (MCP parity with

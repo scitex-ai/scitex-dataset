@@ -39,7 +39,7 @@ log "scitex-dataset Examples Runner"
 log "========================================"
 log ""
 
-mapfile -t SCRIPTS < <(printf '%s\n' 01_*.py 02_*.py 03_*.sh 04_*.py | sort)
+SCRIPTS=(quickstart.py 01_*.py 02_*.py 03_*.sh 04_*.py)
 TOTAL=${#SCRIPTS[@]}
 COUNT=0
 PASSED=0
@@ -75,5 +75,7 @@ log "Results: $PASSED passed, $FAILED failed"
 log "========================================"
 log ""
 log "Log: $LOG_PATH"
+
+exit "$((FAILED > 0))"
 
 # EOF
