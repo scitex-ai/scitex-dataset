@@ -1,4 +1,4 @@
-"""Exercise the workflow's main-history, version and release-notes checks."""
+"""Check tracked documentation inputs and the release workflow against Git."""
 
 import os
 import subprocess
@@ -42,12 +42,28 @@ def repository(tmp_path):
 
 
 def _prove(root, tag):
-    steps = yaml.safe_load(WORKFLOW.read_text())["jobs"]["prove"]["steps"]
+    jobs = yaml.safe_load(WORKFLOW.read_text())["jobs"]
+    steps = jobs["prove"]["steps"]
     script = next(s["run"] for s in steps if s.get("id") == "commit")
     env = dict(
         os.environ, TAG=tag, RUNNER_TEMP=str(root), GITHUB_OUTPUT=str(root / "output")
     )
-    return subprocess.run(["bash", "-ec", script], cwd=root, env=env).returncode
+    result = subprocess.run(["bash", "-ec", script], cwd=root, env=env)
+    if result.returncode:
+        return result.returncode
+    # The build job checks out the proven source under source/.
+    workspace = root / "build"
+    workspace.mkdir()
+    (workspace / "source").mkdir()
+    (workspace / "source/CHANGELOG.md").write_bytes(
+        (root / "CHANGELOG.md").read_bytes()
+    )
+    notes = next(
+        step["run"]
+        for step in jobs["build"]["steps"]
+        if step.get("name") == "The notes of this version"
+    )
+    return subprocess.run(["bash", "-ec", notes], cwd=workspace, env=env).returncode
 
 
 def test_matching_release_exports_commit_and_notes(repository):
@@ -59,7 +75,7 @@ def test_matching_release_exports_commit_and_notes(repository):
     assert (
         code,
         (root / "output").read_text(),
-        (root / "notes/notes.md").read_text().strip(),
+        (root / "build/notes/notes.md").read_text().strip(),
     ) == (0, "commit=" + git("rev-parse", "HEAD") + "\n", "New notes")
 
 
@@ -96,3 +112,23 @@ def test_commit_outside_main_is_refused(repository):
     code = _prove(root, "v1.2.3")
     # Assert
     assert code != 0
+
+
+def test_shipped_documentation_has_only_tracked_build_inputs():
+    # Arrange
+    relative = "src/scitex_dataset/_sphinx_html"
+    bundle = ROOT / relative
+    tracked = set(
+        subprocess.check_output(
+            ["git", "-C", str(ROOT), "ls-files", "--", relative],
+            text=True,
+        ).splitlines()
+    )
+    # Act
+    untracked = {
+        str(path.relative_to(ROOT))
+        for path in bundle.rglob("*")
+        if path.is_file() and str(path.relative_to(ROOT)) not in tracked
+    }
+    # Assert
+    assert not untracked, sorted(untracked)

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "scitex-dataset"
-version = "0.18.1"
+version = "0.18.2"
 description = "Multi-domain scientific dataset fetcher — neuroscience, biology, pharmacology, medical (OpenNeuro, DANDI, PhysioNet, GEO, ChEMBL, ClinicalTrials.gov)"
 readme = "README.md"
 license = "AGPL-3.0-only"
@@ -136,10 +136,6 @@ artifacts = [
     "src/scitex_dataset/_sphinx_html/_sources/**/*.rst.txt",
     "src/scitex_dataset/_sphinx_html/_static/**/*.svg",
     "src/scitex_dataset/_sphinx_html/_static/**/*.png",
-    "src/scitex_dataset/_sphinx_html/_static/**/*.woff",
-    "src/scitex_dataset/_sphinx_html/_static/**/*.woff2",
-    "src/scitex_dataset/_sphinx_html/_static/**/*.ttf",
-    "src/scitex_dataset/_sphinx_html/_static/**/*.eot",
 ]
 
 [tool.hatch.build.targets.wheel]
@@ -153,6 +149,7 @@ artifacts = [
 # accepted: Duplicate filename`` (observed on the v0.3.10 release run).
 # So we deliberately rely on the implicit package include alone.
 packages = ["src/scitex_dataset"]
+exclude = ["/src/scitex_dataset/_sphinx_html/_static/css/fonts/**", "/src/scitex_dataset/_sphinx_html/.buildinfo"]
 
 # The CLI dictionary lives outside src/; include only that canonical file.
 [tool.hatch.build.targets.wheel.force-include]
@@ -161,7 +158,19 @@ packages = ["src/scitex_dataset"]
 [tool.hatch.build.targets.sdist]
 # These folders hold links to src/scitex_dataset/_skills/scitex-dataset.
 # Target exclusions replace the shared list in Hatch.
-exclude = ["/.agents", "/.claude", "/.github/workflows/**", "/GITIGNORED/**", "/examples/*_out/**"]
+exclude = [
+    "/src/scitex_dataset/_sphinx_html/_static/css/fonts/**",
+    "/src/scitex_dataset/_sphinx_html/.buildinfo",
+    "/.agents",
+    "/.claude",
+    "/GITIGNORED/**",
+    "/examples/*_out/**",
+    # These repository checks read the release workflow directly.
+    "/.github/workflows/**",
+    "/tests/integration/test_release_source_version.py",
+    "/tests/integration/test_release_tag_admission.py",
+    "/tests/integration/test_release_workflow_integrity.py",
+]
 
 # Hatch visits a folder once, here first under the link, and then leaves the real
 # one out. The wheel is built from the sdist, so it lost the skill pages too.

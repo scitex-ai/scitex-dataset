@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="https://scitex.ai">
-    <img src="docs/scitex-icon-navy-inverted.png" alt="SciTeX" width="80">
+    <img src="https://raw.githubusercontent.com/scitex-ai/scitex-dataset/v0.18.1/docs/scitex-icon-navy-inverted.png" alt="SciTeX" width="80">
   </a>
 </p>
 
@@ -81,7 +81,7 @@ It prints:
 Practice EEG
 ```
 
-Tested with 0.17.2.
+Tested with 0.18.1.
 
 ## Demo
 
@@ -354,7 +354,7 @@ The SciTeX ecosystem follows the Four Freedoms for Scientific Research, inspired
 ---
 
 <p align="center">
-  <a href="https://scitex.ai" target="_blank"><img src="docs/scitex-icon-navy-inverted.png" alt="SciTeX" width="40"/></a>
+  <a href="https://scitex.ai" target="_blank"><img src="https://raw.githubusercontent.com/scitex-ai/scitex-dataset/v0.18.1/docs/scitex-icon-navy-inverted.png" alt="SciTeX" width="40"/></a>
 </p>
 
 <!-- EOF -->

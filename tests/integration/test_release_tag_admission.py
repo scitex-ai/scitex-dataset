@@ -57,4 +57,6 @@ def test_manual_release_requires_main_branch():
     # Act
     condition = prove["if"]
     # Assert
-    assert condition == "github.event_name == 'push' || github.ref == 'refs/heads/main'"
+    assert condition == (
+        "github.event_name == 'push' || (github.ref == 'refs/heads/main' && !inputs.ask)"
+    )
