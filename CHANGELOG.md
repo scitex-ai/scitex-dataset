@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Fix `download_dataset` for `hf` and `huggingface` so it downloads the requested
+  repository into the selected cache and returns the snapshot path.
+
 - Cover all registered sources in the manual and distinguish the 11 default
   catalog sources from on-demand access, benchmarks and reference files.
 - Correct Python examples, installation instructions and repository links.
