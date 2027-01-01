@@ -43,8 +43,11 @@ There are 16 registered sources, 11 indexed by default.
     # 3) Search HuggingFace Hub directly.
     hf_hits = huggingface_search("biology", limit=20)
 
-    # 4) Build the full-text dataset index in the shared SciTeX store.
-    db_build()
+    # 4) Preview the shared index destination without connecting.
+    from scitex_dataset.database import store_description
+    print(store_description())
+    # db_build()  # Optional. Refreshes the shared index without prompting.
+    # Searching can create missing tables on first connection.
     db_search("Alzheimer EEG")
 
     # 5) Inspect the supported sources.
@@ -67,7 +70,9 @@ The CLI uses the SciTeX 3-level grammar
     scitex-dataset general huggingface search "biology" -n 10 --json
 
     # Shared index
-    scitex-dataset db build
+    scitex-dataset db build --dry-run  # Preview without connecting
+    # scitex-dataset db build          # Optional. Writes without prompting
+    # Search and statistics can create missing tables on first connection.
     scitex-dataset db search "Alzheimer EEG"
     scitex-dataset db show-stats
 
@@ -85,9 +90,9 @@ precedence and this unresolved integration gap.
 
 Runtime artifacts (snapshots, caches, logs) live under
 ``<scope-root>/runtime/``. The dataset index does not — it lives in the
-shared SciTeX store, so every host reads one catalogue instead of each
-keeping a private copy. ``scitex-dataset db show-stats`` names the store
-it resolved to.
+SciTeX store selected for this host. Hosts that use the same store share
+one catalogue. Use ``scitex-dataset db build --dry-run`` to check the
+destination without opening a connection.
 
 Next steps
 ----------
