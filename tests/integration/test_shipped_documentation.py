@@ -116,6 +116,20 @@ def test_shipped_cli_reference_contains_rendered_commands(command):
     assert "scitex-dataset-" + command in anchors
 
 
+def test_cli_reference_omits_build_environment_version():
+    # Arrange
+    reference = ROOT / "src/scitex_dataset/_sphinx_html/cli_reference.html"
+    # Act
+    description = (
+        reference.read_text(encoding="utf-8")
+        .split('<section id="scitex-dataset">', 1)[1]
+        .split("<p>", 1)[1]
+        .split("</p>", 1)[0]
+    )
+    # Assert
+    assert description.startswith("scitex-dataset — ")
+
+
 def test_documentation_excludes_build_cache_and_fonts():
     # Arrange
     bundle = ROOT / "src/scitex_dataset/_sphinx_html"
