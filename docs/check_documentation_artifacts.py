@@ -70,6 +70,8 @@ class _Page(HTMLParser):
 
 def _check_pages(files, version):
     """Check local references and the release shown on each page."""
+    if "index.html" not in files:
+        raise ValueError("Missing documentation entry page: index.html")
     pages = {
         name: _Page(data) for name, data in files.items() if name.endswith(".html")
     }

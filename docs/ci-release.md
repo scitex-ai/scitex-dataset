@@ -27,7 +27,8 @@ name and version in their filenames and internal metadata. It also checks
 the version against the checkout's `pyproject.toml` so an old pair of archives
 cannot pass alongside an outdated manual. The command compares public
 documentation and skill pages byte for byte with the checkout. It also checks
-local HTML links, images and heading IDs without contacting external sites.
+for a top-level `index.html` and verifies local links, images and heading IDs
+without contacting external sites.
 Each HTML title must show the distribution version. The integration test
 compares the same titles with the version in `pyproject.toml`.
 The release workflow checks the tag. Run this local command separately.

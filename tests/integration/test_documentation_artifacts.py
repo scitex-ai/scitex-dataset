@@ -291,6 +291,19 @@ def test_nested_documentation_links_resolve_without_network(docs_tree):
     assert error is None
 
 
+def test_archives_without_manual_index_are_refused(docs_tree):
+    # Arrange
+    root, dist, contents = docs_tree
+    index = root / "src/scitex_dataset/_sphinx_html/index.html"
+    index.rename(index.with_name("guide.html"))
+    contents["guide.html"] = contents.pop("index.html")
+    _archives(dist, contents, contents)
+    # Act
+    error = _rejection(root, dist)
+    # Assert
+    assert error == "Missing documentation entry page: index.html"
+
+
 def test_shipped_manual_links_and_release_match():
     # Arrange
     bundle = ROOT / "src/scitex_dataset/_sphinx_html"
