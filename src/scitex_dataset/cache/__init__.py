@@ -350,12 +350,43 @@ def _download(card: Dict[str, Any], files_dir: Path, report: Progress) -> List[d
         from .. import download_dataset
 
         report(0, None, f"downloading {accession} from {card.get('repository_name')}")
+        if repository == "huggingface":
+            # The Hub cache also contains refs, locks and shared blobs.
+            with tempfile.TemporaryDirectory(dir=files_dir.parent) as staging:
+                snapshot = download_dataset(repository, accession, staging)
+                return _stage_snapshot(Path(staging), snapshot, files_dir, report)
         download_dataset(repository, accession, files_dir)
         return _checksum_tree(files_dir, report)
     raise NotImplementedError(
         f"{card.get('repository_name') or repository} is searchable but scitex-dataset "
         "cannot download its files yet"
     )
+
+
+def _stage_snapshot(
+    staging: Path, snapshot: Path, files_dir: Path, report: Progress
+) -> List[dict]:
+    """Keep only the selected revision, preserving its repository paths."""
+    root = staging.resolve()
+    if not snapshot.is_dir() or not snapshot.resolve().is_relative_to(root):
+        raise FetchError("missing or unexpected Hub snapshot")
+    for path in snapshot.rglob("*"):
+        if path.is_symlink() and not path.resolve().is_relative_to(root):
+            raise FetchError("Hub snapshot link outside staging")
+    items = _checksum_tree(snapshot, report)
+    for item in items:
+        source = (snapshot / item["path"]).resolve()
+        target = files_dir / item["path"]
+        if not target.resolve().is_relative_to(files_dir.resolve()):
+            raise FetchError("Hub destination outside cache entry")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if target.exists():
+            if sha256_of(target) != item["sha256"]:
+                raise FetchError(f"existing cache file differs: {target}")
+            continue
+        # Link the blob itself so the file survives removal of Hub metadata.
+        os.link(source, target)
+    return items
 
 
 def _download_pinned(

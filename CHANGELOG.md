@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Fix `download_dataset` for `hf` and `huggingface` so it downloads the requested
   repository into the selected cache and returns the snapshot path.
+- Keep only the requested Hugging Face revision in the shared dataset cache.
+  Project files retain their repository paths without Hub metadata or duplicate blobs.
 
 - Cover all registered sources in the manual and distinguish the 11 default
   catalog sources from on-demand access, benchmarks and reference files.

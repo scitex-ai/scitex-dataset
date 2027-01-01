@@ -2,9 +2,13 @@
 
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import pytest
+
+from scitex_dataset.cache import _stage_snapshot
+from scitex_dataset.project._fetch import _link_into_project
 
 
 @pytest.mark.parametrize(
@@ -42,3 +46,27 @@ def test_download_returns_cached_hub_path(tmp_path, call, relative):
     )
     # Assert
     assert Path(result.stdout.strip()) == snapshot / relative
+
+
+def test_project_gets_only_selected_snapshot_files(tmp_path):
+    # Arrange
+    files = tmp_path / "files"
+    files.mkdir()
+    with tempfile.TemporaryDirectory(dir=tmp_path) as staging:
+        repo = Path(staging) / "datasets--demo--sample"
+        snapshot = repo / "snapshots" / ("a" * 40)
+        (snapshot / "tables").mkdir(parents=True)
+        (repo / "refs").mkdir()
+        (repo / "refs/main").write_text(snapshot.name)
+        (repo / "blobs").mkdir()
+        (repo / "blobs/value").write_bytes(b"value\n42\n")
+        (snapshot / "tables/data.csv").symlink_to("../../../blobs/value")
+        # Act
+        items = _stage_snapshot(Path(staging), snapshot, files, lambda *_: None)
+    _link_into_project(tmp_path, {"files": items}, files, "project")
+    output = tmp_path / "project/tables/data.csv"
+    # Assert
+    assert ([(i["path"], i["size_bytes"]) for i in items], output.read_bytes()) == (
+        [("tables/data.csv", 9)],
+        b"value\n42\n",
+    )
