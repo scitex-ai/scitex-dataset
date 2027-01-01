@@ -17,11 +17,10 @@
   <a href="https://pypi.org/project/scitex-dataset/"><img src="https://img.shields.io/pypi/v/scitex-dataset?label=pypi" alt="pypi"></a>
   <a href="https://pypi.org/project/scitex-dataset/"><img src="https://img.shields.io/pypi/pyversions/scitex-dataset?label=python" alt="python"></a>
   <a href="https://scitex-dataset.readthedocs.io/en/latest/"><img src="https://img.shields.io/readthedocs/scitex-dataset?label=docs" alt="docs"></a>
-  <a href="https://github.com/ywatanabe1989/scitex-dataset/actions/workflows/rtd-sphinx-build-on-ubuntu-latest.yml"><img src="https://img.shields.io/github/actions/workflow/status/ywatanabe1989/scitex-dataset/rtd-sphinx-build-on-ubuntu-latest.yml?branch=develop&label=docs" alt="docs"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/ywatanabe1989/scitex-dataset/actions/workflows/pytest-matrix-on-ubuntu-py3-11-3-12-3-13.yml"><img src="https://img.shields.io/github/actions/workflow/status/ywatanabe1989/scitex-dataset/pytest-matrix-on-ubuntu-py3-11-3-12-3-13.yml?branch=develop&label=tests" alt="tests"></a>
-  <a href="https://codecov.io/gh/ywatanabe1989/scitex-dataset"><img src="https://img.shields.io/codecov/c/github/ywatanabe1989/scitex-dataset/develop?label=cov" alt="cov"></a>
+  <a href="https://github.com/scitex-ai/scitex-dataset/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/scitex-ai/scitex-dataset/ci.yml?branch=develop&amp;label=ci" alt="ci"></a>
+  <a href="https://codecov.io/gh/scitex-ai/scitex-dataset"><img src="https://img.shields.io/codecov/c/github/scitex-ai/scitex-dataset/develop?label=cov" alt="cov"></a>
 </p>
 <!-- scitex-badges:end -->
 
@@ -81,7 +80,7 @@ It prints:
 Practice EEG
 ```
 
-Tested with 0.18.1.
+Tested with 0.18.2.
 
 ## Demo
 
@@ -155,7 +154,7 @@ The Makefile honours `PYTHON=`:
 PYTHON=/opt/venv-agent/bin/python make install
 ```
 
-See issue [#38](https://github.com/ywatanabe1989/scitex-dataset/issues/38).
+See issue [#38](https://github.com/scitex-ai/scitex-dataset/issues/38).
 
 </details>
 
