@@ -29,7 +29,11 @@ for ds in db_search("EEG epilepsy", limit=5):
     print(ds["id"], ds["name"])
 ```
 
-The index must exist first: `scitex-dataset db build`.
+`scitex_dataset.database` searches the shared PostgreSQL index.
+Preview the destination with `scitex-dataset db build --dry-run` before
+connecting. Searching or checking statistics can create missing tables
+on the first connection. Use `scitex-dataset db show-stats` to check the record count.
+If you need to populate the index, `scitex-dataset db build` writes to that store.
 
 ## CLI
 
@@ -40,12 +44,12 @@ scitex-dataset neuroscience openneuro fetch -n 10
 
 ## Domains
 
-- `scitex_dataset.neuroscience` — OpenNeuro, DANDI, PhysioNet
+- `scitex_dataset.neuroscience` — OpenNeuro, DANDI Archive, PhysioNet, GIN (G-Node Infrastructure)
 - `scitex_dataset.biology` — GEO
 - `scitex_dataset.medical` — ClinicalTrials.gov
-- `scitex_dataset.pharmacology` — ChEMBL
-- `scitex_dataset.general` — Zenodo, Scientific Data
-- `scitex_dataset.database` — local DB build + search
+- `scitex_dataset.pharmacology` — ChEMBL, MoleculeNet
+- `scitex_dataset.general` — Zenodo, Figshare, OpenML, HuggingFace Hub, Reference files
+- `scitex_dataset.ai_for_science` — CORE-Bench, BixBench, BioMysteryBench
 
 ## Next
 

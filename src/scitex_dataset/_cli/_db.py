@@ -52,10 +52,12 @@ def db(ctx: click.Context, help_recursive: bool):
 @click.option("-v", "--verbose", is_flag=True, help="Verbose output.")
 @click.option("--dry-run", is_flag=True, help="Print build plan without writing.")
 @click.option(
-    "-y", "--yes", is_flag=True, help="Suppress interactive confirmation (assume yes)."
+    "-y", "--yes", is_flag=True, help="Accepted for compatibility. Has no effect."
 )
 def db_build(sources: tuple, verbose: bool, dry_run: bool, yes: bool) -> None:
-    """Build/rebuild the dataset index.
+    """Build the dataset index without prompting.
+
+    Use --dry-run to preview the destination and sources without connecting.
 
     \b
     Example:
@@ -66,18 +68,18 @@ def db_build(sources: tuple, verbose: bool, dry_run: bool, yes: bool) -> None:
     del yes
     from .. import database
 
-    source_list = list(sources) if sources else None
+    source_list = list(sources or CATALOG_SOURCES)
 
     if dry_run:
         click.echo(
             f"DRY RUN — would build the index in {database.store_description()} "
-            f"(sources={source_list or 'all'})"
+            f"(sources={source_list})"
         )
         return
 
     if verbose:
         click.echo(f"Building the index in {database.store_description()}")
-        click.echo(f"Sources: {source_list or 'all'}")
+        click.echo(f"Sources: {source_list}")
 
     counts = database.build(sources=source_list)
 
@@ -111,6 +113,9 @@ def db_search(
     as_json,
 ) -> None:
     """Search the dataset index.
+
+    The first connection can create missing index tables. Preview the
+    destination without connecting with scitex-dataset db build --dry-run.
 
     \b
     Example:
@@ -166,6 +171,9 @@ def db_stats_deprecated(ctx):
 @click.option("--json", "as_json", is_flag=True, help="Emit stats as JSON to stdout.")
 def db_show_stats(as_json: bool) -> None:
     """Show index statistics.
+
+    The first connection can create missing index tables. Preview the
+    destination without connecting with scitex-dataset db build --dry-run.
 
     \b
     Example:
