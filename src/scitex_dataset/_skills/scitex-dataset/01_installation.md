@@ -20,6 +20,8 @@ Pulls `httpx>=0.24`, `click>=8.0`, `scitex-dev`, and `scitex-config`.
 | Extra | Purpose |
 |---|---|
 | `mcp` | MCP server (`scitex-dataset mcp serve`) |
+| `huggingface` | Search and download from Hugging Face Hub |
+| `server` | Django app for a SciTeX host |
 | `dev` | Test + lint tooling |
 | `docs` | Sphinx + RTD theme |
 | `all` | Everything above |
@@ -41,7 +43,7 @@ scitex-dataset --help
 ## Editable install (development)
 
 ```bash
-git clone https://github.com/ywatanabe1989/scitex-dataset
+git clone https://github.com/scitex-ai/scitex-dataset.git
 cd scitex-dataset
 pip install -e '.[dev]'
 ```

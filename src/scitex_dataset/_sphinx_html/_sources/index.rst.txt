@@ -3,7 +3,9 @@
 scitex-dataset - Multi-domain Scientific Dataset Fetcher
 =========================================================
 
-**scitex-dataset** is a unified Python interface for discovering and fetching scientific datasets across **11 repositories** — neuroscience (OpenNeuro, DANDI, PhysioNet), general science (Zenodo, Figshare, OpenML, HuggingFace Hub), biology (GEO), pharmacology (MoleculeNet, ChEMBL), and medical (ClinicalTrials.gov).
+**scitex-dataset** provides Python and command-line access to **11 catalog sources**
+plus Hugging Face Hub, three science benchmarks and a reference file
+registry. See :doc:`sources` for examples.
 
 .. toctree::
    :maxdepth: 2
@@ -28,7 +30,7 @@ scitex-dataset - Multi-domain Scientific Dataset Fetcher
 Key Features
 ------------
 
-- **Unified Interface**: Single API across 10 catalog sources + HuggingFace Hub (on-demand)
+- **Unified Interface**: Search catalog records and fetch files from HuggingFace Hub
 - **Multi-domain**: Neuroscience, biology, pharmacology, medical, and general science
 - **Full-text Dataset Index**: Build a searchable catalogue in the shared SciTeX store via ``db_build()``
 - **CLI & Python API**: Use from command line or import as a library
@@ -38,25 +40,38 @@ Supported Sources
 -----------------
 
 *Neuroscience*
+
 - **OpenNeuro**: BIDS-formatted neuroimaging (MRI, EEG, MEG, iEEG, PET)
 - **DANDI Archive**: NWB-formatted neurophysiology data
 - **PhysioNet**: Physiological signal databases (ECG, EEG, waveforms)
+- **GIN**: G-Node repositories for neuroscience data
 
 *General Science*
+
 - **Zenodo**: General scientific data repository (CERN)
 - **Figshare**: Research data sharing platform
 - **OpenML**: Machine learning datasets and benchmarks
 - **HuggingFace Hub**: ML datasets and models (on-demand)
 
 *Biology*
+
 - **GEO**: Gene Expression Omnibus (NCBI) — transcriptomics, microarray
 
 *Pharmacology*
+
 - **MoleculeNet**: Molecular ML benchmark suite
 - **ChEMBL**: Bioactivity database (EBI) — IC50/Ki/EC50 assays
 
 *Medical*
+
 - **ClinicalTrials.gov**: NIH clinical study registry
+
+*Science benchmarks and reference files*
+
+- **CORE-Bench** checks whether published computational results can be reproduced.
+- **BixBench** provides bioinformatics analysis tasks.
+- **BioMysteryBench** asks research questions about biological data.
+- **Reference files** include MNIST with a checksum, license and citation.
 
 Quick Example
 -------------
@@ -89,7 +104,7 @@ CLI:
     # Search for datasets
     scitex-dataset general huggingface search "biology" -n 20
 
-    # Build/search the local database
+    # Build and search the shared dataset index
     scitex-dataset db build
     scitex-dataset db search "Alzheimer EEG"
 

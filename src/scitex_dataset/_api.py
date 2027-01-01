@@ -31,6 +31,7 @@ from .general.figshare import format_dataset as figshare_format
 from .general.huggingface import dataset_info as huggingface_info
 from .general.huggingface import download_file as huggingface_download_file
 from .general.huggingface import fetch_all_datasets as huggingface_fetch
+from .general.huggingface import fetch_dataset as _download_huggingface
 from .general.huggingface import format_dataset as hf_format
 from .general.huggingface import search_hub as huggingface_search
 from .general.openml import fetch_all_datasets as openml_fetch
@@ -145,7 +146,7 @@ def download_dataset(
     if src in ("gin",):
         return gin_download(repo_id=id, local_dir=dest, **kwargs)
     if src in ("huggingface", "hf"):
-        return huggingface_fetch(repo_id=id, local_dir=dest, **kwargs)
+        return _download_huggingface(repo_id=id, local_dir=dest, **kwargs)
     if src == "reference":
         if dest is None:
             raise ValueError("download_dataset: source 'reference' requires dest")
@@ -157,7 +158,7 @@ def download_dataset(
         raise NotImplementedError(
             f"download_dataset: source {src!r} is catalog-only today; "
             f"a download adapter has not yet been wired up. "
-            f"Track at https://github.com/ywatanabe1989/scitex-dataset/issues"
+            "Track at https://github.com/scitex-ai/scitex-dataset/issues"
         )
     raise ValueError(
         f"download_dataset: unknown source {source!r}. "

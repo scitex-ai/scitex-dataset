@@ -142,7 +142,7 @@ from .search import search_datasets, sort_datasets
 
 
 def list_sources() -> dict:
-    """Return the 11-source registry — matches ``dataset_list_sources`` MCP tool."""
+    """Return the source registry — matches ``dataset_list_sources`` MCP tool."""
     from ._sources import SOURCE_INFO
 
     return {"sources": SOURCE_INFO, "count": len(SOURCE_INFO)}
