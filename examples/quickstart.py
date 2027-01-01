@@ -23,8 +23,8 @@ def main() -> int:
 
     # search_datasets is pure-python over local list — exercise without network
     sample = [
-        {"name": "ds-001", "modality": "mri", "subjects": 10},
-        {"name": "ds-002", "modality": "eeg", "subjects": 5},
+        {"name": "ds-001", "primary_modality": "mri", "n_subjects": 10},
+        {"name": "ds-002", "primary_modality": "eeg", "n_subjects": 5},
     ]
     mri = sxd.search_datasets(sample, modality="mri")
     print(f"Filtered MRI sample: {mri}")

@@ -1,4 +1,4 @@
-"""Smoke tests: quickstart example must run to completion (offline-safe)."""
+"""Run the standalone examples offline from outside the repository."""
 
 import subprocess
 import sys
@@ -15,6 +15,24 @@ def test_quickstart_example_file_exists_on_disk():
     exists = path.exists()
     # Assert
     assert exists, f"missing example: {path}"
+
+
+def test_quickstart_filters_mri_sample(tmp_path):
+    # Arrange
+    cmd = [sys.executable, str(QUICKSTART)]
+    # Act
+    output = subprocess.check_output(cmd, cwd=tmp_path, text=True)
+    # Assert
+    assert ("ds-001" in output, "ds-002" in output) == (True, False)
+
+
+def test_mcp_example_filters_offline(tmp_path):
+    # Arrange
+    cmd = [sys.executable, str(EXAMPLES_DIR / "04_mcp_server.py")]
+    # Act
+    output = subprocess.check_output(cmd, cwd=tmp_path, text=True)
+    # Assert
+    assert "MRI datasets: ['ds-001']" in output
 
 
 def test_quickstart_runs_with_zero_exit_code(tmp_path):

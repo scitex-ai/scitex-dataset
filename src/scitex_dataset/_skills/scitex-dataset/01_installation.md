@@ -19,7 +19,7 @@ Pulls `httpx>=0.24`, `click>=8.0`, `scitex-dev`, and `scitex-config`.
 
 | Extra | Purpose |
 |---|---|
-| `mcp` | MCP server (`scitex-dataset mcp serve`) |
+| `mcp` | MCP server (`scitex-dataset mcp start`) |
 | `huggingface` | Search and download from Hugging Face Hub |
 | `server` | Django app for a SciTeX host |
 | `dev` | Test + lint tooling |

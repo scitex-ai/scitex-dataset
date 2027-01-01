@@ -6,6 +6,8 @@
 
 from __future__ import annotations
 
+import ast
+
 import pytest
 
 from scitex_dataset.catalog import (
@@ -13,6 +15,7 @@ from scitex_dataset.catalog import (
     get_dataset,
     human_size,
     search_public,
+    snippet_for,
     split_key,
 )
 
@@ -100,6 +103,35 @@ def test_catalogue_only_snippet_says_it_cannot_download():
     card = card_from_record(record, "openneuro")
     # Assert
     assert "not yet downloadable" in card["snippet"]
+
+
+@pytest.mark.parametrize("repository", ["reference", "huggingface", "gin", "openneuro"])
+def test_snippet_imports_standalone_package(repository):
+    # Arrange
+    card = card_from_record({"id": "example"}, repository)
+    # Act
+    statement = ast.parse(card["snippet"]).body[0]
+    # Assert
+    assert statement.names[0].name.split(".")[0] == "scitex_dataset"
+
+
+def test_download_snippet_preserves_destination(tmp_path):
+    # Arrange
+    dest = tmp_path / 'set "A"'
+    card = dict(repository="huggingface", accession="org/name", local_dir=dest)
+    # Act
+    call = ast.parse(snippet_for(card)).body[1].value
+    # Assert
+    assert ast.literal_eval(call.args[2]) == str(dest)
+
+
+def test_catalogue_snippet_looks_up_exact_key():
+    # Arrange
+    card = card_from_record({"id": "ds1"}, "openneuro")
+    # Act
+    snippet = card["snippet"]
+    # Assert
+    assert 'get_dataset("openneuro:ds1")' in snippet
 
 
 def test_split_key_refuses_a_bare_word():

@@ -115,6 +115,26 @@ def test_ninapro_db2_s1_entry_pins_the_official_hes_so_file():
     )
 
 
+def test_reference_snippet_prints_each_file(tmp_path, loopback_entry, capsys):
+    # Arrange
+    import runpy
+
+    from scitex_dataset.catalog import snippet_for
+
+    original, _ = loopback_entry
+    files = [{**original, "path": name} for name in ("a.bin", "b.bin")]
+    card = dict(repository="reference", accession="pair", local_dir=tmp_path)
+    script = tmp_path / "example.py"
+    script.write_text(snippet_for(card), encoding="utf-8")
+    # Act
+    with _registered("pair", {**original, "files": files}):
+        runpy.run_path(str(script))
+    # Assert
+    assert capsys.readouterr().out.splitlines() == [
+        f"{tmp_path / item['path']} {item['sha256']} CC0-1.0" for item in files
+    ]
+
+
 def test_multi_file_reference_fetches_one_record_per_file(
     tmp_path, loopback_server, loopback_payload_sha256
 ):

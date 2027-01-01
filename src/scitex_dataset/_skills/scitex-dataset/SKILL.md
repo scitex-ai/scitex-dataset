@@ -37,11 +37,11 @@ runtime; which one a user has depends on their install choice.
 ```python
 # Standalone — pip install scitex-dataset
 import scitex_dataset
-scitex_dataset.fetch_all_datasets(...)
+scitex_dataset.fetch_all_datasets(max_datasets=5)
 
 # Umbrella — pip install scitex
 import scitex.dataset
-scitex.dataset.fetch_all_datasets(...)
+scitex.dataset.fetch_all_datasets(max_datasets=5)
 ```
 
 `pip install scitex-dataset` alone does NOT expose the `scitex` namespace;
