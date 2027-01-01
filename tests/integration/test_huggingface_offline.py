@@ -31,6 +31,7 @@ def test_download_returns_cached_hub_path(tmp_path, call, relative):
     # The Hub reads its offline flag at import time.
     env = {
         "HF_HUB_OFFLINE": "1",
+        "PYTHONWARNINGS": "error:The `resume_download` argument:UserWarning",
         "HOME": str(tmp_path),
         "PYTHONPATH": str(Path(__file__).resolve().parents[2] / "src"),
         "PYTHONDONTWRITEBYTECODE": "1",
