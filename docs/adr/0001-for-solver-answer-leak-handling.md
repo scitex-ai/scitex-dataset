@@ -82,6 +82,16 @@ trade-offs:
 - All strips/redactions touch only `for_solver/`; `raw/` is untouched → fully
   reversible and auditable. The materializer returns `stripped_leaks`,
   `stripped_files`, `masked_values`, `cleared_notebooks` for logging.
+- Masking can take a word away that a shipped program needs; the question is then
+  unanswerable for everybody. The mask cannot tell this from a leak, so every
+  replaced place is returned as `masked_places` and kept in
+  `eval/masked_places.json` (file names and counts, no answers), and
+  `questions_to_check` names, with a warning, the questions whose answer was a
+  word inside a program. They need a person's look before they are scored
+  (2026-12-27).
+- The scan covers `.sh`, `.jl`, `.m` and `.do` alongside Python, R and notebooks.
+  The identity ledger records the sorted scan extensions. If that list is
+  missing or changed, prepare a new solver directory and retain the old one.
 - Regression coverage in `tests/scitex_dataset/ai_for_science/test__standardize.py`
   (`TestRunningLogLeakStrip`, `TestValueLeakGuard`).
 - The value scan also covers EXTENSIONLESS text files (`Dockerfile`, `code/run`,
