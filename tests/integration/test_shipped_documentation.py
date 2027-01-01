@@ -17,6 +17,23 @@ GUIDES = ROOT / "src/scitex_dataset/_skills/scitex-dataset"
 MANUAL = ROOT / "src/scitex_dataset/_sphinx_html"
 
 
+def test_source_links_reach_api_entries():
+    # Arrange
+    api = (MANUAL / "api/scitex_dataset.html").read_text(encoding="utf-8")
+    anchors = set(re.findall(r'id="([^"]+)"', api))
+    # Act
+    targets = {
+        target
+        for page in (MANUAL / "_modules").rglob("*.html")
+        for target in re.findall(
+            r'href="[^"]*api/scitex_dataset\.html#([^"]+)"',
+            page.read_text(encoding="utf-8"),
+        )
+    }
+    # Assert
+    assert targets and not targets - anchors
+
+
 @pytest.mark.parametrize(
     "guide",
     [GUIDES / "01_installation.md", MANUAL / "_sources/installation.rst.txt"],
