@@ -263,7 +263,7 @@ scitex-dataset list-python-apis -v          # list Python API tree
 scitex-dataset mcp list-tools -v            # list MCP tools
 ```
 
-> **[Full CLI reference](https://scitex-dataset.readthedocs.io/en/latest/quickstart.html)**
+> **[Full CLI reference](https://scitex-dataset.readthedocs.io/en/latest/cli_reference.html#scitex-dataset)**
 
 </details>
 
@@ -292,7 +292,7 @@ public Python alias (e.g. ``scitex_dataset.openneuro_fetch``).</sub>
 scitex-dataset mcp start
 ```
 
-> **[Full MCP specification](https://scitex-dataset.readthedocs.io/en/latest/api/scitex_dataset._mcp.html)**
+> **[MCP server commands](https://scitex-dataset.readthedocs.io/en/latest/cli_reference.html#scitex-dataset-mcp)**
 
 </details>
 

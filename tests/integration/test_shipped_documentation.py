@@ -13,6 +13,20 @@ import tomllib
 ROOT = Path(__file__).resolve().parents[2]
 
 
+@pytest.mark.parametrize("section", ["scitex-dataset", "scitex-dataset-mcp"])
+def test_readme_links_to_command_sections(section):
+    # Arrange
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    page = "cli_reference.html"
+    reference = ROOT / "src/scitex_dataset/_sphinx_html" / page
+    url = f"https://scitex-dataset.readthedocs.io/en/latest/{page}#{section}"
+    # Act
+    linked = f"]({url})" in readme
+    present = f'id="{section}"' in reference.read_text(encoding="utf-8")
+    # Assert
+    assert linked and present
+
+
 def test_readme_quick_start_prints_documented_output(tmp_path):
     # Arrange
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
