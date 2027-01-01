@@ -15,6 +15,7 @@ guess.
 
 from __future__ import annotations
 
+import json
 import re
 from typing import Any, Dict, Iterable, List, Optional
 
@@ -192,24 +193,32 @@ def snippet_for(card: Dict[str, Any]) -> str:
     """A ready-to-paste project-script snippet that fetches this dataset."""
     repository, accession = card["repository"], card["accession"]
     dest = card.get("local_dir") or f"./data/{_slug(accession)}"
+    target = json.dumps(str(dest), ensure_ascii=False)
+    identifier = json.dumps(accession, ensure_ascii=False)
     if repository == "reference":
         return (
-            "import scitex as stx\n\n"
-            f'rec = stx.dataset.fetch_reference("{accession}", "{dest}")\n'
-            "print(rec.path, rec.sha256, rec.license)"
+            "import scitex_dataset as dataset\n\n"
+            f"result = dataset.fetch_reference({identifier}, {target})\n"
+            "records = result if isinstance(result, list) else [result]\n"
+            "for rec in records:\n"
+            "    print(rec.path, rec.sha256, rec.license)"
         )
     if repository in FETCHABLE_REPOSITORIES:
+        source = json.dumps(repository)
         return (
-            "import scitex as stx\n\n"
-            f'stx.dataset.download_dataset("{repository}", "{accession}", "{dest}")'
+            "import scitex_dataset as dataset\n\n"
+            f"result = dataset.download_dataset({source}, {identifier}, {target})\n"
+            "print(result)"
         )
-    lookup = card.get("doi") or accession
+    key = json.dumps(key_of(repository, accession), ensure_ascii=False)
+    location = (
+        json.dumps(card.get("url"), ensure_ascii=False) if card.get("url") else key
+    )
     return (
-        "import scitex as stx\n\n"
-        f"# {card.get('repository_name')} is searchable but not yet downloadable\n"
-        "# through scitex-dataset; this pins the record you chose.\n"
-        f'rows = stx.dataset.db_search("{accession}", source="{repository}", limit=1)\n'
-        f"# then download from {card.get('url') or 'the repository'} ({lookup})"
+        "import scitex_dataset.catalog as catalog\n\n"
+        "# Files are not yet downloadable through scitex-dataset.\n"
+        f"print({location})\n"
+        f"record = catalog.get_dataset({key})"
     )
 
 

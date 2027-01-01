@@ -7,7 +7,6 @@
 from __future__ import annotations
 
 import pytest
-
 from conftest import api_get, get, post
 
 
@@ -137,7 +136,7 @@ def test_detail_shows_a_fetch_snippet(client, hub, fixture_reference):
     # Act
     response = get(client, url, "stranger")
     # Assert
-    assert b"stx.dataset.fetch_reference(&quot;fixture-set&quot;" in response.content
+    assert b"dataset.fetch_reference(&quot;fixture-set&quot;" in response.content
 
 
 def test_detail_shows_the_licence(client, hub, fixture_reference):
