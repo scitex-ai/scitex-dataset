@@ -10,6 +10,11 @@ from pathlib import Path
 
 import pytest
 
+if sys.version_info >= (3, 11):
+    import tomllib
+else:
+    import tomli as tomllib
+
 SKILL_PAGE = ("_skills/scitex-dataset/SKILL.md", b"Dataset skill")
 ROOT = Path(__file__).resolve().parents[2]
 THEME_LICENSE = "_static/LICENSE-sphinx-rtd-theme.txt"
@@ -26,7 +31,7 @@ def docs_tree(tmp_path):
         THEME_LICENSE: (
             ROOT / "src/scitex_dataset/_sphinx_html" / THEME_LICENSE
         ).read_bytes(),
-        "index.html": b'<img src="_static/icon.svg">',
+        "index.html": b'<title>Home &mdash; scitex-dataset v0.8.3</title><img src="_static/icon.svg">',
         "_static/icon.svg": b"<svg></svg>",
         "_sources/index.rst.txt": b"Dataset documentation",
     }
@@ -237,11 +242,29 @@ def test_broken_links_in_identical_copies_are_refused(docs_tree, markup):
     assert error and "Broken documentation link in index.html" in error
 
 
+@pytest.mark.parametrize(
+    "title", [b"", b"<title>Guide &mdash; scitex-dataset v0.8.2</title>"]
+)
+def test_outdated_or_missing_page_version_is_refused(docs_tree, title):
+    # Arrange
+    root, dist, contents = docs_tree
+    contents["guide.html"] = title + b"<p>Current release v0.8.3</p>"
+    (root / "src/scitex_dataset/_sphinx_html/guide.html").write_bytes(
+        contents["guide.html"]
+    )
+    _archives(dist, contents, contents)
+    # Act
+    error = _rejection(root, dist)
+    # Assert
+    assert error == "Expected scitex-dataset v0.8.3 in title of guide.html"
+
+
 def test_nested_documentation_links_resolve_without_network(docs_tree):
     # Arrange
     root, dist, contents = docs_tree
-    contents["index.html"] = b'<a href="api/guide.html?q=1#read%2Dme">Guide</a>'
+    contents["index.html"] += b'<a href="api/guide.html?q=1#read%2Dme">Guide</a>'
     contents["api/guide.html"] = (
+        b"<title>Guide &mdash; scitex-dataset v0.8.3</title>"
         b'<p id="read-me"><img src="../_static/icon.svg"></p>'
         b'<a href="https://example.invalid/">External</a>'
     )
@@ -256,12 +279,14 @@ def test_nested_documentation_links_resolve_without_network(docs_tree):
     assert error is None
 
 
-def test_shipped_manual_links_resolve_locally():
+def test_shipped_manual_links_and_release_match():
     # Arrange
     bundle = ROOT / "src/scitex_dataset/_sphinx_html"
     files = CHECK._read_bundle(bundle, "documentation")
+    with (ROOT / "pyproject.toml").open("rb") as project:
+        version = tomllib.load(project)["project"]["version"]
     # Act
-    CHECK._check_links(files)
+    CHECK._check_pages(files, version)
     # Assert
     assert "index.html" in files
 

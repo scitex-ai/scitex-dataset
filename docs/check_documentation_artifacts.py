@@ -39,19 +39,31 @@ class _Page(HTMLParser):
         super().__init__()
         self.ids = set()
         self.links = []
+        self.title = ""
+        self.in_title = False
         self.feed(content.decode("utf-8"))
         self.close()
 
     def handle_starttag(self, tag, attrs):
+        if tag == "title":
+            self.in_title = True
         for name, value in attrs:
             if name == "id" and value:
                 self.ids.add(value)
             elif name in {"href", "src"} and value:
                 self.links.append(value)
 
+    def handle_data(self, data):
+        if self.in_title:
+            self.title += data
 
-def _check_links(files):
-    """Check relative HTML references against bundle members only."""
+    def handle_endtag(self, tag):
+        if tag == "title":
+            self.in_title = False
+
+
+def _check_pages(files, version):
+    """Check local references and the release shown on each page."""
     pages = {
         name: _Page(data) for name, data in files.items() if name.endswith(".html")
     }
@@ -71,6 +83,9 @@ def _check_links(files):
                 and unquote(url.fragment) not in pages[target].ids
             ):
                 raise ValueError(f"Broken documentation link in {name}: {link}")
+        expected = f"scitex-dataset v{version}"
+        if page.title.strip().rsplit(" — ", 1)[-1] != expected:
+            raise ValueError(f"Expected {expected} in title of {name}")
 
 
 def _check_metadata(data, version):
@@ -96,13 +111,6 @@ def check(source_root, distribution_root):
     }
     if hashlib.sha256(expected.get(THEME_LICENSE, b"")).hexdigest() != THEME_SHA256:
         raise ValueError("Missing or changed Sphinx theme license")
-    _check_links(
-        {
-            name: data
-            for (folder, name), data in expected.items()
-            if folder == "_sphinx_html"
-        }
-    )
     dist = pathlib.Path(distribution_root)
     wheels, archives = list(dist.glob("*.whl")), list(dist.glob("*.tar.gz"))
     if len(wheels) != 1 or len(archives) != 1:
@@ -115,6 +123,14 @@ def check(source_root, distribution_root):
         or wheels[0].name != f"{release}-py3-none-any.whl"
     ):
         raise ValueError("Distribution filenames do not match")
+    _check_pages(
+        {
+            name: data
+            for (folder, name), data in expected.items()
+            if folder == "_sphinx_html"
+        },
+        version,
+    )
     with zipfile.ZipFile(wheels[0]) as wheel:
         _check_session_records(wheel.namelist())
         if len(wheel.namelist()) != len(set(wheel.namelist())):
