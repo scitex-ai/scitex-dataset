@@ -35,10 +35,14 @@
 
 /* Long Python names, defaults and paths must fit beside the navigation. */
 @media (max-width: 1024px) {
-  .rst-content dl.py {
+  .rst-content,
+  .wy-breadcrumbs {
     overflow-wrap: anywhere;
   }
 
+  .rst-content code.literal,
+  .rst-content code.literal .pre,
+  .rst-content .modindextable code,
   .rst-content dt.sig,
   .rst-content dt.sig .pre,
   .rst-content dl.field-list .pre {
@@ -46,6 +50,7 @@
     overflow-wrap: anywhere;
   }
 
+  .rst-content dl.option dl.field-list,
   .rst-content dl.py dl.field-list {
     display: block;
   }
@@ -57,6 +62,12 @@
 }
 
 @media (max-width: 768px) {
+  /* Sphinx sets column widths inline. Stack long index entries on phones. */
+  .rst-content .genindextable td {
+    display: block;
+    width: 100% !important;
+  }
+
   .wy-menu-vertical li.toctree-l4 > a {
     min-height: 44px;
     font-size: 14px;
