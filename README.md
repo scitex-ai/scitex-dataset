@@ -19,7 +19,7 @@
   <a href="https://scitex-dataset.readthedocs.io/en/latest/"><img src="https://img.shields.io/readthedocs/scitex-dataset?label=docs" alt="docs"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/scitex-ai/scitex-dataset/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/scitex-ai/scitex-dataset/ci.yml?branch=develop&amp;label=ci" alt="ci"></a>
+  <a href="https://github.com/scitex-ai/scitex-dataset/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/scitex-ai/scitex-dataset/ci.yml?branch=develop&amp;label=tests" alt="tests"></a>
   <a href="https://codecov.io/gh/scitex-ai/scitex-dataset"><img src="https://img.shields.io/codecov/c/github/scitex-ai/scitex-dataset/develop?label=cov" alt="cov"></a>
 </p>
 <!-- scitex-badges:end -->
