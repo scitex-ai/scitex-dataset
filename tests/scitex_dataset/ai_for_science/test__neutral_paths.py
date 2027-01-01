@@ -401,6 +401,22 @@ class TestNotebookStructuralScan:
 
 
 class TestContractVersion:
+    def test_cache_without_scan_extensions_is_refused(self, tmp_path):
+        # Arrange
+        raw, tasks = _stage_core(tmp_path)
+        folder = tmp_path / "for_solver"
+        options = dict(for_solver_dir=folder, tasks=tasks, raw_dir=raw)
+        _standardize.write_for_solver_per_capsule(**options)
+        ledger = folder / ".materialization-identity.json"
+        data = json.loads(ledger.read_text())
+        for entry in data["materializations"].values():
+            entry.pop("value_scan_extensions", None)
+        ledger.write_text(json.dumps(data))
+        # Act
+        # Assert
+        with pytest.raises(_standardize.StaleMaterializationError):
+            _standardize.write_for_solver_per_capsule(**options)
+
     def test_materialization_contract_is_v4(self):
         # Arrange
         # Act

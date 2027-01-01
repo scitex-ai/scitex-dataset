@@ -60,8 +60,11 @@ LEAK_DIRS = ("results", "result", "output", "outputs", "log", "logs", "dump", "d
 _LEAK_FILE_RE = re.compile(r"(^|[_.-])log([_.-]|$)", re.IGNORECASE)
 _LEAK_FILE_EXTS = {".log", ".txt", ".out", ".csv", ".tsv", ".dat"}
 
+_PROGRAM_EXTS = {".py", ".r", ".ipynb", ".sh", ".jl", ".m", ".do"}
+
 # Text extensions scanned by the value-verify guard (:func:`_assert_no_value_leak`).
 _SCAN_EXTS = {
+    *_PROGRAM_EXTS,
     ".txt",
     ".md",
     ".csv",
@@ -74,9 +77,6 @@ _SCAN_EXTS = {
     ".tex",
     ".html",
     ".rst",
-    ".py",
-    ".r",
-    ".ipynb",
     ".dat",
     ".cfg",
     ".ini",
