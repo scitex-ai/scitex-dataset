@@ -14,7 +14,12 @@ def register_db_tools(mcp) -> None:
     def db_build(
         sources: Optional[List[str]] = None,
     ) -> Dict[str, Any]:
-        """Build or rebuild the full-text dataset index across catalog sources - use whenever the user asks to populate search, refresh the scitex-dataset index, or pre-warm before bulk querying. Default sources: all 10 catalog sources (HuggingFace is on-demand and excluded from the index by design). The index lives in the shared SciTeX store, so every host and agent reads one catalogue rather than each keeping a private copy."""
+        """Build or refresh the shared full-text dataset index.
+
+        By default this indexes all catalog sources, including GIN.
+        Pass a list of source names to select a subset. HuggingFace is
+        indexed only when explicitly requested.
+        """
         from ... import database
 
         counts = database.build(sources=sources)
@@ -37,7 +42,12 @@ def register_db_tools(mcp) -> None:
         limit: int = 20,
         order_by: str = "downloads",
     ) -> List[Dict[str, Any]]:
-        """Search the dataset index — full-text query plus structured filters (source, modality, subject range, downloads, readme presence). Requires ``db_build`` first. Query syntax: bare words are ANDed, "quoted phrases" are phrases, ``or`` disjoins, a leading ``-`` negates. ``source`` accepts any of the 10 catalog sources (openneuro, dandi, physionet, zenodo, figshare, openml, geo, chembl, moleculenet, clinicaltrials). For HuggingFace, use ``huggingface_search`` (live API)."""
+        """Search the shared dataset index after running ``db_build``.
+
+        Filter by source (for example, ``gin``), modality, subject range,
+        downloads or README presence. Bare words are ANDed, quoted phrases
+        match phrases, ``or`` disjoins and a leading minus excludes a word.
+        """
         from ... import database
 
         return database.search(

@@ -8,9 +8,8 @@ tags: [scitex-dataset-data-sources, scitex-dataset]
 
 # Data Sources
 
-scitex-dataset supports **10 catalog sources** (enumerable, indexable
-into the shared full-text dataset index) plus **HuggingFace Hub** (on-demand
-fetch by repo_id; not indexed by default).
+The shared search index covers **11 catalog sources** by default.
+Use **HuggingFace Hub** on demand to fetch a repository by ID.
 
 Every catalog source exposes the same two callables —
 ``fetch_all_datasets()`` and ``format_dataset(ds)`` — so they plug
@@ -34,6 +33,16 @@ datasets = [dandi.format_dataset(d) for d in dandi.fetch_all_datasets(max_datase
 ```python
 from scitex_dataset.neuroscience import physionet
 datasets = [physionet.format_dataset(d) for d in physionet.fetch_all_datasets()]
+```
+
+### GIN — G-Node research repositories
+```python
+from scitex_dataset.neuroscience import gin
+datasets = gin.fetch_all_datasets(max_datasets=50)
+```
+
+```bash
+scitex-dataset neuroscience gin fetch -n 50
 ```
 
 ### Zenodo — general scientific data (CERN)
