@@ -1,14 +1,18 @@
 /* SciTeX Dataset app. Colors come from the SDK theme tokens, so light and
    dark follow the host shell; the fallbacks keep a bare host readable. */
-.dataset-app { padding: 0 16px 32px; max-width: 1200px; }
+.dataset-app {
+  --dataset-secondary: var(--stx-text-muted, var(--text-secondary, currentColor));
+  padding: 0 16px 32px;
+  max-width: 1200px;
+}
 .dataset-h1 { font-size: 1.375rem; font-weight: 650; margin: 8px 0 6px; }
-.dataset-lede { margin: 0 0 12px; color: var(--stx-text-muted, #666); max-width: 70ch; }
+.dataset-lede { margin: 0 0 12px; color: var(--dataset-secondary); max-width: 70ch; }
 .dataset-section { margin: 20px 0; }
 .dataset-title { font-size: 1.0625rem; font-weight: 600; margin: 0 0 10px; }
 .dataset-subtitle { font-size: 0.875rem; font-weight: 600; margin: 8px 0 4px; }
-.dataset-hint { color: var(--stx-text-muted, #777); font-size: 0.8125rem; }
+.dataset-hint { color: var(--dataset-secondary); font-size: 0.8125rem; }
 .dataset-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-.dataset-crumb { font-size: 0.8125rem; margin: 8px 0 0; color: var(--stx-text-muted, #777); }
+.dataset-crumb { font-size: 0.8125rem; margin: 8px 0 0; color: var(--dataset-secondary); }
 
 .dataset-tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--stx-border, rgba(127, 127, 127, 0.3)); margin: 8px 0 4px; }
 .dataset-tab { padding: 8px 12px; text-decoration: none; color: inherit; border-bottom: 2px solid transparent; font-size: 0.9375rem; }
@@ -31,12 +35,12 @@
 .dataset-card-head { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .dataset-card-title { font-size: 1rem; margin: 8px 0 4px; overflow-wrap: anywhere; }
 .dataset-card-title a { text-decoration: none; }
-.dataset-card-desc { margin: 0 0 8px; font-size: 0.875rem; color: var(--stx-text-muted, #555); }
+.dataset-card-desc { margin: 0 0 8px; font-size: 0.875rem; color: var(--dataset-secondary); }
 .dataset-card-cite { margin: 8px 0 0; font-size: 0.8125rem; overflow-wrap: anywhere; }
 
 .dataset-facts { display: grid; gap: 4px 16px; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); margin: 0; font-size: 0.8125rem; }
 .dataset-facts--wide { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); font-size: 0.875rem; }
-.dataset-facts dt { color: var(--stx-text-muted, #777); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.03em; }
+.dataset-facts dt { color: var(--dataset-secondary); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.03em; }
 .dataset-facts dd { margin: 0; overflow-wrap: anywhere; }
 
 .dataset-repo, .dataset-chip, .dataset-state {
@@ -78,8 +82,8 @@
 
 .dataset-chain { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .dataset-chain-node { border: 1px solid var(--stx-border, rgba(127, 127, 127, 0.3)); border-radius: 8px; padding: 8px 12px; position: relative; }
-.dataset-chain-node + .dataset-chain-node::before { content: "↓"; position: absolute; top: -17px; left: 18px; color: var(--stx-text-muted, #777); }
-.dataset-chain-kind { font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--stx-text-muted, #777); margin-right: 6px; }
+.dataset-chain-node + .dataset-chain-node::before { content: "↓"; position: absolute; top: -17px; left: 18px; color: var(--dataset-secondary); }
+.dataset-chain-kind { font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--dataset-secondary); margin-right: 6px; }
 .dataset-chain-node--step { border-style: dashed; }
 
 .dataset-flash { padding: 6px 10px; border-radius: 4px; }
