@@ -40,8 +40,33 @@
   }
 
   .rst-content dt.sig,
-  .rst-content dt.sig .pre {
+  .rst-content dt.sig .pre,
+  .rst-content dl.field-list .pre {
     white-space: normal;
     overflow-wrap: anywhere;
+  }
+
+  .rst-content dl.py dl.field-list {
+    display: block;
+  }
+
+  .rst-content dl.py dl.field-list > dd {
+    margin-left: 0;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .wy-menu-vertical li.toctree-l4 > a {
+    min-height: 44px;
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .wy-menu-vertical li.toctree-l4 > a code,
+  .wy-menu-vertical li.toctree-l4 > a .pre {
+    font-size: inherit;
+    white-space: normal;
   }
 }
