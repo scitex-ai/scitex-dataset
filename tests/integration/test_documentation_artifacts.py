@@ -196,6 +196,56 @@ def test_incomplete_theme_license_in_every_copy_is_refused(docs_tree):
     assert error == "Missing or changed Sphinx theme license"
 
 
+@pytest.mark.parametrize(
+    "markup",
+    [
+        b'<img src="missing.svg">',
+        b'<a href="missing.html">Help</a>',
+        b'<a href="index.html#missing">Help</a>',
+        b'<a href="#missing">Help</a>',
+    ],
+)
+def test_broken_links_in_identical_copies_are_refused(docs_tree, markup):
+    # Arrange
+    root, dist, contents = docs_tree
+    contents["index.html"] = markup
+    (root / "src/scitex_dataset/_sphinx_html/index.html").write_bytes(markup)
+    _archives(dist, contents, contents)
+    # Act
+    error = _rejection(root, dist)
+    # Assert
+    assert error and "Broken documentation link in index.html" in error
+
+
+def test_nested_documentation_links_resolve_without_network(docs_tree):
+    # Arrange
+    root, dist, contents = docs_tree
+    contents["index.html"] = b'<a href="api/guide.html?q=1#read%2Dme">Guide</a>'
+    contents["api/guide.html"] = (
+        b'<p id="read-me"><img src="../_static/icon.svg"></p>'
+        b'<a href="https://example.invalid/">External</a>'
+    )
+    bundle = root / "src/scitex_dataset/_sphinx_html"
+    (bundle / "api").mkdir()
+    for name, content in contents.items():
+        (bundle / name).write_bytes(content)
+    _archives(dist, contents, contents)
+    # Act
+    error = _rejection(root, dist)
+    # Assert
+    assert error is None
+
+
+def test_shipped_manual_links_resolve_locally():
+    # Arrange
+    bundle = ROOT / "src/scitex_dataset/_sphinx_html"
+    files = CHECK._read_bundle(bundle, "documentation")
+    # Act
+    CHECK._check_links(files)
+    # Assert
+    assert "index.html" in files
+
+
 def test_missing_wheel_icon_is_refused(docs_tree):
     # Arrange
     root, dist, contents = docs_tree

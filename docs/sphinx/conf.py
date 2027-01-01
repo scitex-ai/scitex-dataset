@@ -147,3 +147,13 @@ myst_enable_extensions = [
 intersphinx_mapping = {
     "python": ("https://docs.python.org/3", None),
 }
+
+
+def _strip_installed_version(app, ctx, lines):
+    """Keep the source release in the page title, not the builder's CLI banner."""
+    if ctx.command_path == project and lines and lines[0].startswith(f"{project} (v"):
+        lines[0] = lines[0].partition(") — ")[2] or lines[0]
+
+
+def setup(app):
+    app.connect("sphinx-click-process-description", _strip_installed_version)

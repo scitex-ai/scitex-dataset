@@ -113,6 +113,7 @@ scitex-dataset completion status --json
 | Command | Purpose |
 |---|---|
 | `<domain>` (6 groups) | Domain → source → action chain |
+| `api` | List REST operations and MCP tools with `api list` |
 | `completion` | Install or inspect a completion drop-in (`install`, `status`) |
 | `db` | Full-text dataset index (`build`, `search`, `show-stats`, `clear`) |
 | `docs` | Browse package documentation |

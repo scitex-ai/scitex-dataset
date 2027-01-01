@@ -17,11 +17,10 @@
   <a href="https://pypi.org/project/scitex-dataset/"><img src="https://img.shields.io/pypi/v/scitex-dataset?label=pypi" alt="pypi"></a>
   <a href="https://pypi.org/project/scitex-dataset/"><img src="https://img.shields.io/pypi/pyversions/scitex-dataset?label=python" alt="python"></a>
   <a href="https://scitex-dataset.readthedocs.io/en/latest/"><img src="https://img.shields.io/readthedocs/scitex-dataset?label=docs" alt="docs"></a>
-  <a href="https://github.com/ywatanabe1989/scitex-dataset/actions/workflows/rtd-sphinx-build-on-ubuntu-latest.yml"><img src="https://img.shields.io/github/actions/workflow/status/ywatanabe1989/scitex-dataset/rtd-sphinx-build-on-ubuntu-latest.yml?branch=develop&label=docs" alt="docs"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/ywatanabe1989/scitex-dataset/actions/workflows/pytest-matrix-on-ubuntu-py3-11-3-12-3-13.yml"><img src="https://img.shields.io/github/actions/workflow/status/ywatanabe1989/scitex-dataset/pytest-matrix-on-ubuntu-py3-11-3-12-3-13.yml?branch=develop&label=tests" alt="tests"></a>
-  <a href="https://codecov.io/gh/ywatanabe1989/scitex-dataset"><img src="https://img.shields.io/codecov/c/github/ywatanabe1989/scitex-dataset/develop?label=cov" alt="cov"></a>
+  <a href="https://github.com/scitex-ai/scitex-dataset/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/scitex-ai/scitex-dataset/ci.yml?branch=develop&amp;label=tests" alt="tests"></a>
+  <a href="https://codecov.io/gh/scitex-ai/scitex-dataset"><img src="https://img.shields.io/codecov/c/github/scitex-ai/scitex-dataset/develop?label=cov" alt="cov"></a>
 </p>
 <!-- scitex-badges:end -->
 
@@ -81,7 +80,7 @@ It prints:
 Practice EEG
 ```
 
-Tested with 0.18.1.
+Tested with 0.18.2.
 
 ## Demo
 
@@ -155,7 +154,7 @@ The Makefile honours `PYTHON=`:
 PYTHON=/opt/venv-agent/bin/python make install
 ```
 
-See issue [#38](https://github.com/ywatanabe1989/scitex-dataset/issues/38).
+See issue [#38](https://github.com/scitex-ai/scitex-dataset/issues/38).
 
 </details>
 
@@ -264,7 +263,7 @@ scitex-dataset list-python-apis -v          # list Python API tree
 scitex-dataset mcp list-tools -v            # list MCP tools
 ```
 
-> **[Full CLI reference](https://scitex-dataset.readthedocs.io/en/latest/quickstart.html)**
+> **[Full CLI reference](https://scitex-dataset.readthedocs.io/en/latest/cli_reference.html#scitex-dataset)**
 
 </details>
 
@@ -273,27 +272,27 @@ scitex-dataset mcp list-tools -v            # list MCP tools
 
 <br>
 
-AI agents can discover and query neuroscience datasets autonomously.
+Use these names with the standalone server. Run
+`scitex-dataset mcp list-tools -v` for all tools and parameters.
 
 | Tool | Description |
 |------|-------------|
-| `dataset_list_sources` | Enumerate the supported sources |
-| `dataset_filter_results` | Filter / rank fetched datasets in memory |
-| `dataset_<src>_fetch` | One per catalog source (10 total) |
-| `dataset_huggingface_fetch` / `_search` / `_info` / `_download_file` | HuggingFace family |
-| `dataset_fetch_file` / `dataset_fetch_reference` / `dataset_list_references` | sha256-verified file fetch with provenance |
-| `dataset_db_build` / `_search` / `_show_stats` | Full-text dataset index |
-| `dataset_skills_list` / `_get` | Bundled skill pages |
+| `list_sources` | List supported repositories |
+| `openneuro_fetch` | Fetch OpenNeuro metadata |
+| `filter_results` | Filter and rank records in memory |
+| `huggingface_search` | Search HuggingFace Hub |
+| `fetch_reference` | Fetch a reference file and verify its checksum |
+| `db_search` | Search the dataset index |
+| `db_show_stats` | Show index statistics |
+| `skills_get` | Read a bundled guide |
 
-<sub><b>Table 2.</b> MCP tools across catalog fetchers, HuggingFace,
-verified file fetch, the dataset index, and skill introspection. Every MCP tool has a matching
-public Python alias (e.g. ``scitex_dataset.openneuro_fetch``).</sub>
+<sub><b>Table 2.</b> Selected standalone MCP tools.</sub>
 
 ```bash
 scitex-dataset mcp start
 ```
 
-> **[Full MCP specification](https://scitex-dataset.readthedocs.io/en/latest/api/scitex_dataset._mcp.html)**
+> **[MCP server commands](https://scitex-dataset.readthedocs.io/en/latest/cli_reference.html#scitex-dataset-mcp)**
 
 </details>
 

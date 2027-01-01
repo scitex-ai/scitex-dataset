@@ -86,33 +86,21 @@ catalog records; it does not take a dataset ID as a positional argument.
 
 ## MCP Tools
 
+Use these names with the standalone server. Run
+`scitex-dataset mcp list-tools -v` for all tools and parameters.
+
 | Tool | Description |
 |------|-------------|
-| `dataset_list_sources` | Enumerate the supported sources |
-| `dataset_search` | Filter + rank an in-memory list of fetched datasets |
-| `dataset_openneuro_fetch` | Fetch BIDS metadata from OpenNeuro |
-| `dataset_dandi_fetch` | Fetch NWB metadata from DANDI Archive |
-| `dataset_physionet_fetch` | Fetch PhysioNet databases |
-| `dataset_zenodo_fetch` | Fetch Zenodo records (query) |
-| `dataset_figshare_fetch` | Fetch Figshare items (query) |
-| `dataset_openml_fetch` | Fetch OpenML datasets |
-| `dataset_moleculenet_fetch` | Fetch MoleculeNet benchmarks |
-| `dataset_geo_fetch` | Fetch GEO series |
-| `dataset_chembl_fetch` | Fetch ChEMBL bioactivity records |
-| `dataset_clinicaltrials_fetch` | Fetch ClinicalTrials.gov studies |
-| `dataset_hf_fetch` | Snapshot-download a HuggingFace repo |
-| `dataset_hf_search` | Search HuggingFace Hub |
-| `dataset_hf_info` | Get HF dataset/model metadata |
-| `dataset_hf_download_file` | Download one file from an HF repo |
-| `dataset_fetch_file` | Download one file by URL, verify sha256, cache, return provenance record |
-| `dataset_fetch_reference` | Fetch a registered reference file (e.g. `mnist`) with license + citation |
-| `dataset_list_references` | List registered reference files |
-| `dataset_db_build` | Build/refresh the full-text dataset index |
-| `dataset_db_search` | Search the dataset index |
-| `dataset_db_stats` | Dataset-index statistics |
-| `dataset_skills_list` | List bundled skill pages |
-| `dataset_skills_get` | Read a bundled skill page by name |
+| `list_sources` | List supported repositories |
+| `openneuro_fetch` | Fetch OpenNeuro metadata |
+| `filter_results` | Filter and rank records in memory |
+| `huggingface_search` | Search HuggingFace Hub |
+| `fetch_reference` | Fetch a reference file and verify its checksum |
+| `db_search` | Search the dataset index |
+| `db_show_stats` | Show index statistics |
+| `skills_get` | Read a bundled guide |
 
+See the [full tool list](11_mcp-tools.md) for project and benchmark operations.
 
 ## Environment
 

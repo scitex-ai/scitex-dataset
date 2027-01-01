@@ -8,29 +8,58 @@ tags: [scitex-dataset-mcp-tools, scitex-dataset]
 
 # MCP Tools
 
+These names apply to the standalone server. A client that combines servers may add a prefix.
+Run `scitex-dataset mcp list-tools -v` for parameters.
+
+## Discovery and catalog access
+
 | Tool | Description |
 |------|-------------|
-| `dataset_list_sources` | List the supported sources |
-| `dataset_filter_results` | Filter / rank fetched datasets in memory |
-| `dataset_openneuro_fetch` | Fetch from OpenNeuro |
-| `dataset_dandi_fetch` | Fetch from DANDI |
-| `dataset_physionet_fetch` | Fetch from PhysioNet |
-| `dataset_zenodo_fetch` | Fetch from Zenodo |
-| `dataset_figshare_fetch` | Fetch from Figshare |
-| `dataset_openml_fetch` | Fetch from OpenML |
-| `dataset_moleculenet_fetch` | Fetch from MoleculeNet |
-| `dataset_geo_fetch` | Fetch from GEO |
-| `dataset_chembl_fetch` | Fetch from ChEMBL |
-| `dataset_clinicaltrials_fetch` | Fetch from ClinicalTrials.gov |
-| `dataset_hf_fetch` | Snapshot-download an HF repo |
-| `dataset_hf_search` | Search HuggingFace Hub |
-| `dataset_hf_info` | Get HF dataset/model metadata |
-| `dataset_hf_download_file` | Download one file from an HF repo |
-| `dataset_fetch_file` | Download one file by URL, verify sha256, cache, return provenance record |
-| `dataset_fetch_reference` | Fetch a registered reference file (e.g. `mnist`) with license + citation |
-| `dataset_list_references` | List registered reference files |
-| `dataset_db_build` | Build the full-text dataset index |
-| `dataset_db_search` | Search the dataset index |
-| `dataset_db_stats` | Dataset-index statistics |
-| `dataset_skills_list` | List bundled skill pages |
-| `dataset_skills_get` | Read a bundled skill page by name |
+| `list_sources` | List the supported sources |
+| `filter_results` | Filter / rank fetched datasets in memory |
+| `openneuro_fetch` | Fetch from OpenNeuro |
+| `dandi_fetch` | Fetch from DANDI |
+| `physionet_fetch` | Fetch from PhysioNet |
+| `zenodo_fetch` | Fetch from Zenodo |
+| `figshare_fetch` | Fetch from Figshare |
+| `openml_fetch` | Fetch from OpenML |
+| `moleculenet_fetch` | Fetch from MoleculeNet |
+| `geo_fetch` | Fetch from GEO |
+| `chembl_fetch` | Fetch from ChEMBL |
+| `clinicaltrials_fetch` | Fetch from ClinicalTrials.gov |
+| `huggingface_fetch` | Snapshot-download an HF repo |
+| `huggingface_search` | Search HuggingFace Hub |
+| `huggingface_info` | Get HF dataset/model metadata |
+| `huggingface_download_file` | Download one file from an HF repo |
+| `fetch_file` | Download one file by URL, verify sha256, cache, return provenance record |
+| `fetch_reference` | Fetch a registered reference file (e.g. `mnist`) with license + citation |
+| `list_references` | List registered reference files |
+| `db_build` | Build the full-text dataset index |
+| `db_search` | Search the dataset index |
+| `db_show_stats` | Dataset-index statistics |
+| `skills_list` | List bundled skill pages |
+| `skills_get` | Read a bundled skill page by name |
+
+## Benchmark preparation
+
+| Tool | Description |
+|------|-------------|
+| `corebench_standardize` | Prepare CORE-Bench files |
+| `bixbench_standardize` | Prepare BixBench files |
+| `biomysterybench_standardize` | Prepare BioMysteryBench files |
+
+Keep evaluation files outside the solver's accessible directories.
+
+## Dataset and project operations
+
+| Tool | Description |
+|------|-------------|
+| `dataset_datasets_list` | Search the dataset catalog |
+| `dataset_datasets_get` | Read one dataset record |
+| `dataset_curated_datasets_list` | List curated datasets |
+| `dataset_curated_datasets_get` | Read one curated dataset |
+| `dataset_cache_entries_get` | Inspect a cache entry |
+| `dataset_jobs_get` | Check a project job |
+| `dataset_project_datasets_list` | List datasets in a project |
+| `dataset_project_datasets_create` | Add a dataset to a project |
+| `dataset_project_datasets_fetch` | Request a project dataset download |
