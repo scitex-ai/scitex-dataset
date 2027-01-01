@@ -31,7 +31,8 @@ for ds in db_search("EEG epilepsy", limit=5):
 
 `scitex_dataset.database` searches the shared PostgreSQL index.
 Preview the destination with `scitex-dataset db build --dry-run` before
-connecting. Use `scitex-dataset db show-stats` to check the record count.
+connecting. Searching or checking statistics can create missing tables
+on the first connection. Use `scitex-dataset db show-stats` to check the record count.
 If you need to populate the index, `scitex-dataset db build` writes to that store.
 
 ## CLI

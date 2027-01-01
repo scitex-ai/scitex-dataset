@@ -139,7 +139,9 @@ too.
 
 The index lives in a shared PostgreSQL store. Check the destination with
 `scitex_dataset.database.store_description()` before connecting.
-`SCITEX_STORE_DSN` selects the store. If `db_show_stats()["exists"]` is
+`SCITEX_STORE_DSN` selects the store. Both `db_search()` and `db_show_stats()`
+can create missing index tables on the first connection.
+If `db_show_stats()["exists"]` is
 false, the index has no records. The result still includes `store` and
 `message`, but no counts or build time.
 

@@ -112,6 +112,9 @@ def db_search(
 ) -> None:
     """Search the dataset index.
 
+    The first connection can create missing index tables. Preview the
+    destination without connecting with scitex-dataset db build --dry-run.
+
     \b
     Example:
       $ scitex-dataset db search "EEG"
@@ -166,6 +169,9 @@ def db_stats_deprecated(ctx):
 @click.option("--json", "as_json", is_flag=True, help="Emit stats as JSON to stdout.")
 def db_show_stats(as_json: bool) -> None:
     """Show index statistics.
+
+    The first connection can create missing index tables. Preview the
+    destination without connecting with scitex-dataset db build --dry-run.
 
     \b
     Example:
