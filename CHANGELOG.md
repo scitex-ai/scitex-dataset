@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Update the README badges and link directly to the CLI and MCP command references.
+- Keep the documentation builder's installed version out of the bundled CLI guide.
+
 ## [0.18.2] - 2027-01-01
 
 - Keep the Quick Start example in sync with its output and use portable
