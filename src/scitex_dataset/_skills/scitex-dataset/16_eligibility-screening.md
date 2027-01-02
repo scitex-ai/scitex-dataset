@@ -7,24 +7,40 @@ tags: [scitex-dataset-eligibility-screening, scitex-dataset-ai-for-science, scit
 
 # Eligibility screening
 
-Which capsules or problems qualify for an experiment is a config, not code.
+Choose which research tasks to include by writing rules in JSON or YAML.
 Adapters supply facts for each unit and one engine applies the rules the same
 way for every benchmark. The result lists every unit in a fixed order, so a
 selection can be frozen and audited.
 
+## Try two invented records offline
+
+In a new empty directory, create these three text files. Create the
+`raw/dataset` directory first. The adapter reads both lists before filtering.
+Both records qualify. The target limits the selection to one.
+
+| File | Contents |
+|---|---|
+| `raw/dataset/core_train.json` | `[{"capsule_id":"demo-10"},{"capsule_id":"demo-2"}]` |
+| `raw/core_test.json` | `[]` |
+| `criteria.json` | `{"benchmark":"corebench","rules":[{"id":"train","fact":"split","in":["train"]}],"target":1}` |
+
 ```bash
-scitex-dataset ai-for-science corebench screen \
-  --config criteria.yaml --raw-dir /data/ai-for-science/corebench/raw \
-  --fetch --out eligibility.json
+scitex-dataset ai-for-science corebench screen --config criteria.json --raw-dir raw
 ```
 
+Or use Python in the same directory.
+
 ```python
-from scitex_dataset.ai_for_science import screen_eligibility, write_eligibility_result
-raw = "/data/ai-for-science/corebench/raw"
-result = screen_eligibility("criteria.yaml", raw_dir=raw, fetch=True)
-write_eligibility_result(result, "eligibility.json")
-result["selected"]    # native ids in order; pass each to prepare(only=...)
+from scitex_dataset.ai_for_science import screen_eligibility
+result = screen_eligibility("criteria.json", raw_dir="raw", fetch=False)
+print(result["selected"])
 ```
+
+Expect `demo-2` in the CLI selection and `['demo-2']` in Python.
+To save the CLI result, add `--out eligibility.json` with a fresh filename.
+This example checks only the split.
+Rules that need missing archive sizes can make network requests even without
+`--fetch`. A training filter alone does not restrict which files are read.
 
 ## Config (`scitex-dataset/eligibility-config-v1`)
 

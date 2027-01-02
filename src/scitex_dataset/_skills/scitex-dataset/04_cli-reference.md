@@ -130,10 +130,11 @@ scitex-dataset db show-stats
 scitex-dataset db show-stats --json
 ```
 
-Optional Bash completion writes a script. Check its location with `status`.
+Preview the Bash completion path and check whether a script is installed.
+Remove `--dry-run` to install it. This can replace the script without asking.
 
 ```bash
-scitex-dataset completion install --shell bash
+scitex-dataset completion install --shell bash --dry-run
 scitex-dataset completion status --json
 ```
 
