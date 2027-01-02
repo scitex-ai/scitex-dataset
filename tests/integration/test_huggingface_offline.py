@@ -12,6 +12,64 @@ from scitex_dataset.cache import _stage_snapshot
 from scitex_dataset.project._fetch import _link_into_project
 
 
+def _resolve_cache(root):
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "from scitex_dataset.general.huggingface import _resolve_local_dir; "
+            "print(_resolve_local_dir('demo/sample', spartan_detect=False))",
+        ],
+        env={
+            "HOME": str(root / "home"),
+            "SCITEX_DIR": str(root / "user"),
+            "PYTHONPATH": str(Path(__file__).resolve().parents[2] / "src"),
+            "PYTHONDONTWRITEBYTECODE": "1",
+        },
+        cwd=root,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    return Path(result.stdout.strip())
+
+
+@pytest.fixture
+def legacy_cache(tmp_path):
+    (tmp_path / ".git").mkdir()
+    legacy = tmp_path / "user/dataset/huggingface/demo_sample"
+    legacy.mkdir(parents=True)
+    (legacy / "item").write_bytes(b"original")
+    return legacy
+
+
+def test_project_leaves_legacy_user_cache_in_place(tmp_path, legacy_cache):
+    # Arrange
+    project = tmp_path / ".scitex/dataset"
+    project.mkdir(parents=True)
+    # Act
+    resolved = _resolve_cache(tmp_path)
+    # Assert
+    assert (resolved, legacy_cache.is_dir(), resolved.exists()) == (
+        project / "runtime/huggingface/demo_sample",
+        True,
+        False,
+    )
+
+
+def test_user_scope_migrates_legacy_cache(tmp_path, legacy_cache):
+    # Arrange
+    target = tmp_path / "user/dataset/runtime/huggingface/demo_sample"
+    # Act
+    resolved = _resolve_cache(tmp_path)
+    # Assert
+    assert (resolved, legacy_cache.exists(), (target / "item").read_bytes()) == (
+        target,
+        False,
+        b"original",
+    )
+
+
 @pytest.mark.parametrize(
     ("call", "relative"),
     [
@@ -147,3 +205,35 @@ def test_empty_snapshot_is_rejected(tmp_path):
     # Assert
     with pytest.raises(FetchError, match="empty"):
         _stage_snapshot(tmp_path, snapshot, tmp_path / "files", lambda *_: None)
+
+
+def test_model_info_without_description_uses_model_page():
+    # Arrange
+    from huggingface_hub import ModelInfo
+
+    from scitex_dataset.general.huggingface import _repository_metadata
+
+    info = ModelInfo(id="demo/sample")
+    # Act
+    result = _repository_metadata(info, "model")
+    # Assert
+    assert (result["description"], result["url"]) == (
+        "",
+        "https://huggingface.co/demo/sample",
+    )
+
+
+def test_dataset_info_keeps_description_and_dataset_page():
+    # Arrange
+    from huggingface_hub import DatasetInfo
+
+    from scitex_dataset.general.huggingface import _repository_metadata
+
+    info = DatasetInfo(id="demo/sample", description="Example")
+    # Act
+    result = _repository_metadata(info, "dataset")
+    # Assert
+    assert (result["description"], result["url"]) == (
+        "Example",
+        "https://huggingface.co/datasets/demo/sample",
+    )

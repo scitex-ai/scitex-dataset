@@ -1,9 +1,26 @@
-"""Runtime creation must keep regenerable data outside version control."""
+"""Project scope and runtime creation in real Git repositories."""
 
 import os
 import subprocess
 import sys
 from pathlib import Path
+
+import pytest
+
+from scitex_dataset._config import project_root
+
+
+@pytest.mark.parametrize("start", [".", "subdir"])
+def test_project_scope_stops_at_repository_without_local_settings(tmp_path, start):
+    # Arrange
+    (tmp_path / ".scitex" / "dataset").mkdir(parents=True)
+    repo = tmp_path / "repo"
+    (repo / "subdir").mkdir(parents=True)
+    subprocess.run(["git", "-C", str(repo), "init", "-q"], check=True)
+    # Act
+    scope = project_root(repo / start)
+    # Assert
+    assert scope is None
 
 
 def test_runtime_creation_ignores_new_cache_in_real_git_repository(tmp_path):

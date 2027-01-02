@@ -8,7 +8,7 @@ from typing import Any, Dict, List, Optional
 
 
 def register_hf_tools(mcp) -> None:
-    """Register ``dataset_hf_*`` tools (alias-named ``dataset_huggingface_*`` also accepted)."""
+    """Register the four standalone ``huggingface_*`` tools."""
 
     @mcp.tool()
     def huggingface_fetch(
@@ -18,7 +18,11 @@ def register_hf_tools(mcp) -> None:
         max_workers: int = 4,
         hf_home_override: Optional[str] = None,
     ) -> str:
-        """Fetch a complete HuggingFace dataset or model to disk - use whenever the user asks to download an HF dataset (gated or public), access Anthropic/BioMysteryBench-full or other large models/datasets, or cache HF content to project filesystem (especially on Spartan with HF_HOME override). Drop-in replacement for huggingface_hub.snapshot_download with smart project-FS routing."""
+        """Download a Hugging Face dataset or model snapshot.
+
+        Set local_dir to choose the Hub cache. The returned path points to
+        the snapshot inside it. For one file, use huggingface_download_file.
+        """
         from ...general.huggingface import fetch_dataset
 
         result_path = fetch_dataset(
@@ -35,7 +39,10 @@ def register_hf_tools(mcp) -> None:
         query: str,
         limit: int = 50,
     ) -> List[Dict[str, Any]]:
-        """Search the HuggingFace Hub for datasets by keyword - use whenever the user asks to find or browse HF datasets by query, discover public ML benchmarks, or search for domain-specific datasets (biology, medical, etc.). Drop-in replacement for HuggingFace Hub web search or huggingface_hub.list_datasets()."""
+        """Search Hugging Face datasets by keyword and return metadata.
+
+        Use limit to cap the number of records. The default is 50.
+        """
         from ...general.huggingface import search_hub
 
         return search_hub(query=query, limit=limit)
@@ -45,7 +52,11 @@ def register_hf_tools(mcp) -> None:
         repo_id: str,
         repo_type: str = "dataset",
     ) -> Dict[str, Any]:
-        """Get metadata about a HuggingFace dataset or model - use whenever the user asks for info about a specific HF repo, check license / size / gating, or verify before downloading. Drop-in replacement for huggingface_hub.dataset_info() / model_info()."""
+        """Get Hugging Face metadata for a dataset or model.
+
+        Set repo_type to "model" for models. Check the returned repository
+        URL for the license and file sizes.
+        """
         from ...general.huggingface import dataset_info
 
         return dataset_info(repo_id=repo_id, repo_type=repo_type)
@@ -57,7 +68,11 @@ def register_hf_tools(mcp) -> None:
         local_dir: Optional[str] = None,
         repo_type: str = "dataset",
     ) -> str:
-        """Download a single file from a HuggingFace repository - use when the user wants just one file (README.md, metadata.json, single data file) without the full snapshot. Drop-in replacement for huggingface_hub.hf_hub_download with project-FS awareness."""
+        """Download one file from a Hugging Face dataset or model.
+
+        Set local_dir to choose the Hub cache. Use the returned file path
+        to open the file inside the cached snapshot.
+        """
         from ...general.huggingface import download_file
 
         result_path = download_file(

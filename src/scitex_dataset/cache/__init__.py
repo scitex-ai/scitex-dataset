@@ -78,8 +78,9 @@ def eviction_policy() -> Dict[str, Any]:
     """``{"policy": "lru", "max_bytes": int | None}`` from the dataset config."""
     from .._config import load_config
 
-    section = (load_config() or {}).get("cache") or {}
-    max_bytes = section.get("max_bytes")
+    config = load_config()
+    section = config.get("cache") if isinstance(config, dict) else None
+    max_bytes = section.get("max_bytes") if isinstance(section, dict) else None
     if not isinstance(max_bytes, int) or isinstance(max_bytes, bool) or max_bytes <= 0:
         max_bytes = None
     return {"policy": "lru", "max_bytes": max_bytes, "max": human_size(max_bytes)}

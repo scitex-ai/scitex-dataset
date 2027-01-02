@@ -7,7 +7,7 @@
 
 import pytest
 
-from scitex_dataset import search_datasets, sort_datasets
+from scitex_dataset import filter_results, search_datasets, sort_datasets
 
 SAMPLE_DATASETS = [
     {
@@ -142,6 +142,34 @@ def test_search_combined_modality_and_min_subjects_returns_matching_id():
     assert results[0]["id"] == "ds001"
 
 
+@pytest.mark.parametrize(
+    "descending, expected",
+    [(True, [3, 1, 0, 2, 4]), (False, [1, 3, 0, 2, 4])],
+)
+def test_sort_dates_keeps_missing_records_last_in_input_order(descending, expected):
+    # Arrange
+    rows = [
+        {"created": None},
+        {"created": "2024-01-01"},
+        {},
+        {"created": "2025-01-01"},
+        {"created": ""},
+    ]
+    # Act
+    ordered = sort_datasets(rows, by="created", descending=descending)
+    # Assert
+    assert ordered == [rows[i] for i in expected]
+
+
+def test_sort_downloads_ranks_zero_before_unknown():
+    # Arrange
+    rows = [{"downloads": None}, {"downloads": 0}]
+    # Act
+    ordered = sort_datasets(rows)
+    # Assert
+    assert ordered == [{"downloads": 0}, {"downloads": None}]
+
+
 def test_sort_by_downloads_descending_places_top_downloads_first():
     # Arrange
     datasets = SAMPLE_DATASETS
@@ -217,3 +245,16 @@ def test_index_preserves_unknown_subject_count():
     counts = [row_values(record, "dandi")["n_subjects"] for record in records]
     # Assert
     assert counts == [None, 0]
+
+
+@pytest.mark.parametrize(
+    "options, expected",
+    [({}, [2, 1]), ({"limit": None}, [2, 1]), ({"limit": 0}, []), ({"limit": 1}, [2])],
+)
+def test_filter_results_respects_limit_after_ranking(options, expected):
+    # Arrange
+    records = [{"downloads": 1}, {"downloads": 2}]
+    # Act
+    results = filter_results(records, **options)
+    # Assert
+    assert [row["downloads"] for row in results] == expected

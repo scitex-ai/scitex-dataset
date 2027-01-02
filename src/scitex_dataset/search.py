@@ -73,7 +73,8 @@ def search_datasets(
 
     if min_subjects is not None or max_subjects is not None:
         results = [
-            d for d in results
+            d
+            for d in results
             if d.get("n_subjects") is not None
             and (min_subjects is None or d["n_subjects"] >= min_subjects)
             and (max_subjects is None or d["n_subjects"] <= max_subjects)
@@ -119,16 +120,19 @@ def sort_datasets(
         descending: Sort in descending order
 
     Returns:
-        Sorted list of datasets
+        Sorted list with missing, null and empty values last in either order.
     """
 
-    def get_key(d: dict):
-        val = d.get(by)
-        if val is None:
-            return 0 if descending else float("inf")
-        return val
-
-    return sorted(datasets, key=get_key, reverse=descending)
+    known, missing = [], []
+    for row in datasets:
+        value = row.get(by)
+        if value is None or value == "":
+            missing.append(row)
+        else:
+            known.append(row)
+    known.sort(key=lambda row: row[by], reverse=descending)
+    known.extend(missing)
+    return known
 
 
 # EOF

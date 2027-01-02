@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.19.2] - 2027-01-02
+
+- Setting `limit=0` in `filter_results` now returns no matches. When you
+  sort by date, entries without a date come last in either direction.
+- A project now stops looking for settings at its own Git root. Older
+  Hugging Face downloads stay in your personal cache when you switch
+  to a project cache. Invalid cache settings no longer break size checks.
+- Hugging Face model results now link to the model page and work even
+  when a model has no description.
+- You can edit the file list returned by `list_references()` without
+  changing the list used for future downloads.
+- MCP clients can read the full README after installation. Startup
+  messages no longer interrupt the connection. The guide shows how to
+  filter catalog entries, fetch files and reuse a custom project folder.
+- `scitex-dataset --help-recursive` now leaves out hidden commands.
+
 ## [0.19.1] - 2027-01-02
 
 - Try the first Python and command-line examples in the manual without

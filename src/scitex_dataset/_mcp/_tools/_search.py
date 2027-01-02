@@ -27,7 +27,12 @@ def register_search_tools(mcp) -> None:
         sort_by: str = "downloads",
         limit: int = 20,
     ) -> List[Dict[str, Any]]:
-        """Filter and rank a list of normalized dataset dicts (from any catalog source) by modality / subjects / task / full-text / downloads / readme presence. Use after any ``dataset_<src>_fetch`` call. For offline querying without passing dataset lists back-and-forth, prefer ``db_search``."""
+        """Filter and rank metadata from a catalog tool such as openneuro_fetch.
+
+        Pass the returned list as datasets. Filter by modality, subject count,
+        task, text, downloads or README availability. To search the shared
+        index instead, use db_search.
+        """
         from ...search import search_datasets, sort_datasets
 
         results = search_datasets(

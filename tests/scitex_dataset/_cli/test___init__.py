@@ -1,4 +1,4 @@
-"""`scitex-dataset api list`: the shared scitex-sdk listing bound to this package."""
+"""Check recursive help and the shared scitex-sdk API listing."""
 
 import json
 
@@ -6,6 +6,42 @@ import pytest
 from click.testing import CliRunner
 
 from scitex_dataset._cli import main
+
+
+@pytest.fixture(scope="module")
+def recursive_help():
+    result = CliRunner().invoke(main, ["--help-recursive"])
+    assert result.exit_code == 0, result.output
+    return set(result.output.splitlines())
+
+
+def test_recursive_help_lists_only_visible_root_commands(recursive_help):
+    # Arrange
+    expected = {name for name, cmd in main.commands.items() if not cmd.hidden}
+    # Act
+    listed = {
+        name for name in main.commands if f"scitex-dataset {name}" in recursive_help
+    }
+    # Assert
+    assert listed == expected
+
+
+def test_recursive_help_keeps_nested_fetch_command(recursive_help):
+    # Arrange
+    command = "scitex-dataset neuroscience openneuro fetch"
+    # Act
+    listed = command in recursive_help
+    # Assert
+    assert listed
+
+
+def test_old_fetch_command_still_points_to_the_current_command():
+    # Arrange
+    runner = CliRunner()
+    # Act
+    result = runner.invoke(main, ["fetch-openneuro"])
+    # Assert
+    assert "scitex-dataset neuroscience openneuro fetch" in result.output
 
 
 @pytest.fixture(scope="module")

@@ -47,6 +47,8 @@ CONTEXT_SETTINGS = {"help_option_names": ["-h", "--help"]}
 
 
 def _print_command_help(cmd, prefix: str, parent_ctx) -> None:
+    if cmd.hidden:
+        return
     click.echo(f"\n{'=' * 50}")
     click.echo(f"{prefix}")
     click.echo("=" * 50)

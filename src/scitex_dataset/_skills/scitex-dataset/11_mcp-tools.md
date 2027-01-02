@@ -1,6 +1,6 @@
 ---
 description: |
-  [TOPIC] Mcp Tools
+  [TOPIC] MCP Tools
   [DETAILS] MCP tools for dataset search and fetch.
 tags: [scitex-dataset-mcp-tools, scitex-dataset]
 ---
@@ -8,10 +8,21 @@ tags: [scitex-dataset-mcp-tools, scitex-dataset]
 
 # MCP Tools
 
-These names apply to the standalone server. A client that combines servers may add a prefix.
-Run `scitex-dataset mcp list-tools -v` for parameters.
+Install `scitex-dataset[mcp]` and set your MCP client to launch
+`scitex-dataset mcp start`. Run `scitex-dataset mcp list-tools -v` in a
+terminal to see the parameters. A client that combines servers may add a
+prefix to the names below.
+
+For an offline first call, choose `list_references` and pass `{}`.
+Look for `mnist` and `mnist-idx` in the returned IDs. This reads the bundled
+list without downloading files or connecting to a database.
 
 ## Discovery and catalog access
+
+The ten tools from `openneuro_fetch` through `clinicaltrials_fetch` return
+catalog records. To save files, use `fetch_reference` for a registered ID,
+`fetch_file` for a URL with a known SHA-256, or `huggingface_fetch` for a
+repository snapshot.
 
 | Tool | Description |
 |------|-------------|
@@ -34,7 +45,7 @@ Run `scitex-dataset mcp list-tools -v` for parameters.
 | `fetch_file` | Download one file by URL, verify sha256, cache, return provenance record |
 | `fetch_reference` | Fetch a registered reference file (e.g. `mnist`) with license + citation |
 | `list_references` | List registered reference files |
-| `db_build` | Build the full-text dataset index |
+| `db_build` | Write to the shared PostgreSQL index. To preview the sources first, run `scitex-dataset db build --dry-run` in a terminal. |
 | `db_search` | Search the dataset index |
 | `db_show_stats` | Dataset-index statistics |
 | `skills_list` | List bundled skill pages |
