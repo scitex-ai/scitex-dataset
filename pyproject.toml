@@ -58,6 +58,10 @@ mcp = [
 huggingface = [
     "huggingface-hub>=0.20.0",
 ]
+# Ed25519 signature of a dataset definition (dataset.json).
+sign = [
+    "cryptography>=41",
+]
 # The Dataset app mounted by a SciTeX host (scitex-hub) at /apps/dataset/.
 # scitex-sdk >=0.3.24 supplies scitex_sdk.host.project_access (the host-owned
 # project authorization the views call) and the app shell templates.
@@ -66,6 +70,7 @@ server = [
     "scitex-sdk[gui]>=0.4.1",
 ]
 dev = [
+    "cryptography>=41",
     "django>=4.2",
     "scitex-sdk[gui]>=0.4.1",
     "jsonschema>=4.0",
@@ -91,6 +96,7 @@ all = [
     "scitex-dataset[mcp]",
     "scitex-dataset[server]",
     "scitex-dataset[huggingface]",
+    "scitex-dataset[sign]",
     # PS-221 closure: every public extra is a subset of `all`, so
     # `pip install scitex-dataset[all]` pulls everything public.
     "scitex-dataset[dev]",

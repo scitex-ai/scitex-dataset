@@ -98,6 +98,14 @@ from ._fetch_file import FetchError, FetchRecord  # noqa: F401
 
 # Provenance record + error type returned/raised by ``fetch_file`` /
 # ``fetch_reference`` (importable from the root; not MCP tools).
+from ._definition import (
+    DefinitionCheck,
+    check_dataset_definition,
+    create_dataset_definition,
+    lock_dataset,
+    read_dataset_definition,
+    sign_dataset_definition,
+)
 from ._file_manifest import (
     create_file_manifest,
     replay_file_manifest,
@@ -216,6 +224,13 @@ __all__ = [
     # ``dataset_fetch_file`` / ``dataset_fetch_reference`` /
     # ``dataset_list_references``)
     "fetch_file",
+    # Signed definition (dataset.json) of a folder of data
+    "DefinitionCheck",
+    "create_dataset_definition",
+    "read_dataset_definition",
+    "sign_dataset_definition",
+    "check_dataset_definition",
+    "lock_dataset",
     "create_file_manifest",
     "validate_file_manifest",
     "replay_file_manifest",
