@@ -332,74 +332,98 @@
              
   <section id="quickstart">
 <h1>Quickstart<a class="headerlink" href="#quickstart" title="Link to this heading"></a></h1>
-<p>Fetch dataset records, filter them in memory, and search the shared
-index or Hugging Face Hub.</p>
+<p>Find one EEG study in a sample catalog. The first Python and command-line
+examples run offline after installation and leave your files unchanged.</p>
 <section id="install">
 <h2>Install<a class="headerlink" href="#install" title="Link to this heading"></a></h2>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>scitex-dataset
-<span class="c1"># Optional extras:</span>
-pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"scitex-dataset[huggingface]"</span><span class="w">   </span><span class="c1"># HF Hub access</span>
-pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"scitex-dataset[mcp]"</span><span class="w">           </span><span class="c1"># MCP server</span>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>scitex-dataset
+</pre></div>
+</div>
+<p>Optional extras are only needed for specific tools. Uncomment the line
+for the tool you want.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># python -m pip install "scitex-dataset[huggingface]"   # Hub access</span>
+<span class="c1"># python -m pip install "scitex-dataset[mcp]"           # MCP server</span>
 </pre></div>
 </div>
 </section>
 <section id="python-api">
 <h2>Python API<a class="headerlink" href="#python-api" title="Link to this heading"></a></h2>
-<p>Use a source’s <code class="docutils literal notranslate"><span class="pre">&lt;src&gt;_fetch</span></code> function to retrieve records and
-<code class="docutils literal notranslate"><span class="pre">filter_results</span></code> to narrow the results. For available MCP tools,
-run <code class="docutils literal notranslate"><span class="pre">scitex-dataset</span> <span class="pre">mcp</span> <span class="pre">list-tools</span> <span class="pre">-v</span></code>.</p>
+<p>Copy this example into a Python session. It filters two invented records
+by measurement type and minimum number of participants.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">scitex_dataset</span><span class="w"> </span><span class="kn">import</span> <span class="n">filter_results</span>
+
+<span class="n">catalog</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"Practice EEG"</span><span class="p">,</span> <span class="s2">"primary_modality"</span><span class="p">:</span> <span class="s2">"eeg"</span><span class="p">,</span> <span class="s2">"n_subjects"</span><span class="p">:</span> <span class="mi">4</span><span class="p">},</span>
+    <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"Practice MRI"</span><span class="p">,</span> <span class="s2">"primary_modality"</span><span class="p">:</span> <span class="s2">"mri"</span><span class="p">,</span> <span class="s2">"n_subjects"</span><span class="p">:</span> <span class="mi">8</span><span class="p">},</span>
+<span class="p">]</span>
+<span class="n">matches</span> <span class="o">=</span> <span class="n">filter_results</span><span class="p">(</span><span class="n">catalog</span><span class="p">,</span> <span class="n">modality</span><span class="o">=</span><span class="s2">"eeg"</span><span class="p">,</span> <span class="n">min_subjects</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">matches</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="s2">"name"</span><span class="p">])</span>
+</pre></div>
+</div>
+<p>The result is <code class="docutils literal notranslate"><span class="pre">Practice</span> <span class="pre">EEG</span></code>. To see which sources you can search,
+run the following in the same session.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">scitex_dataset</span><span class="w"> </span><span class="kn">import</span> <span class="n">list_sources</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">list_sources</span><span class="p">()[</span><span class="s2">"count"</span><span class="p">])</span>
+</pre></div>
+</div>
 <p>There are 16 registered sources, 11 indexed by default.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">scitex_dataset</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-    <span class="n">openneuro_fetch</span><span class="p">,</span> <span class="n">huggingface_search</span><span class="p">,</span>
-    <span class="n">filter_results</span><span class="p">,</span> <span class="n">format_dataset</span><span class="p">,</span> <span class="n">list_sources</span><span class="p">,</span>
-    <span class="n">db_build</span><span class="p">,</span> <span class="n">db_search</span><span class="p">,</span>
-<span class="p">)</span>
+<p><strong>Online catalogs.</strong> OpenNeuro returns study descriptions. This example
+requests one record and prints its name. It leaves the study files on
+OpenNeuro. A provider may send a larger page even for a single result.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">scitex_dataset</span><span class="w"> </span><span class="kn">import</span> <span class="n">openneuro_fetch</span><span class="p">,</span> <span class="n">format_dataset</span>
 
-<span class="c1"># 1) Fetch from a catalog source, in the common shape that the filter reads.</span>
-<span class="n">records</span> <span class="o">=</span> <span class="p">[</span><span class="n">format_dataset</span><span class="p">(</span><span class="n">r</span><span class="p">)</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">openneuro_fetch</span><span class="p">(</span><span class="n">max_datasets</span><span class="o">=</span><span class="mi">200</span><span class="p">)]</span>
+<span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">openneuro_fetch</span><span class="p">(</span><span class="n">max_datasets</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">format_dataset</span><span class="p">(</span><span class="n">record</span><span class="p">)[</span><span class="s2">"name"</span><span class="p">])</span>
+</pre></div>
+</div>
+<p><strong>Optional Hub search.</strong> With the <code class="docutils literal notranslate"><span class="pre">huggingface</span></code> extra installed,
+search online for one matching record.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">scitex_dataset</span><span class="w"> </span><span class="kn">import</span> <span class="n">huggingface_search</span>
 
-<span class="c1"># 2) Filter + rank in memory.</span>
-<span class="n">top</span> <span class="o">=</span> <span class="n">filter_results</span><span class="p">(</span>
-    <span class="n">records</span><span class="p">,</span> <span class="n">modality</span><span class="o">=</span><span class="s2">"mri"</span><span class="p">,</span> <span class="n">min_subjects</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span>
-    <span class="n">sort_by</span><span class="o">=</span><span class="s2">"downloads"</span><span class="p">,</span> <span class="n">limit</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>
-<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">huggingface_search</span><span class="p">(</span><span class="s2">"biology"</span><span class="p">,</span> <span class="n">limit</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
+</pre></div>
+</div>
+<p><strong>Shared index.</strong> Preview the destination without connecting. Only enable
+the last two lines if you have access to the shared store. A search can
+create missing tables on first connection.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">scitex_dataset.database</span><span class="w"> </span><span class="kn">import</span> <span class="n">store_description</span>
 
-<span class="c1"># 3) Search HuggingFace Hub directly.</span>
-<span class="n">hf_hits</span> <span class="o">=</span> <span class="n">huggingface_search</span><span class="p">(</span><span class="s2">"biology"</span><span class="p">,</span> <span class="n">limit</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
-
-<span class="c1"># 4) Preview the shared index destination without connecting.</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">scitex_dataset.database</span><span class="w"> </span><span class="kn">import</span> <span class="n">store_description</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">store_description</span><span class="p">())</span>
-<span class="c1"># db_build()  # Optional. Refreshes the shared index without prompting.</span>
-<span class="c1"># Searching can create missing tables on first connection.</span>
-<span class="n">db_search</span><span class="p">(</span><span class="s2">"Alzheimer EEG"</span><span class="p">)</span>
-
-<span class="c1"># 5) Inspect the supported sources.</span>
-<span class="n">list_sources</span><span class="p">()[</span><span class="s2">"count"</span><span class="p">]</span>
+<span class="c1"># from scitex_dataset import db_search</span>
+<span class="c1"># print(db_search("EEG"))</span>
 </pre></div>
 </div>
 </section>
 <section id="cli">
 <h2>CLI<a class="headerlink" href="#cli" title="Link to this heading"></a></h2>
-<p>The CLI uses the SciTeX 3-level grammar
-<code class="docutils literal notranslate"><span class="pre">scitex-dataset</span> <span class="pre">&lt;domain&gt;</span> <span class="pre">&lt;dataset&gt;</span> <span class="pre">&lt;action&gt;</span></code>:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Catalog fetch</span>
-scitex-dataset<span class="w"> </span>neuroscience<span class="w"> </span>openneuro<span class="w"> </span>fetch<span class="w"> </span>-n<span class="w"> </span><span class="m">50</span><span class="w"> </span>-o<span class="w"> </span>openneuro.json
-scitex-dataset<span class="w"> </span>general<span class="w"> </span>zenodo<span class="w"> </span>fetch<span class="w"> </span>-q<span class="w"> </span><span class="s2">"neuroscience"</span><span class="w"> </span>-n<span class="w"> </span><span class="m">20</span>
-
-<span class="c1"># Hugging Face. Check size and access before downloading a whole repository.</span>
-scitex-dataset<span class="w"> </span>general<span class="w"> </span>huggingface<span class="w"> </span>fetch<span class="w"> </span>--help
-scitex-dataset<span class="w"> </span>general<span class="w"> </span>huggingface<span class="w"> </span>search<span class="w"> </span><span class="s2">"biology"</span><span class="w"> </span>-n<span class="w"> </span><span class="m">1</span><span class="w"> </span>--json
-
-<span class="c1"># Shared index</span>
-scitex-dataset<span class="w"> </span>db<span class="w"> </span>build<span class="w"> </span>--dry-run<span class="w">  </span><span class="c1"># Preview without connecting</span>
-<span class="c1"># scitex-dataset db build          # Optional. Writes without prompting</span>
-<span class="c1"># Search and statistics can create missing tables on first connection.</span>
-scitex-dataset<span class="w"> </span>db<span class="w"> </span>search<span class="w"> </span><span class="s2">"Alzheimer EEG"</span>
-scitex-dataset<span class="w"> </span>db<span class="w"> </span>show-stats
+<p>Try a built-in catalog first. The command shows one entry, Delaney (ESOL),
+without downloading the data or writing a file.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>scitex-dataset<span class="w"> </span>pharmacology<span class="w"> </span>moleculenet<span class="w"> </span>fetch<span class="w"> </span>-n<span class="w"> </span><span class="m">1</span><span class="w"> </span>-v
 </pre></div>
 </div>
-<p>See <a class="reference internal" href="cli_reference.html"><span class="doc">CLI Reference</span></a> for the full subtree, or run
+<p><strong>Online catalogs.</strong> Use <code class="docutils literal notranslate"><span class="pre">-v</span></code> to preview names. To save records as JSON,
+add <code class="docutils literal notranslate"><span class="pre">-o</span> <span class="pre">FILE</span></code> with a new filename. A successful fetch replaces an existing file.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>scitex-dataset<span class="w"> </span>neuroscience<span class="w"> </span>openneuro<span class="w"> </span>fetch<span class="w"> </span>-n<span class="w"> </span><span class="m">1</span><span class="w"> </span>-v
+scitex-dataset<span class="w"> </span>general<span class="w"> </span>zenodo<span class="w"> </span>fetch<span class="w"> </span>-q<span class="w"> </span><span class="s2">"neuroscience"</span><span class="w"> </span>-n<span class="w"> </span><span class="m">1</span><span class="w"> </span>-v
+</pre></div>
+</div>
+<p><strong>Optional Hub access.</strong> Check download options before fetching a repository.
+The search contacts the Hub.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>scitex-dataset<span class="w"> </span>general<span class="w"> </span>huggingface<span class="w"> </span>fetch<span class="w"> </span>--help
+scitex-dataset<span class="w"> </span>general<span class="w"> </span>huggingface<span class="w"> </span>search<span class="w"> </span><span class="s2">"biology"</span><span class="w"> </span>-n<span class="w"> </span><span class="m">1</span><span class="w"> </span>--json
+</pre></div>
+</div>
+<p><strong>Shared index.</strong> Leave the last three commands commented out for a preview.
+A refresh writes without prompting. Search and statistics can create tables.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>scitex-dataset<span class="w"> </span>db<span class="w"> </span>build<span class="w"> </span>--dry-run
+<span class="c1"># scitex-dataset db build</span>
+<span class="c1"># scitex-dataset db search "EEG"</span>
+<span class="c1"># scitex-dataset db show-stats</span>
+</pre></div>
+</div>
+<p>With the <code class="docutils literal notranslate"><span class="pre">mcp</span></code> extra installed, run <code class="docutils literal notranslate"><span class="pre">scitex-dataset</span> <span class="pre">mcp</span> <span class="pre">list-tools</span> <span class="pre">-v</span></code>.
+See <a class="reference internal" href="cli_reference.html"><span class="doc">CLI Reference</span></a> for all commands, or run
 <code class="docutils literal notranslate"><span class="pre">scitex-dataset</span> <span class="pre">--help-recursive</span></code>.</p>
 </section>
 <section id="configuration">
