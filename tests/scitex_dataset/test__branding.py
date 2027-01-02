@@ -167,4 +167,13 @@ def test_mcp_instructions_mention_db_build_tool():
     assert needle in instructions
 
 
+def test_mcp_workflow_uses_fetch_results_directly():
+    # Arrange
+    unavailable_tool = "format_dataset"
+    # Act
+    instructions = get_mcp_instructions()
+    # Assert
+    assert unavailable_tool not in instructions
+
+
 # EOF

@@ -6,6 +6,8 @@
 
 from __future__ import annotations
 
+import os
+
 import pytest
 
 from scitex_dataset.cache import CacheBusy, DatasetCache
@@ -32,6 +34,45 @@ def card(loopback_server, loopback_payload_sha256, loopback_payload):
         "size_bytes": len(loopback_payload),
         "_hits": hits,
     }
+
+
+@pytest.fixture
+def config_path(tmp_path):
+    key = "SCITEX_DATASET_CONFIG"
+    previous = os.environ.get(key)
+    path = tmp_path / "config.yaml"
+    os.environ[key] = str(path)
+    try:
+        yield path
+    finally:
+        if previous is None:
+            os.environ.pop(key, None)
+        else:
+            os.environ[key] = previous
+
+
+@pytest.mark.parametrize(
+    ("settings", "expected"),
+    [
+        ("[enabled]", None),
+        ("cache: enabled", None),
+        ("cache: [1]", None),
+        ("cache: {max_bytes: true}", None),
+        ("cache: {max_bytes: 0}", None),
+        ("cache: {max_bytes: 1024}", 1024),
+    ],
+)
+def test_usage_and_eviction_preview_agree_on_limit(
+    tmp_path, config_path, settings, expected
+):
+    # Arrange
+    config_path.write_text(settings, encoding="utf-8")
+    cache = DatasetCache(tmp_path / "cache")
+    # Act
+    usage = cache.usage()
+    preview = cache.evict(dry_run=True)
+    # Assert
+    assert usage["max_bytes"] == preview["limit_bytes"] == expected
 
 
 def test_an_empty_cache_reports_not_cached(tmp_path, card):

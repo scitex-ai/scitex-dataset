@@ -29,7 +29,7 @@ import inspect
 import os
 import warnings
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Any, Dict, List, Optional
 
 from .._config import runtime_dir as _runtime_dir
 from .._config import user_root as _user_root
@@ -163,12 +163,16 @@ def _resolve_local_dir(
     # Regenerable cache data belongs under <scope-root>/runtime/ per the
     # local-state-directories standard.
     repo_name = repo_id.replace("/", "_")
-    new_path = _runtime_dir() / "huggingface" / repo_name
+    runtime = _runtime_dir()
+    new_path = runtime / "huggingface" / repo_name
 
     # Back-compat: migrate from legacy ~/.scitex/dataset/huggingface/<repo_name>/
     # to the canonical runtime location (rule §8 of the local-state-directories
     # skill). Only kicks in at user scope where legacy data could exist.
-    old_path = _user_root() / "huggingface" / repo_name
+    user = _user_root()
+    if runtime != user / "runtime":
+        return new_path
+    old_path = user / "huggingface" / repo_name
     if old_path.exists() and not new_path.exists():
         warnings.warn(
             f"Migrating HuggingFace cache from {old_path} to {new_path} "
@@ -330,8 +334,8 @@ def dataset_info(
     Returns
     -------
     dict
-        Dataset metadata: id, name, description, downloads, likes, private,
-        gated, size_gb, created_at, last_modified, etc.
+        Repository metadata: id, name, description, downloads, likes, private,
+        gated, url, created_at and last_modified.
     """
     try:
         from huggingface_hub import dataset_info as hf_dataset_info
@@ -349,23 +353,28 @@ def dataset_info(
         else:
             raise ValueError(f"Unknown repo_type: {repo_type}")
 
-        # Extract key fields
-        return {
-            "id": info.id,
-            "name": info.id.split("/")[-1],
-            "description": info.description or "",
-            "downloads": getattr(info, "downloads", 0) or 0,
-            "likes": getattr(info, "likes", 0) or 0,
-            "private": info.private or False,
-            "gated": getattr(info, "gated", False) or False,
-            "url": f"https://huggingface.co/{repo_type}s/{repo_id}",
-            "created_at": str(info.created_at) if hasattr(info, "created_at") else None,
-            "last_modified": str(info.last_modified)
-            if hasattr(info, "last_modified")
-            else None,
-        }
+        return _repository_metadata(info, repo_type)
     except Exception as e:
         raise RuntimeError(f"Failed to fetch info for {repo_id}: {e}") from e
+
+
+def _repository_metadata(info: Any, repo_type: str) -> Dict:
+    """Map a Hub DatasetInfo or ModelInfo to the fields shared by callers."""
+    prefix = "datasets/" if repo_type == "dataset" else ""
+    return {
+        "id": info.id,
+        "name": info.id.split("/")[-1],
+        "description": getattr(info, "description", None) or "",
+        "downloads": getattr(info, "downloads", 0) or 0,
+        "likes": getattr(info, "likes", 0) or 0,
+        "private": info.private or False,
+        "gated": getattr(info, "gated", False) or False,
+        "url": f"https://huggingface.co/{prefix}{info.id}",
+        "created_at": str(info.created_at) if hasattr(info, "created_at") else None,
+        "last_modified": str(info.last_modified)
+        if hasattr(info, "last_modified")
+        else None,
+    }
 
 
 @supports_return_as

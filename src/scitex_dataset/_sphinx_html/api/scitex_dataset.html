@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_dataset API Reference &mdash; scitex-dataset v0.19.1</title>
+  <title>scitex_dataset API Reference &mdash; scitex-dataset v0.19.2</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -15,7 +15,7 @@
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=6f83b549"></script>
+      <script src="../_static/documentation_options.js?v=587b3f23"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -242,6 +242,7 @@
 <li class="toctree-l4"><a class="reference internal" href="#scitex_dataset.general.huggingface.format_dataset"><code class="docutils literal notranslate"><span class="pre">format_dataset()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#scitex_dataset.general.huggingface.dataset_info"><code class="docutils literal notranslate"><span class="pre">dataset_info()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#scitex_dataset.general.huggingface.download_file"><code class="docutils literal notranslate"><span class="pre">download_file()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scitex_dataset.general.huggingface._repository_metadata"><code class="docutils literal notranslate"><span class="pre">_repository_metadata()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#scitex_dataset.general.huggingface._resolve_local_dir"><code class="docutils literal notranslate"><span class="pre">_resolve_local_dir()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#scitex_dataset.general.huggingface._resolve_token"><code class="docutils literal notranslate"><span class="pre">_resolve_token()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#scitex_dataset.general.huggingface._resume_options"><code class="docutils literal notranslate"><span class="pre">_resume_options()</span></code></a></li>
@@ -459,7 +460,7 @@ index was last written.</p></li>
 <dl class="py function">
 <dt class="sig sig-object py" id="scitex_dataset.filter_results">
 <span class="sig-prename descclassname"><span class="pre">scitex_dataset.</span></span><span class="sig-name descname"><span class="pre">filter_results</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">datasets</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/scitex_dataset.html#filter_results"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#scitex_dataset.filter_results" title="Link to this definition"></a></dt>
-<dd><p>Filter and rank dataset dicts — matches <code class="docutils literal notranslate"><span class="pre">filter_results</span></code> MCP tool.</p>
+<dd><p>Filter and rank dataset dicts. Omit limit for all matches or use 0 for none.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -832,8 +833,8 @@ id, name, description, likes, downloads, private, gated, etc.</p>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Dataset metadata: id, name, description, downloads, likes, private,
-gated, size_gb, created_at, last_modified, etc.</p>
+<dd class="field-even"><p>Repository metadata: id, name, description, downloads, likes, private,
+gated, url, created_at and last_modified.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a></p>
@@ -1102,7 +1103,7 @@ file in entry order, for a multi-file entry (<code class="docutils literal notra
 <dl class="py function">
 <dt class="sig sig-object py" id="scitex_dataset.list_references">
 <span class="sig-prename descclassname"><span class="pre">scitex_dataset.</span></span><span class="sig-name descname"><span class="pre">list_references</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#scitex_dataset.list_references" title="Link to this definition"></a></dt>
-<dd><p>Return every registered reference file as <code class="docutils literal notranslate"><span class="pre">{&quot;id&quot;:</span> <span class="pre">...,</span> <span class="pre">**entry}</span></code> dicts.</p>
+<dd><p>Return independent copies of the registered entries, including file lists.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">List</span></code></a>[<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Dict</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></a>]]</span></p>
@@ -1274,7 +1275,7 @@ returned.</p>
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>]</span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Sorted list of datasets</p>
+<dd class="field-odd"><p>Sorted list with missing, null and empty values last in either order.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -2183,8 +2184,8 @@ or empty lists. <code class="docutils literal notranslate"><span class="pre">dow
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Dataset metadata: id, name, description, downloads, likes, private,
-gated, size_gb, created_at, last_modified, etc.</p>
+<dd class="field-even"><p>Repository metadata: id, name, description, downloads, likes, private,
+gated, url, created_at and last_modified.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a></p>
@@ -2214,6 +2215,17 @@ via <code class="docutils literal notranslate"><span class="pre">&lt;scope-root&
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#Exception" title="(in Python v3.15)"><strong>Exception</strong></a> – If download fails.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="scitex_dataset.general.huggingface._repository_metadata">
+<span class="sig-prename descclassname"><span class="pre">scitex_dataset.general.huggingface.</span></span><span class="sig-name descname"><span class="pre">_repository_metadata</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">info</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">repo_type</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/scitex_dataset/general/huggingface.html#_repository_metadata"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#scitex_dataset.general.huggingface._repository_metadata" title="Link to this definition"></a></dt>
+<dd><p>Map a Hub DatasetInfo or ModelInfo to the fields shared by callers.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Dict</span></code></a></span></p>
 </dd>
 </dl>
 </dd></dl>
@@ -2359,7 +2371,7 @@ file in entry order, for a multi-file entry (<code class="docutils literal notra
 <dl class="py function">
 <dt class="sig sig-object py" id="scitex_dataset.general.reference.list_references">
 <span class="sig-prename descclassname"><span class="pre">scitex_dataset.general.reference.</span></span><span class="sig-name descname"><span class="pre">list_references</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/scitex_dataset/general/reference.html#list_references"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#scitex_dataset.general.reference.list_references" title="Link to this definition"></a></dt>
-<dd><p>Return every registered reference file as <code class="docutils literal notranslate"><span class="pre">{&quot;id&quot;:</span> <span class="pre">...,</span> <span class="pre">**entry}</span></code> dicts.</p>
+<dd><p>Return independent copies of the registered entries, including file lists.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">List</span></code></a>[<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Dict</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></a>]]</span></p>

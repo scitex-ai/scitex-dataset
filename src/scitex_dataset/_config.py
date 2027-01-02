@@ -45,7 +45,7 @@ def project_root(start: Optional[Path] = None) -> Optional[Path]:
     """Walk up from ``start`` looking for ``<dir>/.scitex/dataset/``.
 
     Returns the first match (project scope), or ``None`` if not found.
-    Stops at the filesystem root or when a ``.git`` directory is hit
+    Stops at the filesystem root or when a ``.git`` file or directory is hit
     without a corresponding ``.scitex/dataset/`` — that's a project that
     hasn't opted into project-scope state, and we fall back to user
     scope.
@@ -55,7 +55,7 @@ def project_root(start: Optional[Path] = None) -> Optional[Path]:
         candidate = d / ".scitex" / PKG_SHORT
         if candidate.is_dir():
             return candidate
-        if (d / ".git").exists() and d != here:
+        if (d / ".git").exists():
             # Walked up to a project root without a .scitex/dataset/ —
             # don't keep ascending into unrelated parents.
             return None
