@@ -37,6 +37,20 @@ def test_refused_fetch_prints_the_reason_without_a_traceback(fetch_figshare):
     )
 
 
+def test_empty_fetch_identifies_source_and_preserves_output(fetch_figshare, tmp_path):
+    # Arrange
+    output = tmp_path / "records.json"
+    output.write_bytes(b'[{"id": 7}]')
+    # Act
+    result = fetch_figshare([(200, {}, [])], "-o", str(output))
+    # Assert
+    assert (result.exit_code, result.output.strip(), output.read_bytes()) == (
+        1,
+        "No catalog records returned by figshare. No output file was written.",
+        b'[{"id": 7}]',
+    )
+
+
 def test_fetch_without_output_file_says_that_nothing_was_saved(fetch_figshare):
     # Arrange
     articles = [{"id": 1, "title": "a"}, {"id": 2, "title": "b"}]

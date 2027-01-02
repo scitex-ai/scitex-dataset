@@ -84,7 +84,10 @@ def make_fetch_command(
             raise click.ClickException(str(exc)) from exc
 
         if not formatted:
-            click.echo("No datasets fetched", err=True)
+            click.echo(
+                f"No catalog records returned by {source}. No output file was written.",
+                err=True,
+            )
             raise SystemExit(1)
 
         count = len(formatted)
