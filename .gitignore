@@ -146,6 +146,8 @@ data/*
 **/*.ppt
 **/*.pptx
 **/*.txt
+!/docs/sphinx/requirements.txt
+!/tests/scitex_dataset/ai_for_science/fixtures/hosting_identifiers/capsule-7654321/code/requirements.txt
 !/src/scitex_dataset/THIRD_PARTY_NOTICES.txt
 !/src/scitex_dataset/_sphinx_html/_static/LICENSE-sphinx-rtd-theme.txt
 **/*.log

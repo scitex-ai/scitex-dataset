@@ -27,6 +27,10 @@ SPEC.loader.exec_module(CHECK)
 
 @pytest.fixture
 def docs_tree(tmp_path):
+    for name in CHECK.SOURCE_REQUIREMENTS:
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes((ROOT / name).read_bytes())
     (tmp_path / "pyproject.toml").write_bytes(b'[project]\nversion = "0.8.3"\n')
     contents = {
         THEME_LICENSE: (
@@ -73,6 +77,7 @@ def _archives(
     *,
     wheel_version="0.8.3",
     source_version="0.8.3",
+    omit_requirement=None,
     extra_member=None,
 ):
     wheel_files = {"_sphinx_html/" + k: v for k, v in wheel_files.items()}
@@ -92,6 +97,9 @@ def _archives(
         info = tarfile.TarInfo("scitex_dataset-0.8.3/PKG-INFO")
         info.size = len(data)
         source.addfile(info, io.BytesIO(data))
+        for name in CHECK.SOURCE_REQUIREMENTS:
+            if name != omit_requirement:
+                source.add(ROOT / name, arcname="scitex_dataset-0.8.3/" + name)
         if extra_member:
             for name, data in extra_member.get("source", {}).items():
                 info = tarfile.TarInfo("scitex_dataset-0.8.3/" + name)
@@ -109,6 +117,17 @@ def _rejection(root, dist):
     except ValueError as error:
         return str(error)
     return None
+
+
+@pytest.mark.parametrize("name", CHECK.SOURCE_REQUIREMENTS)
+def test_missing_source_requirements_are_refused(docs_tree, name):
+    # Arrange
+    root, dist, contents = docs_tree
+    _archives(dist, contents, contents, omit_requirement=name)
+    # Act
+    error = _rejection(root, dist)
+    # Assert
+    assert error == f"Source requirements missing or changed: {name}"
 
 
 @pytest.mark.parametrize("target", ["wheel", "source"])
@@ -159,7 +178,7 @@ def test_complete_documentation_archives_are_accepted(docs_tree):
 
 def _check_cli(root, *args):
     script = root / "docs/check_documentation_artifacts.py"
-    script.parent.mkdir()
+    script.parent.mkdir(exist_ok=True)
     script.write_bytes(Path(CHECK.__file__).read_bytes())
     return subprocess.run(
         [sys.executable, str(script), *args], cwd=root, capture_output=True, text=True
