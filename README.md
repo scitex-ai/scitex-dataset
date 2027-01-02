@@ -2,14 +2,14 @@
 
 <p align="center">
   <a href="https://scitex.ai">
-    <img src="https://raw.githubusercontent.com/scitex-ai/scitex-dataset/v0.19.0/docs/scitex-icon-navy-inverted.png" alt="SciTeX" width="80">
+    <img src="https://raw.githubusercontent.com/scitex-ai/scitex-dataset/v0.19.1/docs/scitex-icon-navy-inverted.png" alt="SciTeX" width="80">
   </a>
 </p>
 
 <p align="center"><b>Unified access to neuroscience and scientific datasets</b></p>
 
 <p align="center">
-  Version 0.19.0 · <a href="https://scitex-dataset.readthedocs.io/">Full Documentation</a> · <code>python -m pip install scitex-dataset</code>
+  Version 0.19.1 · <a href="https://scitex-dataset.readthedocs.io/">Full Documentation</a> · <code>python -m pip install scitex-dataset</code>
 </p>
 
 <!-- scitex-badges:start -->
@@ -221,8 +221,8 @@ hf_hits = huggingface_search("biology", limit=20)
 from scitex_dataset.database import store_description
 print(store_description())
 # db_build()  # Optional. Refreshes the shared index without prompting.
-# Searching can create missing tables on first connection.
-db_search("Alzheimer EEG")
+# Uncomment to search. The first connection can create missing tables.
+# print(db_search("Alzheimer EEG"))
 
 # 5) Inspect the supported sources.
 list_sources()["count"]
@@ -271,8 +271,8 @@ scitex-dataset general reference fetch mnist --dest ./data --json
 scitex-dataset db build --dry-run  # Preview without connecting
 # scitex-dataset db build          # Optional. Writes without prompting
 # Search and statistics can create missing tables on first connection.
-scitex-dataset db search "epilepsy EEG"     # full-text search
-scitex-dataset db show-stats                # show statistics
+# scitex-dataset db search "epilepsy EEG"   # full-text search
+# scitex-dataset db show-stats              # show statistics
 
 # Introspection
 scitex-dataset list-python-apis -v          # list Python API tree
@@ -373,7 +373,7 @@ The SciTeX ecosystem follows the Four Freedoms for Scientific Research, inspired
 ---
 
 <p align="center">
-  <a href="https://scitex.ai" target="_blank"><img src="https://raw.githubusercontent.com/scitex-ai/scitex-dataset/v0.19.0/docs/scitex-icon-navy-inverted.png" alt="SciTeX" width="40"/></a>
+  <a href="https://scitex.ai" target="_blank"><img src="https://raw.githubusercontent.com/scitex-ai/scitex-dataset/v0.19.1/docs/scitex-icon-navy-inverted.png" alt="SciTeX" width="40"/></a>
 </p>
 
 <!-- EOF -->
