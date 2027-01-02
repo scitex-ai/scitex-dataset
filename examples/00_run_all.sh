@@ -17,8 +17,9 @@ log() { echo -e "$1" | tee -a "$LOG_PATH"; }
 usage() {
     echo "Usage: $(basename "$0") [-h]"
     echo ""
-    echo "Run all scitex-dataset examples sequentially. Tees output to"
-    echo "$(basename "$0").log next to this script."
+    echo "Runs all examples. Requires internet access, scitex and scitex-dataset[mcp,huggingface]."
+    echo "Replaces $(basename "$0").log and 03_cli_usage_out/datasets.json beside this script."
+    echo "For an offline example, run python examples/quickstart.py from the repository root."
     echo ""
     echo "Options:"
     echo "  -h, --help    Show this help message and exit"

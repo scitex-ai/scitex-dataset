@@ -6,7 +6,8 @@ Fetches dataset metadata from OpenNeuro and writes a JSON snapshot
 to the @stx.session output directory.
 
 Usage:
-    python 01_fetch_openneuro.py
+    From the repository root, run python examples/01_fetch_openneuro.py.
+    Requires scitex and internet access for up to 20 OpenNeuro records.
 """
 
 import json

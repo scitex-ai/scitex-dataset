@@ -9,7 +9,7 @@
 <p align="center"><b>Unified access to neuroscience and scientific datasets</b></p>
 
 <p align="center">
-  Version 0.19.0 · <a href="https://scitex-dataset.readthedocs.io/">Full Documentation</a> · <code>uv pip install scitex-dataset[all]</code>
+  Version 0.19.0 · <a href="https://scitex-dataset.readthedocs.io/">Full Documentation</a> · <code>python -m pip install scitex-dataset</code>
 </p>
 
 <!-- scitex-badges:start -->
@@ -61,7 +61,7 @@
 Filter an invented dataset catalogue by modality and number of subjects. The example does not fetch dataset files.
 
 ```bash
-pip install scitex-dataset
+python -m pip install scitex-dataset
 ```
 
 Copy this into `example.py` and run `python example.py`.
@@ -84,8 +84,13 @@ Practice EEG
 ```
 
 Run `python examples/quickstart.py` from a checkout for a second offline example.
-Example 04 uses `scitex-dataset[mcp]` and runs offline. Examples 01 and 02
-also need `scitex`. Examples 01–03 contact external services.
+The filtered result contains only `ds-001`. The numbered examples have extra requirements.
+
+| Example | Requires | What it does |
+|---|---|---|
+| 01 and 02 | `scitex` and internet access | Save OpenNeuro metadata in the session output directory. |
+| 03 | `scitex-dataset[huggingface]` and internet access | Replace `examples/03_cli_usage_out/datasets.json` with OpenNeuro records and search the Hub. |
+| 04 | `scitex-dataset[mcp]` | Run two tools offline. |
 
 ## Demo
 
@@ -103,13 +108,14 @@ flowchart LR
 
 ## Installation
 
+The Quick Start needs only `scitex-dataset` on Python 3.10 or later.
+For all extras, including development and documentation tools, run
+
 ```bash
 uv pip install "scitex-dataset[all]"
 ```
 
-Requires Python >= 3.10.
-
-> **MCP support**: `pip install scitex-dataset[mcp]`
+For MCP alone, use `python -m pip install "scitex-dataset[mcp]"`.
 
 <details>
 <summary><strong>Per-feature extras</strong></summary>
@@ -120,7 +126,10 @@ Requires Python >= 3.10.
 |-------|----------|
 | `mcp` | MCP server (`scitex-dataset mcp ...`, 20+ FastMCP tools) |
 | `huggingface` | HuggingFace Hub fetch/search/download (`huggingface-hub`) |
-| `all` | Everything above: `uv pip install "scitex-dataset[all]"` |
+| `server` | Run the Dataset app in a SciTeX host |
+| `dev` | Run tests and development tools |
+| `docs` | Build the documentation |
+| `all` | All five extras above. Examples 01 and 02 still need the separate `scitex` package. |
 
 </details>
 
