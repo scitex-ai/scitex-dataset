@@ -146,6 +146,7 @@ scitex-dataset completion status --json
 | `api` | List REST operations and MCP tools with `api list` |
 | `completion` | Install or inspect a completion drop-in (`install`, `status`) |
 | `db` | Full-text dataset index (`build`, `search`, `show-stats`, `clear`) |
+| `definition` | Say what a folder of data is and sign it: `create`, `sign`, `check`, `lock` ([19_signed-definitions.md](19_signed-definitions.md)) |
 | `docs` | Browse package documentation |
 | `list-python-apis` | Enumerate the public Python API tree |
 | `mcp` | MCP server commands |

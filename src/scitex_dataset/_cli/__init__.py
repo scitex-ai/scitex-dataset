@@ -38,6 +38,7 @@ from .._sources import (
     SOURCE_INFO,
 )
 from ._db import db as db_group
+from ._definition import definition as definition_group
 from ._groups import register_domain_groups
 from ._introspect import list_python_apis
 from ._mcp_commands import mcp
@@ -76,6 +77,7 @@ def _repositories_block() -> str:
     lines.append("  scitex-dataset general huggingface (search|info|download-file)")
     lines.append("  scitex-dataset general reference (list|fetch <name> --dest DIR)")
     lines.append("  scitex-dataset db (build|search|show-stats|clear)")
+    lines.append("  scitex-dataset definition (create|sign|check|lock) FOLDER")
     return "\n".join(lines)
 
 
@@ -136,6 +138,7 @@ def main(ctx: click.Context, help_recursive: bool, as_json: bool) -> None:
 main.add_command(mcp)
 main.add_command(list_python_apis)
 main.add_command(db_group)
+main.add_command(definition_group)
 main.add_command(skills_group)
 # `scitex-dataset api list`: the declared REST operations, the MCP tools and
 # their normalization findings, from the shared scitex-sdk command.

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- A dataset can say what it is and carry a person's signature:
+  `scitex-dataset definition create|sign|check|lock FOLDER`. `dataset.json`
+  lists name, version, origin, licence and every file with its SHA256. The
+  check refuses a changed, missing or added file and a wrong signature.
+  Needs `pip install 'scitex-dataset[sign]'`; keys from `clew keygen` work.
+
 ## [0.19.2] - 2027-01-02
 
 - Setting `limit=0` in `filter_results` now returns no matches. When you
