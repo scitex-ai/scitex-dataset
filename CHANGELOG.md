@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.19.1] - 2027-01-02
+
+- Try the first Python and command-line examples in the manual without
+  an internet connection. The README lists which examples need extra
+  packages, contact a data source or replace an existing file.
+- Preview the shared index in the README and manual without running
+  a search or connecting to the database.
+- Preview where a dataset will be stored and try restoring a small CSV
+  file from a saved record. Both examples work offline.
+- Preview the Bash completion file location before writing the file.
+- The source archive now includes the missing requirements files for
+  the manual and a sample project used in tests.
+
 ## [0.19.0] - 2027-01-02
 
 - Try a catalog search offline. The first online examples request one
