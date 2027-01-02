@@ -1,82 +1,122 @@
 Quickstart
 ==========
 
-Fetch dataset records, filter them in memory, and search the shared
-index or Hugging Face Hub.
+Find one EEG study in a sample catalog. The first Python and command-line
+examples run offline after installation and leave your files unchanged.
 
 Install
 -------
 
 .. code-block:: bash
 
-    pip install scitex-dataset
-    # Optional extras:
-    pip install "scitex-dataset[huggingface]"   # HF Hub access
-    pip install "scitex-dataset[mcp]"           # MCP server
+    python -m pip install scitex-dataset
+
+Optional extras are only needed for specific tools. Uncomment the line
+for the tool you want.
+
+.. code-block:: bash
+
+    # python -m pip install "scitex-dataset[huggingface]"   # Hub access
+    # python -m pip install "scitex-dataset[mcp]"           # MCP server
 
 Python API
 ----------
 
-Use a source's ``<src>_fetch`` function to retrieve records and
-``filter_results`` to narrow the results. For available MCP tools,
-run ``scitex-dataset mcp list-tools -v``.
-
-There are 16 registered sources, 11 indexed by default.
+Copy this example into a Python session. It filters two invented records
+by measurement type and minimum number of participants.
 
 .. code-block:: python
 
-    from scitex_dataset import (
-        openneuro_fetch, huggingface_search,
-        filter_results, format_dataset, list_sources,
-        db_build, db_search,
-    )
+    from scitex_dataset import filter_results
 
-    # 1) Fetch from a catalog source, in the common shape that the filter reads.
-    records = [format_dataset(r) for r in openneuro_fetch(max_datasets=200)]
+    catalog = [
+        {"name": "Practice EEG", "primary_modality": "eeg", "n_subjects": 4},
+        {"name": "Practice MRI", "primary_modality": "mri", "n_subjects": 8},
+    ]
+    matches = filter_results(catalog, modality="eeg", min_subjects=2)
+    print(matches[0]["name"])
 
-    # 2) Filter + rank in memory.
-    top = filter_results(
-        records, modality="mri", min_subjects=20,
-        sort_by="downloads", limit=10,
-    )
+The result is ``Practice EEG``. To see which sources you can search,
+run the following in the same session.
 
-    # 3) Search HuggingFace Hub directly.
-    hf_hits = huggingface_search("biology", limit=20)
+.. code-block:: python
 
-    # 4) Preview the shared index destination without connecting.
+    from scitex_dataset import list_sources
+
+    print(list_sources()["count"])
+
+There are 16 registered sources, 11 indexed by default.
+
+**Online catalogs.** OpenNeuro returns study descriptions. This example
+requests one record and prints its name. It leaves the study files on
+OpenNeuro. A provider may send a larger page even for a single result.
+
+.. code-block:: python
+
+    from scitex_dataset import openneuro_fetch, format_dataset
+
+    for record in openneuro_fetch(max_datasets=1):
+        print(format_dataset(record)["name"])
+
+**Optional Hub search.** With the ``huggingface`` extra installed,
+search online for one matching record.
+
+.. code-block:: python
+
+    from scitex_dataset import huggingface_search
+
+    print(huggingface_search("biology", limit=1))
+
+**Shared index.** Preview the destination without connecting. Only enable
+the last two lines if you have access to the shared store. A search can
+create missing tables on first connection.
+
+.. code-block:: python
+
     from scitex_dataset.database import store_description
-    print(store_description())
-    # db_build()  # Optional. Refreshes the shared index without prompting.
-    # Searching can create missing tables on first connection.
-    db_search("Alzheimer EEG")
 
-    # 5) Inspect the supported sources.
-    list_sources()["count"]
+    print(store_description())
+    # from scitex_dataset import db_search
+    # print(db_search("EEG"))
 
 CLI
 ---
 
-The CLI uses the SciTeX 3-level grammar
-``scitex-dataset <domain> <dataset> <action>``:
+Try a built-in catalog first. The command shows one entry, Delaney (ESOL),
+without downloading the data or writing a file.
 
 .. code-block:: bash
 
-    # Catalog fetch
-    scitex-dataset neuroscience openneuro fetch -n 50 -o openneuro.json
-    scitex-dataset general zenodo fetch -q "neuroscience" -n 20
+    scitex-dataset pharmacology moleculenet fetch -n 1 -v
 
-    # Hugging Face. Check size and access before downloading a whole repository.
+**Online catalogs.** Use ``-v`` to preview names. To save records as JSON,
+add ``-o FILE`` with a new filename. A successful fetch replaces an existing file.
+
+.. code-block:: bash
+
+    scitex-dataset neuroscience openneuro fetch -n 1 -v
+    scitex-dataset general zenodo fetch -q "neuroscience" -n 1 -v
+
+**Optional Hub access.** Check download options before fetching a repository.
+The search contacts the Hub.
+
+.. code-block:: bash
+
     scitex-dataset general huggingface fetch --help
     scitex-dataset general huggingface search "biology" -n 1 --json
 
-    # Shared index
-    scitex-dataset db build --dry-run  # Preview without connecting
-    # scitex-dataset db build          # Optional. Writes without prompting
-    # Search and statistics can create missing tables on first connection.
-    scitex-dataset db search "Alzheimer EEG"
-    scitex-dataset db show-stats
+**Shared index.** Leave the last three commands commented out for a preview.
+A refresh writes without prompting. Search and statistics can create tables.
 
-See :doc:`cli_reference` for the full subtree, or run
+.. code-block:: bash
+
+    scitex-dataset db build --dry-run
+    # scitex-dataset db build
+    # scitex-dataset db search "EEG"
+    # scitex-dataset db show-stats
+
+With the ``mcp`` extra installed, run ``scitex-dataset mcp list-tools -v``.
+See :doc:`cli_reference` for all commands, or run
 ``scitex-dataset --help-recursive``.
 
 Configuration

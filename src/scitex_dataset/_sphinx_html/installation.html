@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Installation &mdash; scitex-dataset v0.19.0</title>
+  <title>Installation &mdash; scitex-dataset v0.19.1</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
@@ -15,7 +15,7 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=cbfb3150"></script>
+      <script src="_static/documentation_options.js?v=6f83b549"></script>
       <script src="_static/doctools.js?v=9bcbadda"></script>
       <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -341,51 +341,68 @@
 </section>
 <section id="basic-installation">
 <h2>Basic Installation<a class="headerlink" href="#basic-installation" title="Link to this heading"></a></h2>
-<p>Install from PyPI:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>scitex-dataset
+<p>Install the base package from PyPI. This is enough for the offline
+examples in the <a class="reference internal" href="quickstart.html"><span class="doc">Quickstart</span></a>.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>scitex-dataset
 </pre></div>
 </div>
 </section>
 <section id="development-installation">
 <h2>Development Installation<a class="headerlink" href="#development-installation" title="Link to this heading"></a></h2>
-<p>Clone and install in development mode:</p>
+<p>Only clone the repository if you plan to work on the source code.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/scitex-ai/scitex-dataset.git
 <span class="nb">cd</span><span class="w"> </span>scitex-dataset
-pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">".[dev]"</span>
+python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">".[dev]"</span>
 </pre></div>
 </div>
 </section>
 <section id="optional-dependencies">
 <h2>Optional Dependencies<a class="headerlink" href="#optional-dependencies" title="Link to this heading"></a></h2>
-<p>Choose the features you need. The <code class="docutils literal notranslate"><span class="pre">all</span></code> extra includes development
-and documentation tools as well as the server and client integrations.</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># MCP server</span>
-pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"scitex-dataset[mcp]"</span>
-
-<span class="c1"># Hugging Face Hub</span>
-pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"scitex-dataset[huggingface]"</span>
-
-<span class="c1"># Django app</span>
-pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"scitex-dataset[server]"</span>
-
-<span class="c1"># Build the manual</span>
-pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"scitex-dataset[docs]"</span>
-
-<span class="c1"># Tests and linting</span>
-pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"scitex-dataset[dev]"</span>
-
-<span class="c1"># All of the above</span>
-pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"scitex-dataset[all]"</span>
-</pre></div>
-</div>
+<p>Skip this step for the offline examples. To add a feature, run just
+the command in its row.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Feature</p></th>
+<th class="head"><p>Command</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>MCP server</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;scitex-dataset[mcp]&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Hugging Face Hub</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;scitex-dataset[huggingface]&quot;</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Django app</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;scitex-dataset[server]&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Build the manual</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;scitex-dataset[docs]&quot;</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Tests and linting</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;scitex-dataset[dev]&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>All five extras</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;scitex-dataset[all]&quot;</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>The <code class="docutils literal notranslate"><span class="pre">all</span></code> extra includes development and documentation tools.
+Examples 01 and 02 also require the separate <code class="docutils literal notranslate"><span class="pre">scitex</span></code> package.</p>
 </section>
 <section id="verification">
 <h2>Verification<a class="headerlink" href="#verification" title="Link to this heading"></a></h2>
-<p>Verify the installation:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>scitex-dataset<span class="w"> </span>--version
-scitex-dataset<span class="w"> </span>--help
+<p>Use the same Python interpreter you used for installation. Check the
+version and preview one built-in catalog record offline.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>scitex_dataset<span class="w"> </span>--version
+python<span class="w"> </span>-m<span class="w"> </span>scitex_dataset<span class="w"> </span>pharmacology<span class="w"> </span>moleculenet<span class="w"> </span>fetch<span class="w"> </span>-n<span class="w"> </span><span class="m">1</span><span class="w"> </span>-v
 </pre></div>
 </div>
+<p>Look for <code class="docutils literal notranslate"><span class="pre">Delaney</span> <span class="pre">(ESOL)</span></code> and <code class="docutils literal notranslate"><span class="pre">Fetched</span> <span class="pre">1</span> <span class="pre">catalog</span> <span class="pre">record</span></code>.
+The preview does not save a file. To check the installation directory
+and required packages, run <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">show</span> <span class="pre">scitex-dataset</span></code>.</p>
+<p>The installed command <code class="docutils literal notranslate"><span class="pre">scitex-dataset</span> <span class="pre">--help</span></code> lists the available commands.
+If your shell cannot find it, use <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">scitex_dataset</span> <span class="pre">--help</span></code>.</p>
 </section>
 </section>
 

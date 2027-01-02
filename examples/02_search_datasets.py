@@ -6,7 +6,8 @@ Demonstrates `search_datasets` and `sort_datasets` with several criteria,
 writing the filtered output to the @stx.session output directory.
 
 Usage:
-    python 02_search_datasets.py
+    From the repository root, run python examples/02_search_datasets.py.
+    Requires scitex and internet access for up to 100 OpenNeuro records.
 """
 
 import json

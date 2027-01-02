@@ -40,6 +40,21 @@ scope atomically without touching the project scope. See
 
 ## Choose where a dataset is stored
 
+Preview the CORE-Bench directory without creating it or downloading data.
+An explicit `dataset_root` overrides `SCITEX_DATASET_ROOT`.
+
+```python
+from pathlib import Path
+from scitex_dataset.ai_for_science import resolve_paths
+
+root = Path.cwd() / "example-datasets"
+print(resolve_paths("corebench", dataset_root=root).root)
+```
+
+The path ends in `example-datasets/ai-for-science/corebench`.
+
+### Download a Hugging Face snapshot
+
 Run this example from a writable project directory with enough free space.
 Replace `owner/dataset` with the repository ID. The command passes
 `--local-dir` to the Hub as `cache_dir` and prints the snapshot path.

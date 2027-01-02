@@ -10,55 +10,65 @@ Requirements
 Basic Installation
 ------------------
 
-Install from PyPI:
+Install the base package from PyPI. This is enough for the offline
+examples in the :doc:`quickstart`.
 
 .. code-block:: bash
 
-    pip install scitex-dataset
+    python -m pip install scitex-dataset
 
 Development Installation
 ------------------------
 
-Clone and install in development mode:
+Only clone the repository if you plan to work on the source code.
 
 .. code-block:: bash
 
     git clone https://github.com/scitex-ai/scitex-dataset.git
     cd scitex-dataset
-    pip install -e ".[dev]"
+    python -m pip install -e ".[dev]"
 
 Optional Dependencies
 ---------------------
 
-Choose the features you need. The ``all`` extra includes development
-and documentation tools as well as the server and client integrations.
+Skip this step for the offline examples. To add a feature, run just
+the command in its row.
 
-.. code-block:: bash
+.. list-table::
+   :header-rows: 1
 
-    # MCP server
-    pip install "scitex-dataset[mcp]"
+   * - Feature
+     - Command
+   * - MCP server
+     - ``python -m pip install "scitex-dataset[mcp]"``
+   * - Hugging Face Hub
+     - ``python -m pip install "scitex-dataset[huggingface]"``
+   * - Django app
+     - ``python -m pip install "scitex-dataset[server]"``
+   * - Build the manual
+     - ``python -m pip install "scitex-dataset[docs]"``
+   * - Tests and linting
+     - ``python -m pip install "scitex-dataset[dev]"``
+   * - All five extras
+     - ``python -m pip install "scitex-dataset[all]"``
 
-    # Hugging Face Hub
-    pip install "scitex-dataset[huggingface]"
-
-    # Django app
-    pip install "scitex-dataset[server]"
-
-    # Build the manual
-    pip install "scitex-dataset[docs]"
-
-    # Tests and linting
-    pip install "scitex-dataset[dev]"
-
-    # All of the above
-    pip install "scitex-dataset[all]"
+The ``all`` extra includes development and documentation tools.
+Examples 01 and 02 also require the separate ``scitex`` package.
 
 Verification
 ------------
 
-Verify the installation:
+Use the same Python interpreter you used for installation. Check the
+version and preview one built-in catalog record offline.
 
 .. code-block:: bash
 
-    scitex-dataset --version
-    scitex-dataset --help
+    python -m scitex_dataset --version
+    python -m scitex_dataset pharmacology moleculenet fetch -n 1 -v
+
+Look for ``Delaney (ESOL)`` and ``Fetched 1 catalog record``.
+The preview does not save a file. To check the installation directory
+and required packages, run ``python -m pip show scitex-dataset``.
+
+The installed command ``scitex-dataset --help`` lists the available commands.
+If your shell cannot find it, use ``python -m scitex_dataset --help``.

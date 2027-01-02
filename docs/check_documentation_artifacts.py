@@ -19,6 +19,11 @@ else:
     import tomli as tomllib
 
 MARKERS = {".gitignore", ".buildinfo", ".nojekyll"}
+SOURCE_REQUIREMENTS = (
+    "docs/sphinx/requirements.txt",
+    "tests/scitex_dataset/ai_for_science/fixtures/hosting_identifiers/"
+    "capsule-7654321/code/requirements.txt",
+)
 # Exact LICENSE shipped by sphinx-rtd-theme 3.1.1, including its copyright.
 THEME_LICENSE = ("_sphinx_html", "_static/LICENSE-sphinx-rtd-theme.txt")
 THEME_SHA256 = "4864896421b8a49112eefa899a6b4366329bd6fe669f38efefb29f81487cef1e"
@@ -169,6 +174,14 @@ def check(source_root, distribution_root):
         if metadata not in names:
             raise ValueError("Missing source archive metadata")
         _check_metadata(archive.extractfile(metadata).read(), version)
+        for name in SOURCE_REQUIREMENTS:
+            member = f"{release}/{name}"
+            path = pathlib.Path(source_root) / name
+            if (
+                member not in names
+                or archive.extractfile(member).read() != path.read_bytes()
+            ):
+                raise ValueError(f"Source requirements missing or changed: {name}")
         for (folder, name), content in expected.items():
             member = f"{release}/src/scitex_dataset/{folder}/{name}"
             if member not in names or archive.extractfile(member).read() != content:

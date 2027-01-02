@@ -6,8 +6,10 @@ import html
 import json
 import os
 import re
+import shlex
 import subprocess
 import sys
+import textwrap
 from pathlib import Path
 
 import pytest
@@ -203,6 +205,60 @@ def test_readme_links_to_command_sections(section):
     present = f'id="{section}"' in reference.read_text(encoding="utf-8")
     # Assert
     assert linked and present
+
+
+def _first_quickstart_block(section, language):
+    guide = (MANUAL / "_sources/quickstart.rst.txt").read_text(encoding="utf-8")
+    heading = f"\n{section}\n{'-' * len(section)}\n"
+    body = guide.split(heading, 1)[1]
+    block = body.split(f".. code-block:: {language}\n\n", 1)[1]
+    return textwrap.dedent(re.match(r"(?:    [^\n]*\n|\n)+", block)[0]).strip()
+
+
+def _run_offline(tmp_path, code, *args):
+    # Install the hook in the child only. Stop even if a source catches errors.
+    guard = """
+import sys
+
+def offline(event, args):
+    if event in ("socket.connect", "socket.getaddrinfo"):
+        raise SystemExit("Unexpected network access in quickstart: " + event)
+
+sys.addaudithook(offline)
+"""
+    return subprocess.run(
+        [sys.executable, "-B", "-c", guard + code, *args],
+        cwd=tmp_path,
+        env={**os.environ, "PYTHONPATH": str(ROOT / "src")},
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=30,
+    )
+
+
+def test_quickstart_python_filters_offline(tmp_path):
+    # Arrange
+    code = _first_quickstart_block("Python API", "python")
+    # Act
+    result = _run_offline(tmp_path, code)
+    # Assert
+    assert result.stdout.strip() == "Practice EEG"
+
+
+def test_quickstart_cli_previews_one_record_offline(tmp_path):
+    # Arrange
+    lines = _first_quickstart_block("CLI", "bash").splitlines()
+    command = next(args for line in lines if (args := shlex.split(line, comments=True)))
+    code = "from scitex_dataset._cli import main\nmain()"
+    # Act
+    result = _run_offline(tmp_path, code, *command[1:])
+    # Assert
+    assert (
+        command[0] == "scitex-dataset"
+        and "Delaney (ESOL)" in result.stdout
+        and "Fetched 1 catalog record" in result.stdout.splitlines()
+    )
 
 
 def test_readme_quick_start_prints_documented_output(tmp_path):
