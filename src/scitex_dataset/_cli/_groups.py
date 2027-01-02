@@ -146,11 +146,14 @@ def _hf_fetch_command() -> click.Command:
     )
     @click.option("-v", "--verbose", is_flag=True, help="Verbose output.")
     def _cmd(repo_id, local_dir, repo_type, max_workers, hf_home, verbose):
-        """Snapshot-download an HF dataset or model.
+        """Download a full Hugging Face dataset or model snapshot.
+
+        Check repository size and access first. Replace owner/dataset
+        with the repository ID. For one file, use download-file instead.
 
         \b
         Example:
-          $ scitex-dataset general huggingface fetch Anthropic/BioMysteryBench-full
+          $ scitex-dataset general huggingface fetch owner/dataset
         """
         from ..general.huggingface import fetch_dataset
 

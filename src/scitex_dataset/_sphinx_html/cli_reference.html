@@ -2103,11 +2103,13 @@ $ {prog} docs list --json  Structured JSON.</p>
 </section>
 <section id="scitex-dataset-general-huggingface-fetch">
 <h6>fetch<a class="headerlink" href="#scitex-dataset-general-huggingface-fetch" title="Link to this heading"></a></h6>
-<p>Snapshot-download an HF dataset or model.</p>
+<p>Download a full Hugging Face dataset or model snapshot.</p>
+<p>Check repository size and access first. Replace owner/dataset
+with the repository ID. For one file, use download-file instead.</p>
 <div class="line-block">
 <div class="line">Example:</div>
 <div class="line-block">
-<div class="line">$ scitex-dataset general huggingface fetch Anthropic/BioMysteryBench-full</div>
+<div class="line">$ scitex-dataset general huggingface fetch owner/dataset</div>
 </div>
 </div>
 <p class="rubric">Usage</p>

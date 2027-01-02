@@ -387,9 +387,9 @@ run <code class="docutils literal notranslate"><span class="pre">scitex-dataset<
 scitex-dataset<span class="w"> </span>neuroscience<span class="w"> </span>openneuro<span class="w"> </span>fetch<span class="w"> </span>-n<span class="w"> </span><span class="m">50</span><span class="w"> </span>-o<span class="w"> </span>openneuro.json
 scitex-dataset<span class="w"> </span>general<span class="w"> </span>zenodo<span class="w"> </span>fetch<span class="w"> </span>-q<span class="w"> </span><span class="s2">"neuroscience"</span><span class="w"> </span>-n<span class="w"> </span><span class="m">20</span>
 
-<span class="c1"># HuggingFace</span>
-scitex-dataset<span class="w"> </span>general<span class="w"> </span>huggingface<span class="w"> </span>fetch<span class="w"> </span>Anthropic/BioMysteryBench-full
-scitex-dataset<span class="w"> </span>general<span class="w"> </span>huggingface<span class="w"> </span>search<span class="w"> </span><span class="s2">"biology"</span><span class="w"> </span>-n<span class="w"> </span><span class="m">10</span><span class="w"> </span>--json
+<span class="c1"># Hugging Face. Check size and access before downloading a whole repository.</span>
+scitex-dataset<span class="w"> </span>general<span class="w"> </span>huggingface<span class="w"> </span>fetch<span class="w"> </span>--help
+scitex-dataset<span class="w"> </span>general<span class="w"> </span>huggingface<span class="w"> </span>search<span class="w"> </span><span class="s2">"biology"</span><span class="w"> </span>-n<span class="w"> </span><span class="m">1</span><span class="w"> </span>--json
 
 <span class="c1"># Shared index</span>
 scitex-dataset<span class="w"> </span>db<span class="w"> </span>build<span class="w"> </span>--dry-run<span class="w">  </span><span class="c1"># Preview without connecting</span>

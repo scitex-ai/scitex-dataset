@@ -65,9 +65,9 @@ The CLI uses the SciTeX 3-level grammar
     scitex-dataset neuroscience openneuro fetch -n 50 -o openneuro.json
     scitex-dataset general zenodo fetch -q "neuroscience" -n 20
 
-    # HuggingFace
-    scitex-dataset general huggingface fetch Anthropic/BioMysteryBench-full
-    scitex-dataset general huggingface search "biology" -n 10 --json
+    # Hugging Face. Check size and access before downloading a whole repository.
+    scitex-dataset general huggingface fetch --help
+    scitex-dataset general huggingface search "biology" -n 1 --json
 
     # Shared index
     scitex-dataset db build --dry-run  # Preview without connecting
