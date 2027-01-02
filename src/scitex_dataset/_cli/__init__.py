@@ -10,10 +10,10 @@ The command grammar is::
 
 For example::
 
-    scitex-dataset neuroscience openneuro fetch -n 50
-    scitex-dataset general huggingface fetch Anthropic/BioMysteryBench-full
-    scitex-dataset pharmacology chembl fetch
-    scitex-dataset db build
+    scitex-dataset general reference list
+    scitex-dataset general huggingface fetch --help
+    scitex-dataset pharmacology chembl fetch -n 1
+    scitex-dataset db build --dry-run
 
 The flat ``fetch-<source>`` and ``hf <verb>`` shapes from earlier
 versions are kept as hidden deprecation aliases that print the new path

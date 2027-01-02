@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.19.0] - 2027-01-02
+
+- Try a catalog search offline. The first online examples request one
+  record, and the Hugging Face example shows help before you download
+  a whole repository.
+- Preview the shared index destination and its 11 default sources with
+  `scitex-dataset db build --dry-run`. This makes no connection and writes
+  nothing to the index.
+- See how many catalog records were fetched or saved. These counts refer
+  to catalog entries, not downloaded files.
+- Copy commands from the bundled manual with quotes and dashes intact.
+  Download progress and hints are easier to read in light and dark themes.
+- Keep local session records out of source archives and check that both
+  downloads include the manual for the correct version.
+- Record masked locations in `eval/masked_places.json` and flag questions
+  that may depend on a word removed from a program. Include shell, Julia,
+  MATLAB and Stata scripts in the same checks. Prepare a fresh solver
+  directory for older projects. Existing directories are preserved.
+
 ## [0.18.5] - 2027-01-01
 
 - Replace the cached Hugging Face file tree on refresh. Removed paths no

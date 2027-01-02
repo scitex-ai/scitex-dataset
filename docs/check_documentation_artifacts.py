@@ -6,11 +6,17 @@ import hashlib
 import json
 import pathlib
 import posixpath
+import sys
 import tarfile
 import zipfile
 from email.parser import BytesHeaderParser
 from html.parser import HTMLParser
 from urllib.parse import unquote, urlsplit
+
+if sys.version_info >= (3, 11):
+    import tomllib
+else:
+    import tomli as tomllib
 
 MARKERS = {".gitignore", ".buildinfo", ".nojekyll"}
 # Exact LICENSE shipped by sphinx-rtd-theme 3.1.1, including its copyright.
@@ -39,19 +45,33 @@ class _Page(HTMLParser):
         super().__init__()
         self.ids = set()
         self.links = []
+        self.title = ""
+        self.in_title = False
         self.feed(content.decode("utf-8"))
         self.close()
 
     def handle_starttag(self, tag, attrs):
+        if tag == "title":
+            self.in_title = True
         for name, value in attrs:
             if name == "id" and value:
                 self.ids.add(value)
             elif name in {"href", "src"} and value:
                 self.links.append(value)
 
+    def handle_data(self, data):
+        if self.in_title:
+            self.title += data
 
-def _check_links(files):
-    """Check relative HTML references against bundle members only."""
+    def handle_endtag(self, tag):
+        if tag == "title":
+            self.in_title = False
+
+
+def _check_pages(files, version):
+    """Check local references and the release shown on each page."""
+    if "index.html" not in files:
+        raise ValueError("Missing documentation entry page: index.html")
     pages = {
         name: _Page(data) for name, data in files.items() if name.endswith(".html")
     }
@@ -71,6 +91,9 @@ def _check_links(files):
                 and unquote(url.fragment) not in pages[target].ids
             ):
                 raise ValueError(f"Broken documentation link in {name}: {link}")
+        expected = f"scitex-dataset v{version}"
+        if page.title.strip().rsplit(" — ", 1)[-1] != expected:
+            raise ValueError(f"Expected {expected} in title of {name}")
 
 
 def _check_metadata(data, version):
@@ -80,6 +103,13 @@ def _check_metadata(data, version):
         raise ValueError("Distribution metadata does not match filename")
 
 
+def _check_session_records(names):
+    for name in names:
+        path = pathlib.PurePosixPath(name)
+        if "/.scitex/session/environments/" in f"/{path}/":
+            raise ValueError("Local session environment record in distribution")
+
+
 def check(source_root, distribution_root):
     package = pathlib.Path(source_root) / "src/scitex_dataset"
     expected = {
@@ -87,15 +117,10 @@ def check(source_root, distribution_root):
         for folder, label in BUNDLES.items()
         for name, content in _read_bundle(package / folder, label).items()
     }
+    if ("_skills/scitex-dataset", "SKILL.md") not in expected:
+        raise ValueError("Missing skill entry page: SKILL.md")
     if hashlib.sha256(expected.get(THEME_LICENSE, b"")).hexdigest() != THEME_SHA256:
         raise ValueError("Missing or changed Sphinx theme license")
-    _check_links(
-        {
-            name: data
-            for (folder, name), data in expected.items()
-            if folder == "_sphinx_html"
-        }
-    )
     dist = pathlib.Path(distribution_root)
     wheels, archives = list(dist.glob("*.whl")), list(dist.glob("*.tar.gz"))
     if len(wheels) != 1 or len(archives) != 1:
@@ -108,7 +133,22 @@ def check(source_root, distribution_root):
         or wheels[0].name != f"{release}-py3-none-any.whl"
     ):
         raise ValueError("Distribution filenames do not match")
+    with (pathlib.Path(source_root) / "pyproject.toml").open("rb") as project:
+        declared = tomllib.load(project)["project"]["version"]
+    if version != declared:
+        raise ValueError(
+            f"Distribution version {version} differs from pyproject.toml {declared}"
+        )
+    _check_pages(
+        {
+            name: data
+            for (folder, name), data in expected.items()
+            if folder == "_sphinx_html"
+        },
+        version,
+    )
     with zipfile.ZipFile(wheels[0]) as wheel:
+        _check_session_records(wheel.namelist())
         if len(wheel.namelist()) != len(set(wheel.namelist())):
             raise ValueError("Duplicate wheel members are not admitted")
         metadata = f"{release}.dist-info/METADATA"
@@ -120,6 +160,7 @@ def check(source_root, distribution_root):
             if member not in wheel.namelist() or wheel.read(member) != content:
                 raise ValueError(f"Wheel {BUNDLES[folder]} missing or changed: {name}")
     with tarfile.open(archives[0]) as archive:
+        _check_session_records(archive.getnames())
         members = [member for member in archive.getmembers() if member.isfile()]
         names = [member.name for member in members]
         if len(names) != len(set(names)):

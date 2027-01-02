@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quickstart &mdash; scitex-dataset v0.18.5</title>
+  <title>Quickstart &mdash; scitex-dataset v0.19.0</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
@@ -15,7 +15,7 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=e227e5b7"></script>
+      <script src="_static/documentation_options.js?v=cbfb3150"></script>
       <script src="_static/doctools.js?v=9bcbadda"></script>
       <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -367,8 +367,11 @@ run <code class="docutils literal notranslate"><span class="pre">scitex-dataset<
 <span class="c1"># 3) Search HuggingFace Hub directly.</span>
 <span class="n">hf_hits</span> <span class="o">=</span> <span class="n">huggingface_search</span><span class="p">(</span><span class="s2">"biology"</span><span class="p">,</span> <span class="n">limit</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
 
-<span class="c1"># 4) Build the full-text dataset index in the shared SciTeX store.</span>
-<span class="n">db_build</span><span class="p">()</span>
+<span class="c1"># 4) Preview the shared index destination without connecting.</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scitex_dataset.database</span><span class="w"> </span><span class="kn">import</span> <span class="n">store_description</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">store_description</span><span class="p">())</span>
+<span class="c1"># db_build()  # Optional. Refreshes the shared index without prompting.</span>
+<span class="c1"># Searching can create missing tables on first connection.</span>
 <span class="n">db_search</span><span class="p">(</span><span class="s2">"Alzheimer EEG"</span><span class="p">)</span>
 
 <span class="c1"># 5) Inspect the supported sources.</span>
@@ -384,12 +387,14 @@ run <code class="docutils literal notranslate"><span class="pre">scitex-dataset<
 scitex-dataset<span class="w"> </span>neuroscience<span class="w"> </span>openneuro<span class="w"> </span>fetch<span class="w"> </span>-n<span class="w"> </span><span class="m">50</span><span class="w"> </span>-o<span class="w"> </span>openneuro.json
 scitex-dataset<span class="w"> </span>general<span class="w"> </span>zenodo<span class="w"> </span>fetch<span class="w"> </span>-q<span class="w"> </span><span class="s2">"neuroscience"</span><span class="w"> </span>-n<span class="w"> </span><span class="m">20</span>
 
-<span class="c1"># HuggingFace</span>
-scitex-dataset<span class="w"> </span>general<span class="w"> </span>huggingface<span class="w"> </span>fetch<span class="w"> </span>Anthropic/BioMysteryBench-full
-scitex-dataset<span class="w"> </span>general<span class="w"> </span>huggingface<span class="w"> </span>search<span class="w"> </span><span class="s2">"biology"</span><span class="w"> </span>-n<span class="w"> </span><span class="m">10</span><span class="w"> </span>--json
+<span class="c1"># Hugging Face. Check size and access before downloading a whole repository.</span>
+scitex-dataset<span class="w"> </span>general<span class="w"> </span>huggingface<span class="w"> </span>fetch<span class="w"> </span>--help
+scitex-dataset<span class="w"> </span>general<span class="w"> </span>huggingface<span class="w"> </span>search<span class="w"> </span><span class="s2">"biology"</span><span class="w"> </span>-n<span class="w"> </span><span class="m">1</span><span class="w"> </span>--json
 
 <span class="c1"># Shared index</span>
-scitex-dataset<span class="w"> </span>db<span class="w"> </span>build
+scitex-dataset<span class="w"> </span>db<span class="w"> </span>build<span class="w"> </span>--dry-run<span class="w">  </span><span class="c1"># Preview without connecting</span>
+<span class="c1"># scitex-dataset db build          # Optional. Writes without prompting</span>
+<span class="c1"># Search and statistics can create missing tables on first connection.</span>
 scitex-dataset<span class="w"> </span>db<span class="w"> </span>search<span class="w"> </span><span class="s2">"Alzheimer EEG"</span>
 scitex-dataset<span class="w"> </span>db<span class="w"> </span>show-stats
 </pre></div>
@@ -406,9 +411,9 @@ Use command-specific flags; see <a class="reference internal" href="cli_referenc
 precedence and this unresolved integration gap.</p>
 <p>Runtime artifacts (snapshots, caches, logs) live under
 <code class="docutils literal notranslate"><span class="pre">&lt;scope-root&gt;/runtime/</span></code>. The dataset index does not — it lives in the
-shared SciTeX store, so every host reads one catalogue instead of each
-keeping a private copy. <code class="docutils literal notranslate"><span class="pre">scitex-dataset</span> <span class="pre">db</span> <span class="pre">show-stats</span></code> names the store
-it resolved to.</p>
+SciTeX store selected for this host. Hosts that use the same store share
+one catalogue. Use <code class="docutils literal notranslate"><span class="pre">scitex-dataset</span> <span class="pre">db</span> <span class="pre">build</span> <span class="pre">--dry-run</span></code> to check the
+destination without opening a connection.</p>
 </section>
 <section id="next-steps">
 <h2>Next steps<a class="headerlink" href="#next-steps" title="Link to this heading"></a></h2>

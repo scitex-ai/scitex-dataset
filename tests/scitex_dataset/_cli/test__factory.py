@@ -1,5 +1,7 @@
 """The ``fetch`` command, against a real HTTP server on 127.0.0.1."""
 
+import json
+
 import pytest
 from click.testing import CliRunner
 
@@ -30,7 +32,9 @@ def test_refused_fetch_prints_the_reason_without_a_traceback(fetch_figshare):
     # Act
     result = fetch_figshare(replies)
     # Assert
-    assert result.output.splitlines()[-1].startswith("Error: figshare: the server refused")
+    assert result.output.splitlines()[-1].startswith(
+        "Error: figshare: the server refused"
+    )
 
 
 def test_fetch_without_output_file_says_that_nothing_was_saved(fetch_figshare):
@@ -51,3 +55,24 @@ def test_fetch_with_output_file_does_not_mention_it(fetch_figshare, tmp_path):
     result = fetch_figshare(replies, "-o", str(tmp_path / "records.json"))
     # Assert
     assert "Nothing was saved" not in result.output
+
+
+@pytest.mark.parametrize("count, noun", [(1, "record"), (2, "records")])
+def test_offline_fetch_counts_catalog_records(count, noun):
+    # Arrange
+    args = ["pharmacology", "moleculenet", "fetch", "-n", str(count)]
+    # Act
+    result = CliRunner().invoke(main, args)
+    # Assert
+    assert f"Fetched {count} catalog {noun}" in result.output.splitlines()
+
+
+def test_saved_count_matches_catalog_file(tmp_path):
+    # Arrange
+    output = tmp_path / "catalog.json"
+    args = ["pharmacology", "moleculenet", "fetch", "-n", "1", "-o", str(output)]
+    # Act
+    result = CliRunner().invoke(main, args)
+    # Assert
+    size = len(json.loads(output.read_text()))
+    assert f"Saved {size} catalog record to {output}" in result.output.splitlines()

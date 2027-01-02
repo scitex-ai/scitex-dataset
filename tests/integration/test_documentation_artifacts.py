@@ -10,6 +10,11 @@ from pathlib import Path
 
 import pytest
 
+if sys.version_info >= (3, 11):
+    import tomllib
+else:
+    import tomli as tomllib
+
 SKILL_PAGE = ("_skills/scitex-dataset/SKILL.md", b"Dataset skill")
 ROOT = Path(__file__).resolve().parents[2]
 THEME_LICENSE = "_static/LICENSE-sphinx-rtd-theme.txt"
@@ -22,11 +27,12 @@ SPEC.loader.exec_module(CHECK)
 
 @pytest.fixture
 def docs_tree(tmp_path):
+    (tmp_path / "pyproject.toml").write_bytes(b'[project]\nversion = "0.8.3"\n')
     contents = {
         THEME_LICENSE: (
             ROOT / "src/scitex_dataset/_sphinx_html" / THEME_LICENSE
         ).read_bytes(),
-        "index.html": b'<img src="_static/icon.svg">',
+        "index.html": b'<title>Home &mdash; scitex-dataset v0.8.3</title><img src="_static/icon.svg">',
         "_static/icon.svg": b"<svg></svg>",
         "_sources/index.rst.txt": b"Dataset documentation",
     }
@@ -43,6 +49,17 @@ def docs_tree(tmp_path):
     return tmp_path, dist, contents
 
 
+def test_previous_release_with_matching_pages_is_refused(docs_tree):
+    # Arrange
+    root, dist, contents = docs_tree
+    _archives(dist, contents, contents)
+    (root / "pyproject.toml").write_bytes(b'[project]\nversion = "0.8.4"\n')
+    # Act
+    error = _rejection(root, dist)
+    # Assert
+    assert error == "Distribution version 0.8.3 differs from pyproject.toml 0.8.4"
+
+
 def _metadata(version):
     return f"Name: scitex-dataset\nVersion: {version}\n\n".encode()
 
@@ -56,11 +73,14 @@ def _archives(
     *,
     wheel_version="0.8.3",
     source_version="0.8.3",
+    extra_member=None,
 ):
     wheel_files = {"_sphinx_html/" + k: v for k, v in wheel_files.items()}
     source_files = {"_sphinx_html/" + k: v for k, v in source_files.items()}
     wheel_files.update([SKILL_PAGE] if wheel_skills else [])
     source_files.update([SKILL_PAGE] if source_skills else [])
+    if extra_member:
+        wheel_files.update(extra_member.get("wheel", {}))
     with zipfile.ZipFile(dist / "scitex_dataset-0.8.3-py3-none-any.whl", "w") as wheel:
         wheel.writestr(
             "scitex_dataset-0.8.3.dist-info/METADATA", _metadata(wheel_version)
@@ -72,6 +92,11 @@ def _archives(
         info = tarfile.TarInfo("scitex_dataset-0.8.3/PKG-INFO")
         info.size = len(data)
         source.addfile(info, io.BytesIO(data))
+        if extra_member:
+            for name, data in extra_member.get("source", {}).items():
+                info = tarfile.TarInfo("scitex_dataset-0.8.3/" + name)
+                info.size = len(data)
+                source.addfile(info, io.BytesIO(data))
         for name, data in source_files.items():
             info = tarfile.TarInfo("scitex_dataset-0.8.3/src/scitex_dataset/" + name)
             info.size = len(data)
@@ -84,6 +109,18 @@ def _rejection(root, dist):
     except ValueError as error:
         return str(error)
     return None
+
+
+@pytest.mark.parametrize("target", ["wheel", "source"])
+def test_local_environment_records_are_refused(docs_tree, target):
+    # Arrange
+    root, dist, contents = docs_tree
+    record = {".scitex/session/environments/example.json": b"{}"}
+    _archives(dist, contents, contents, extra_member={target: record})
+    # Act
+    error = _rejection(root, dist)
+    # Assert
+    assert error == "Local session environment record in distribution"
 
 
 @pytest.mark.parametrize("suffix", [".whl", ".tar.gz"])
@@ -217,11 +254,29 @@ def test_broken_links_in_identical_copies_are_refused(docs_tree, markup):
     assert error and "Broken documentation link in index.html" in error
 
 
+@pytest.mark.parametrize(
+    "title", [b"", b"<title>Guide &mdash; scitex-dataset v0.8.2</title>"]
+)
+def test_outdated_or_missing_page_version_is_refused(docs_tree, title):
+    # Arrange
+    root, dist, contents = docs_tree
+    contents["guide.html"] = title + b"<p>Current release v0.8.3</p>"
+    (root / "src/scitex_dataset/_sphinx_html/guide.html").write_bytes(
+        contents["guide.html"]
+    )
+    _archives(dist, contents, contents)
+    # Act
+    error = _rejection(root, dist)
+    # Assert
+    assert error == "Expected scitex-dataset v0.8.3 in title of guide.html"
+
+
 def test_nested_documentation_links_resolve_without_network(docs_tree):
     # Arrange
     root, dist, contents = docs_tree
-    contents["index.html"] = b'<a href="api/guide.html?q=1#read%2Dme">Guide</a>'
+    contents["index.html"] += b'<a href="api/guide.html?q=1#read%2Dme">Guide</a>'
     contents["api/guide.html"] = (
+        b"<title>Guide &mdash; scitex-dataset v0.8.3</title>"
         b'<p id="read-me"><img src="../_static/icon.svg"></p>'
         b'<a href="https://example.invalid/">External</a>'
     )
@@ -236,12 +291,27 @@ def test_nested_documentation_links_resolve_without_network(docs_tree):
     assert error is None
 
 
-def test_shipped_manual_links_resolve_locally():
+def test_archives_without_manual_index_are_refused(docs_tree):
+    # Arrange
+    root, dist, contents = docs_tree
+    index = root / "src/scitex_dataset/_sphinx_html/index.html"
+    index.rename(index.with_name("guide.html"))
+    contents["guide.html"] = contents.pop("index.html")
+    _archives(dist, contents, contents)
+    # Act
+    error = _rejection(root, dist)
+    # Assert
+    assert error == "Missing documentation entry page: index.html"
+
+
+def test_shipped_manual_links_and_release_match():
     # Arrange
     bundle = ROOT / "src/scitex_dataset/_sphinx_html"
     files = CHECK._read_bundle(bundle, "documentation")
+    with (ROOT / "pyproject.toml").open("rb") as project:
+        version = tomllib.load(project)["project"]["version"]
     # Act
-    CHECK._check_links(files)
+    CHECK._check_pages(files, version)
     # Assert
     assert "index.html" in files
 
@@ -273,6 +343,29 @@ def test_missing_source_copy_is_refused(docs_tree):
         error
         == "Source archive documentation missing or changed: _sources/index.rst.txt"
     )
+
+
+def test_matching_skill_pages_without_entry_are_refused(docs_tree):
+    # Arrange
+    root, dist, contents = docs_tree
+    entry = root / "src/scitex_dataset" / SKILL_PAGE[0]
+    entry.rename(entry.with_name("guide.md"))
+    guide = "_skills/scitex-dataset/guide.md"
+    _archives(
+        dist,
+        contents,
+        contents,
+        wheel_skills=False,
+        source_skills=False,
+        extra_member={
+            "wheel": {guide: SKILL_PAGE[1]},
+            "source": {"src/scitex_dataset/" + guide: SKILL_PAGE[1]},
+        },
+    )
+    # Act
+    error = _rejection(root, dist)
+    # Assert
+    assert error == "Missing skill entry page: SKILL.md"
 
 
 def test_wheel_without_skill_pages_is_refused(docs_tree):

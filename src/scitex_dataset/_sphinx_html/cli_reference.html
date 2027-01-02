@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CLI Reference &mdash; scitex-dataset v0.18.5</title>
+  <title>CLI Reference &mdash; scitex-dataset v0.19.0</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
@@ -15,7 +15,7 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=e227e5b7"></script>
+      <script src="_static/documentation_options.js?v=cbfb3150"></script>
       <script src="_static/doctools.js?v=9bcbadda"></script>
       <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -350,7 +350,7 @@ resolves the following paths (highest first):</p>
 <li><p><code class="docutils literal notranslate"><span class="pre">$SCITEX_DIR/dataset/config.yaml</span></code> (default <code class="docutils literal notranslate"><span class="pre">~/.scitex/dataset/config.yaml</span></code>)</p></li>
 </ol>
 <p>The root CLI does not currently register <code class="docutils literal notranslate"><span class="pre">--config</span></code>. Catalog commands do not
-call <code class="docutils literal notranslate"><span class="pre">load_config</span></code>. This remains a CLI integration gap: use each command’s
+call <code class="docutils literal notranslate"><span class="pre">load_config</span></code>. This remains a CLI integration gap: use each command's
 explicit flags rather than assuming a config file supplies its options.
 The resolver implementation is in <code class="docutils literal notranslate"><span class="pre">src/scitex_dataset/_config.py</span></code>;
 the command registration and catalog caller are in
@@ -465,12 +465,12 @@ remains pending.</p>
 </div>
 <section id="scitex-dataset-ai-for-science-biomysterybench-build-solver-project">
 <h6>build-solver-project<a class="headerlink" href="#scitex-dataset-ai-for-science-biomysterybench-build-solver-project" title="Link to this heading"></a></h6>
-<p>Assemble a neutral, guarded solver project from one prepared biomysterybench capsule: input/ + questions.json (q1..qN). The task-id map goes to –mapping (operator side). Refuses (exit 2) and removes OUT if any operator file, eval copy, outside symlink, task identifier or answer value is found.</p>
+<p>Assemble a neutral, guarded solver project from one prepared biomysterybench capsule: input/ + questions.json (q1..qN). The task-id map goes to --mapping (operator side). Refuses (exit 2) and removes OUT if any operator file, eval copy, outside symlink, task identifier or answer value is found.</p>
 <div class="line-block">
 <div class="line">Example:</div>
 <div class="line-block">
-<div class="line">$ scitex-dataset ai-for-science biomysterybench build-solver-project capsule-001 ./p1 –mapping ./sealed/p1.json</div>
-<div class="line">$ scitex-dataset ai-for-science biomysterybench build-solver-project capsule-001 ./p1 –mapping ./sealed/p1.json –dry-run</div>
+<div class="line">$ scitex-dataset ai-for-science biomysterybench build-solver-project capsule-001 ./p1 --mapping ./sealed/p1.json</div>
+<div class="line">$ scitex-dataset ai-for-science biomysterybench build-solver-project capsule-001 ./p1 --mapping ./sealed/p1.json --dry-run</div>
 </div>
 </div>
 <p class="rubric">Usage</p>
@@ -531,7 +531,7 @@ remains pending.</p>
 <div class="line">Example:</div>
 <div class="line-block">
 <div class="line">$ scitex-dataset ai-for-science biomysterybench download</div>
-<div class="line">$ scitex-dataset ai-for-science biomysterybench download –full –dataset-root ./datasets</div>
+<div class="line">$ scitex-dataset ai-for-science biomysterybench download --full --dataset-root ./datasets</div>
 </div>
 </div>
 <p class="rubric">Usage</p>
@@ -572,19 +572,19 @@ remains pending.</p>
 <dl class="std option">
 <dt class="sig sig-object std" id="cmdoption-scitex-dataset-ai-for-science-biomysterybench-download-force">
 <span class="sig-name descname"><span class="pre">--force</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-scitex-dataset-ai-for-science-biomysterybench-download-force" title="Link to this definition"></a></dt>
-<dd><p>Re-download everything, ignoring what’s already on disk.</p>
+<dd><p>Re-download everything, ignoring what's already on disk.</p>
 </dd></dl>
 
 </section>
 <section id="scitex-dataset-ai-for-science-biomysterybench-prepare">
 <h6>prepare<a class="headerlink" href="#scitex-dataset-ai-for-science-biomysterybench-prepare" title="Link to this heading"></a></h6>
 <p>Prepare biomysterybench: download (raw/) + standardize (for_solver/ + eval/) + emit .scitex/dataset/MANIFEST.yaml (id + version + sha256 + mask-seed).</p>
-<p>WARNING: includes the multi-GB download step unless –skip-download is given. SLURM-only on shared compute.</p>
+<p>WARNING: includes the multi-GB download step unless --skip-download is given. SLURM-only on shared compute.</p>
 <div class="line-block">
 <div class="line">Example:</div>
 <div class="line-block">
-<div class="line">$ scitex-dataset ai-for-science biomysterybench prepare –skip-download</div>
-<div class="line">$ scitex-dataset ai-for-science biomysterybench prepare –full –version v1.0</div>
+<div class="line">$ scitex-dataset ai-for-science biomysterybench prepare --skip-download</div>
+<div class="line">$ scitex-dataset ai-for-science biomysterybench prepare --full --version v1.0</div>
 </div>
 </div>
 <p class="rubric">Usage</p>
@@ -637,7 +637,7 @@ remains pending.</p>
 <dl class="std option">
 <dt class="sig sig-object std" id="cmdoption-scitex-dataset-ai-for-science-biomysterybench-prepare-only">
 <span class="sig-name descname"><span class="pre">--only</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;only&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-dataset-ai-for-science-biomysterybench-prepare-only" title="Link to this definition"></a></dt>
-<dd><p>Materialize ONLY this capsule’s for_solver/ dir (friendly capsule-NNN or native id); the index is always written in full.</p>
+<dd><p>Materialize ONLY this capsule's for_solver/ dir (friendly capsule-NNN or native id); the index is always written in full.</p>
 </dd></dl>
 
 <dl class="std option">
@@ -653,8 +653,8 @@ remains pending.</p>
 <div class="line-block">
 <div class="line">Example:</div>
 <div class="line-block">
-<div class="line">$ scitex-dataset ai-for-science biomysterybench score –submission sub.json</div>
-<div class="line">$ scitex-dataset ai-for-science biomysterybench score –submission sub.json –json</div>
+<div class="line">$ scitex-dataset ai-for-science biomysterybench score --submission sub.json</div>
+<div class="line">$ scitex-dataset ai-for-science biomysterybench score --submission sub.json --json</div>
 </div>
 </div>
 <p class="rubric">Usage</p>
@@ -687,8 +687,8 @@ remains pending.</p>
 <div class="line-block">
 <div class="line">Example:</div>
 <div class="line-block">
-<div class="line">$ scitex-dataset ai-for-science biomysterybench screen –config criteria.yaml –out eligibility.json</div>
-<div class="line">$ scitex-dataset ai-for-science biomysterybench screen –config criteria.yaml –fetch –json</div>
+<div class="line">$ scitex-dataset ai-for-science biomysterybench screen --config criteria.yaml --out eligibility.json</div>
+<div class="line">$ scitex-dataset ai-for-science biomysterybench screen --config criteria.yaml --fetch --json</div>
 </div>
 </div>
 <p class="rubric">Usage</p>
@@ -740,8 +740,8 @@ remains pending.</p>
 <div class="line">Example:</div>
 <div class="line-block">
 <div class="line">$ scitex-dataset ai-for-science biomysterybench standardize</div>
-<div class="line">$ scitex-dataset ai-for-science biomysterybench standardize –only capsule-0201225</div>
-<div class="line">$ scitex-dataset ai-for-science biomysterybench standardize –json</div>
+<div class="line">$ scitex-dataset ai-for-science biomysterybench standardize --only capsule-0201225</div>
+<div class="line">$ scitex-dataset ai-for-science biomysterybench standardize --json</div>
 </div>
 </div>
 <p class="rubric">Usage</p>
@@ -764,7 +764,7 @@ remains pending.</p>
 <dl class="std option">
 <dt class="sig sig-object std" id="cmdoption-scitex-dataset-ai-for-science-biomysterybench-standardize-only">
 <span class="sig-name descname"><span class="pre">--only</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;only&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-dataset-ai-for-science-biomysterybench-standardize-only" title="Link to this definition"></a></dt>
-<dd><p>Materialize ONLY this capsule’s for_solver/ dir — accepts a friendly id (capsule-NNN) or a native capsule id (e.g. capsule-0201225), resolved via the index.jsonl mapper. The full mapper is still written. Default: all capsules.</p>
+<dd><p>Materialize ONLY this capsule's for_solver/ dir — accepts a friendly id (capsule-NNN) or a native capsule id (e.g. capsule-0201225), resolved via the index.jsonl mapper. The full mapper is still written. Default: all capsules.</p>
 </dd></dl>
 
 <dl class="std option">
@@ -776,12 +776,12 @@ remains pending.</p>
 </section>
 <section id="scitex-dataset-ai-for-science-biomysterybench-validate">
 <h6>validate<a class="headerlink" href="#scitex-dataset-ai-for-science-biomysterybench-validate" title="Link to this heading"></a></h6>
-<p>Validate a biomysterybench submission without an oracle: strict JSON types, required fields, unique IDs and exact public assignment membership. Use –tasks for a selected capsule. Optional public answer_type declarations are checked without coercion; absent declarations accept supported JSON. The default index covers the whole catalog; missing default metadata is explicitly shape-only. This never grades answers.</p>
+<p>Validate a biomysterybench submission without an oracle: strict JSON types, required fields, unique IDs and exact public assignment membership. Use --tasks for a selected capsule. Optional public answer_type declarations are checked without coercion; absent declarations accept supported JSON. The default index covers the whole catalog; missing default metadata is explicitly shape-only. This never grades answers.</p>
 <div class="line-block">
 <div class="line">Example:</div>
 <div class="line-block">
-<div class="line">$ scitex-dataset ai-for-science biomysterybench validate –submission sub.json –tasks for_solver/capsule/task.jsonl</div>
-<div class="line">$ scitex-dataset ai-for-science biomysterybench validate –submission sub.json –json</div>
+<div class="line">$ scitex-dataset ai-for-science biomysterybench validate --submission sub.json --tasks for_solver/capsule/task.jsonl</div>
+<div class="line">$ scitex-dataset ai-for-science biomysterybench validate --submission sub.json --json</div>
 </div>
 </div>
 <p class="rubric">Usage</p>
@@ -824,12 +824,12 @@ remains pending.</p>
 </div>
 <section id="scitex-dataset-ai-for-science-bixbench-build-solver-project">
 <h6>build-solver-project<a class="headerlink" href="#scitex-dataset-ai-for-science-bixbench-build-solver-project" title="Link to this heading"></a></h6>
-<p>Assemble a neutral, guarded solver project from one prepared bixbench capsule: input/ + questions.json (q1..qN). The task-id map goes to –mapping (operator side). Refuses (exit 2) and removes OUT if any operator file, eval copy, outside symlink, task identifier or answer value is found.</p>
+<p>Assemble a neutral, guarded solver project from one prepared bixbench capsule: input/ + questions.json (q1..qN). The task-id map goes to --mapping (operator side). Refuses (exit 2) and removes OUT if any operator file, eval copy, outside symlink, task identifier or answer value is found.</p>
 <div class="line-block">
 <div class="line">Example:</div>
 <div class="line-block">
-<div class="line">$ scitex-dataset ai-for-science bixbench build-solver-project capsule-001 ./p1 –mapping ./sealed/p1.json</div>
-<div class="line">$ scitex-dataset ai-for-science bixbench build-solver-project capsule-001 ./p1 –mapping ./sealed/p1.json –dry-run</div>
+<div class="line">$ scitex-dataset ai-for-science bixbench build-solver-project capsule-001 ./p1 --mapping ./sealed/p1.json</div>
+<div class="line">$ scitex-dataset ai-for-science bixbench build-solver-project capsule-001 ./p1 --mapping ./sealed/p1.json --dry-run</div>
 </div>
 </div>
 <p class="rubric">Usage</p>
@@ -890,7 +890,7 @@ remains pending.</p>
 <div class="line">Example:</div>
 <div class="line-block">
 <div class="line">$ scitex-dataset ai-for-science bixbench download</div>
-<div class="line">$ scitex-dataset ai-for-science bixbench download –full –dataset-root ./datasets</div>
+<div class="line">$ scitex-dataset ai-for-science bixbench download --full --dataset-root ./datasets</div>
 </div>
 </div>
 <p class="rubric">Usage</p>
@@ -931,19 +931,19 @@ remains pending.</p>
 <dl class="std option">
 <dt class="sig sig-object std" id="cmdoption-scitex-dataset-ai-for-science-bixbench-download-force">
 <span class="sig-name descname"><span class="pre">--force</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-scitex-dataset-ai-for-science-bixbench-download-force" title="Link to this definition"></a></dt>
-<dd><p>Re-download everything, ignoring what’s already on disk.</p>
+<dd><p>Re-download everything, ignoring what's already on disk.</p>
 </dd></dl>
 
 </section>
 <section id="scitex-dataset-ai-for-science-bixbench-prepare">
 <h6>prepare<a class="headerlink" href="#scitex-dataset-ai-for-science-bixbench-prepare" title="Link to this heading"></a></h6>
 <p>Prepare bixbench: download (raw/) + standardize (for_solver/ + eval/) + emit .scitex/dataset/MANIFEST.yaml (id + version + sha256 + mask-seed).</p>
-<p>WARNING: includes the multi-GB download step unless –skip-download is given. SLURM-only on shared compute.</p>
+<p>WARNING: includes the multi-GB download step unless --skip-download is given. SLURM-only on shared compute.</p>
 <div class="line-block">
 <div class="line">Example:</div>
 <div class="line-block">
-<div class="line">$ scitex-dataset ai-for-science bixbench prepare –skip-download</div>
-<div class="line">$ scitex-dataset ai-for-science bixbench prepare –full –version v1.0</div>
+<div class="line">$ scitex-dataset ai-for-science bixbench prepare --skip-download</div>
+<div class="line">$ scitex-dataset ai-for-science bixbench prepare --full --version v1.0</div>
 </div>
 </div>
 <p class="rubric">Usage</p>
@@ -996,7 +996,7 @@ remains pending.</p>
 <dl class="std option">
 <dt class="sig sig-object std" id="cmdoption-scitex-dataset-ai-for-science-bixbench-prepare-only">
 <span class="sig-name descname"><span class="pre">--only</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;only&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-dataset-ai-for-science-bixbench-prepare-only" title="Link to this definition"></a></dt>
-<dd><p>Materialize ONLY this capsule’s for_solver/ dir (friendly capsule-NNN or native id); the index is always written in full.</p>
+<dd><p>Materialize ONLY this capsule's for_solver/ dir (friendly capsule-NNN or native id); the index is always written in full.</p>
 </dd></dl>
 
 <dl class="std option">
@@ -1012,8 +1012,8 @@ remains pending.</p>
 <div class="line-block">
 <div class="line">Example:</div>
 <div class="line-block">
-<div class="line">$ scitex-dataset ai-for-science bixbench score –submission sub.json</div>
-<div class="line">$ scitex-dataset ai-for-science bixbench score –submission sub.json –json</div>
+<div class="line">$ scitex-dataset ai-for-science bixbench score --submission sub.json</div>
+<div class="line">$ scitex-dataset ai-for-science bixbench score --submission sub.json --json</div>
 </div>
 </div>
 <p class="rubric">Usage</p>
@@ -1046,8 +1046,8 @@ remains pending.</p>
 <div class="line-block">
 <div class="line">Example:</div>
 <div class="line-block">
-<div class="line">$ scitex-dataset ai-for-science bixbench screen –config criteria.yaml –out eligibility.json</div>
-<div class="line">$ scitex-dataset ai-for-science bixbench screen –config criteria.yaml –fetch –json</div>
+<div class="line">$ scitex-dataset ai-for-science bixbench screen --config criteria.yaml --out eligibility.json</div>
+<div class="line">$ scitex-dataset ai-for-science bixbench screen --config criteria.yaml --fetch --json</div>
 </div>
 </div>
 <p class="rubric">Usage</p>
@@ -1099,8 +1099,8 @@ remains pending.</p>
 <div class="line">Example:</div>
 <div class="line-block">
 <div class="line">$ scitex-dataset ai-for-science bixbench standardize</div>
-<div class="line">$ scitex-dataset ai-for-science bixbench standardize –only capsule-0201225</div>
-<div class="line">$ scitex-dataset ai-for-science bixbench standardize –json</div>
+<div class="line">$ scitex-dataset ai-for-science bixbench standardize --only capsule-0201225</div>
+<div class="line">$ scitex-dataset ai-for-science bixbench standardize --json</div>
 </div>
 </div>
 <p class="rubric">Usage</p>
@@ -1123,7 +1123,7 @@ remains pending.</p>
 <dl class="std option">
 <dt class="sig sig-object std" id="cmdoption-scitex-dataset-ai-for-science-bixbench-standardize-only">
 <span class="sig-name descname"><span class="pre">--only</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;only&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-dataset-ai-for-science-bixbench-standardize-only" title="Link to this definition"></a></dt>
-<dd><p>Materialize ONLY this capsule’s for_solver/ dir — accepts a friendly id (capsule-NNN) or a native capsule id (e.g. capsule-0201225), resolved via the index.jsonl mapper. The full mapper is still written. Default: all capsules.</p>
+<dd><p>Materialize ONLY this capsule's for_solver/ dir — accepts a friendly id (capsule-NNN) or a native capsule id (e.g. capsule-0201225), resolved via the index.jsonl mapper. The full mapper is still written. Default: all capsules.</p>
 </dd></dl>
 
 <dl class="std option">
@@ -1135,12 +1135,12 @@ remains pending.</p>
 </section>
 <section id="scitex-dataset-ai-for-science-bixbench-validate">
 <h6>validate<a class="headerlink" href="#scitex-dataset-ai-for-science-bixbench-validate" title="Link to this heading"></a></h6>
-<p>Validate a bixbench submission without an oracle: strict JSON types, required fields, unique IDs and exact public assignment membership. Use –tasks for a selected capsule. Optional public answer_type declarations are checked without coercion; absent declarations accept supported JSON. The default index covers the whole catalog; missing default metadata is explicitly shape-only. This never grades answers.</p>
+<p>Validate a bixbench submission without an oracle: strict JSON types, required fields, unique IDs and exact public assignment membership. Use --tasks for a selected capsule. Optional public answer_type declarations are checked without coercion; absent declarations accept supported JSON. The default index covers the whole catalog; missing default metadata is explicitly shape-only. This never grades answers.</p>
 <div class="line-block">
 <div class="line">Example:</div>
 <div class="line-block">
-<div class="line">$ scitex-dataset ai-for-science bixbench validate –submission sub.json –tasks for_solver/capsule/task.jsonl</div>
-<div class="line">$ scitex-dataset ai-for-science bixbench validate –submission sub.json –json</div>
+<div class="line">$ scitex-dataset ai-for-science bixbench validate --submission sub.json --tasks for_solver/capsule/task.jsonl</div>
+<div class="line">$ scitex-dataset ai-for-science bixbench validate --submission sub.json --json</div>
 </div>
 </div>
 <p class="rubric">Usage</p>
@@ -1183,12 +1183,12 @@ remains pending.</p>
 </div>
 <section id="scitex-dataset-ai-for-science-corebench-build-solver-project">
 <h6>build-solver-project<a class="headerlink" href="#scitex-dataset-ai-for-science-corebench-build-solver-project" title="Link to this heading"></a></h6>
-<p>Assemble a neutral, guarded solver project from one prepared corebench capsule: input/ + questions.json (q1..qN). The task-id map goes to –mapping (operator side). Refuses (exit 2) and removes OUT if any operator file, eval copy, outside symlink, task identifier or answer value is found.</p>
+<p>Assemble a neutral, guarded solver project from one prepared corebench capsule: input/ + questions.json (q1..qN). The task-id map goes to --mapping (operator side). Refuses (exit 2) and removes OUT if any operator file, eval copy, outside symlink, task identifier or answer value is found.</p>
 <div class="line-block">
 <div class="line">Example:</div>
 <div class="line-block">
-<div class="line">$ scitex-dataset ai-for-science corebench build-solver-project capsule-001 ./p1 –mapping ./sealed/p1.json</div>
-<div class="line">$ scitex-dataset ai-for-science corebench build-solver-project capsule-001 ./p1 –mapping ./sealed/p1.json –dry-run</div>
+<div class="line">$ scitex-dataset ai-for-science corebench build-solver-project capsule-001 ./p1 --mapping ./sealed/p1.json</div>
+<div class="line">$ scitex-dataset ai-for-science corebench build-solver-project capsule-001 ./p1 --mapping ./sealed/p1.json --dry-run</div>
 </div>
 </div>
 <p class="rubric">Usage</p>
@@ -1249,7 +1249,7 @@ remains pending.</p>
 <div class="line">Example:</div>
 <div class="line-block">
 <div class="line">$ scitex-dataset ai-for-science corebench download</div>
-<div class="line">$ scitex-dataset ai-for-science corebench download –full –dataset-root ./datasets</div>
+<div class="line">$ scitex-dataset ai-for-science corebench download --full --dataset-root ./datasets</div>
 </div>
 </div>
 <p class="rubric">Usage</p>
@@ -1290,19 +1290,19 @@ remains pending.</p>
 <dl class="std option">
 <dt class="sig sig-object std" id="cmdoption-scitex-dataset-ai-for-science-corebench-download-force">
 <span class="sig-name descname"><span class="pre">--force</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-scitex-dataset-ai-for-science-corebench-download-force" title="Link to this definition"></a></dt>
-<dd><p>Re-download everything, ignoring what’s already on disk.</p>
+<dd><p>Re-download everything, ignoring what's already on disk.</p>
 </dd></dl>
 
 </section>
 <section id="scitex-dataset-ai-for-science-corebench-prepare">
 <h6>prepare<a class="headerlink" href="#scitex-dataset-ai-for-science-corebench-prepare" title="Link to this heading"></a></h6>
 <p>Prepare corebench: download (raw/) + standardize (for_solver/ + eval/) + emit .scitex/dataset/MANIFEST.yaml (id + version + sha256 + mask-seed).</p>
-<p>WARNING: includes the multi-GB download step unless –skip-download is given. SLURM-only on shared compute.</p>
+<p>WARNING: includes the multi-GB download step unless --skip-download is given. SLURM-only on shared compute.</p>
 <div class="line-block">
 <div class="line">Example:</div>
 <div class="line-block">
-<div class="line">$ scitex-dataset ai-for-science corebench prepare –skip-download</div>
-<div class="line">$ scitex-dataset ai-for-science corebench prepare –full –version v1.0</div>
+<div class="line">$ scitex-dataset ai-for-science corebench prepare --skip-download</div>
+<div class="line">$ scitex-dataset ai-for-science corebench prepare --full --version v1.0</div>
 </div>
 </div>
 <p class="rubric">Usage</p>
@@ -1355,7 +1355,7 @@ remains pending.</p>
 <dl class="std option">
 <dt class="sig sig-object std" id="cmdoption-scitex-dataset-ai-for-science-corebench-prepare-only">
 <span class="sig-name descname"><span class="pre">--only</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;only&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-dataset-ai-for-science-corebench-prepare-only" title="Link to this definition"></a></dt>
-<dd><p>Materialize ONLY this capsule’s for_solver/ dir (friendly capsule-NNN or native id); the index is always written in full.</p>
+<dd><p>Materialize ONLY this capsule's for_solver/ dir (friendly capsule-NNN or native id); the index is always written in full.</p>
 </dd></dl>
 
 <dl class="std option">
@@ -1371,8 +1371,8 @@ remains pending.</p>
 <div class="line-block">
 <div class="line">Example:</div>
 <div class="line-block">
-<div class="line">$ scitex-dataset ai-for-science corebench score –submission sub.json</div>
-<div class="line">$ scitex-dataset ai-for-science corebench score –submission sub.json –json</div>
+<div class="line">$ scitex-dataset ai-for-science corebench score --submission sub.json</div>
+<div class="line">$ scitex-dataset ai-for-science corebench score --submission sub.json --json</div>
 </div>
 </div>
 <p class="rubric">Usage</p>
@@ -1405,8 +1405,8 @@ remains pending.</p>
 <div class="line-block">
 <div class="line">Example:</div>
 <div class="line-block">
-<div class="line">$ scitex-dataset ai-for-science corebench screen –config criteria.yaml –out eligibility.json</div>
-<div class="line">$ scitex-dataset ai-for-science corebench screen –config criteria.yaml –fetch –json</div>
+<div class="line">$ scitex-dataset ai-for-science corebench screen --config criteria.yaml --out eligibility.json</div>
+<div class="line">$ scitex-dataset ai-for-science corebench screen --config criteria.yaml --fetch --json</div>
 </div>
 </div>
 <p class="rubric">Usage</p>
@@ -1458,8 +1458,8 @@ remains pending.</p>
 <div class="line">Example:</div>
 <div class="line-block">
 <div class="line">$ scitex-dataset ai-for-science corebench standardize</div>
-<div class="line">$ scitex-dataset ai-for-science corebench standardize –only capsule-0201225</div>
-<div class="line">$ scitex-dataset ai-for-science corebench standardize –json</div>
+<div class="line">$ scitex-dataset ai-for-science corebench standardize --only capsule-0201225</div>
+<div class="line">$ scitex-dataset ai-for-science corebench standardize --json</div>
 </div>
 </div>
 <p class="rubric">Usage</p>
@@ -1482,7 +1482,7 @@ remains pending.</p>
 <dl class="std option">
 <dt class="sig sig-object std" id="cmdoption-scitex-dataset-ai-for-science-corebench-standardize-only">
 <span class="sig-name descname"><span class="pre">--only</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;only&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-dataset-ai-for-science-corebench-standardize-only" title="Link to this definition"></a></dt>
-<dd><p>Materialize ONLY this capsule’s for_solver/ dir — accepts a friendly id (capsule-NNN) or a native capsule id (e.g. capsule-0201225), resolved via the index.jsonl mapper. The full mapper is still written. Default: all capsules.</p>
+<dd><p>Materialize ONLY this capsule's for_solver/ dir — accepts a friendly id (capsule-NNN) or a native capsule id (e.g. capsule-0201225), resolved via the index.jsonl mapper. The full mapper is still written. Default: all capsules.</p>
 </dd></dl>
 
 <dl class="std option">
@@ -1494,12 +1494,12 @@ remains pending.</p>
 </section>
 <section id="scitex-dataset-ai-for-science-corebench-validate">
 <h6>validate<a class="headerlink" href="#scitex-dataset-ai-for-science-corebench-validate" title="Link to this heading"></a></h6>
-<p>Validate a corebench submission without an oracle: strict JSON types, required fields, unique IDs and exact public assignment membership. Use –tasks for a selected capsule. Optional public answer_type declarations are checked without coercion; absent declarations accept supported JSON. The default index covers the whole catalog; missing default metadata is explicitly shape-only. This never grades answers.</p>
+<p>Validate a corebench submission without an oracle: strict JSON types, required fields, unique IDs and exact public assignment membership. Use --tasks for a selected capsule. Optional public answer_type declarations are checked without coercion; absent declarations accept supported JSON. The default index covers the whole catalog; missing default metadata is explicitly shape-only. This never grades answers.</p>
 <div class="line-block">
 <div class="line">Example:</div>
 <div class="line-block">
-<div class="line">$ scitex-dataset ai-for-science corebench validate –submission sub.json –tasks for_solver/capsule/task.jsonl</div>
-<div class="line">$ scitex-dataset ai-for-science corebench validate –submission sub.json –json</div>
+<div class="line">$ scitex-dataset ai-for-science corebench validate --submission sub.json --tasks for_solver/capsule/task.jsonl</div>
+<div class="line">$ scitex-dataset ai-for-science corebench validate --submission sub.json --json</div>
 </div>
 </div>
 <p class="rubric">Usage</p>
@@ -1543,12 +1543,12 @@ remains pending.</p>
 </div>
 <section id="scitex-dataset-api-list">
 <h5>list<a class="headerlink" href="#scitex-dataset-api-list" title="Link to this heading"></a></h5>
-<p>List scitex-dataset’s API operations and MCP tools with rule findings.</p>
+<p>List scitex-dataset's API operations and MCP tools with rule findings.</p>
 <div class="line-block">
 <div class="line">Example:</div>
 <div class="line-block">
 <div class="line">$ scitex-dataset api list</div>
-<div class="line">$ scitex-dataset api list –format json</div>
+<div class="line">$ scitex-dataset api list --format json</div>
 </div>
 </div>
 <p class="rubric">Usage</p>
@@ -1584,7 +1584,7 @@ remains pending.</p>
 <dl class="std option">
 <dt class="sig sig-object std" id="cmdoption-scitex-dataset-api-list-json">
 <span class="sig-name descname"><span class="pre">--json</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-scitex-dataset-api-list-json" title="Link to this definition"></a></dt>
-<dd><p>Same as –format json.</p>
+<dd><p>Same as --format json.</p>
 </dd></dl>
 
 </section>
@@ -1609,7 +1609,7 @@ remains pending.</p>
 <div class="line-block">
 <div class="line">Example:</div>
 <div class="line-block">
-<div class="line">$ scitex-dataset biology geo fetch</div>
+<div class="line">$ scitex-dataset biology geo fetch -n 1</div>
 <div class="line">$ scitex-dataset biology geo fetch -n 10 -o geo.json</div>
 </div>
 </div>
@@ -1621,13 +1621,13 @@ remains pending.</p>
 <dl class="std option">
 <dt class="sig sig-object std" id="cmdoption-scitex-dataset-biology-geo-fetch-n">
 <span id="cmdoption-scitex-dataset-biology-geo-fetch-max-datasets"></span><span class="sig-name descname"><span class="pre">-n</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--max-datasets</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;max_datasets&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-dataset-biology-geo-fetch-n" title="Link to this definition"></a></dt>
-<dd><p>Max datasets (0=all).</p>
+<dd><p>Maximum records returned. Default 0 requests all.</p>
 </dd></dl>
 
 <dl class="std option">
 <dt class="sig sig-object std" id="cmdoption-scitex-dataset-biology-geo-fetch-o">
 <span id="cmdoption-scitex-dataset-biology-geo-fetch-output"></span><span class="sig-name descname"><span class="pre">-o</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--output</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;output&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-dataset-biology-geo-fetch-o" title="Link to this definition"></a></dt>
-<dd><p>Output JSON file.</p>
+<dd><p>Save records as JSON. Replaces an existing file.</p>
 </dd></dl>
 
 <dl class="std option">
@@ -1646,7 +1646,7 @@ remains pending.</p>
 <div class="line">Examples:</div>
 <div class="line-block">
 <div class="line">scitex-dataset completion install</div>
-<div class="line">scitex-dataset completion install –shell bash</div>
+<div class="line">scitex-dataset completion install --shell bash</div>
 <div class="line">scitex-dataset completion status</div>
 </div>
 </div>
@@ -1661,8 +1661,8 @@ remains pending.</p>
 <div class="line">Examples:</div>
 <div class="line-block">
 <div class="line">scitex-dataset completion install</div>
-<div class="line">scitex-dataset completion install –shell bash</div>
-<div class="line">scitex-dataset completion install –shell zsh –yes</div>
+<div class="line">scitex-dataset completion install --shell bash</div>
+<div class="line">scitex-dataset completion install --shell zsh --yes</div>
 </div>
 </div>
 <p class="rubric">Usage</p>
@@ -1704,7 +1704,7 @@ remains pending.</p>
 <div class="line">Examples:</div>
 <div class="line-block">
 <div class="line">scitex-dataset completion status</div>
-<div class="line">scitex-dataset completion status –json</div>
+<div class="line">scitex-dataset completion status --json</div>
 </div>
 </div>
 <p class="rubric">Usage</p>
@@ -1750,13 +1750,14 @@ remains pending.</p>
 
 <section id="scitex-dataset-db-build">
 <h5>build<a class="headerlink" href="#scitex-dataset-db-build" title="Link to this heading"></a></h5>
-<p>Build/rebuild the dataset index.</p>
+<p>Build the dataset index without prompting.</p>
+<p>Use --dry-run to preview the destination and sources without connecting.</p>
 <div class="line-block">
 <div class="line">Example:</div>
 <div class="line-block">
 <div class="line">$ scitex-dataset db build</div>
 <div class="line">$ scitex-dataset db build -s openneuro -s dandi</div>
-<div class="line">$ scitex-dataset db build –dry-run</div>
+<div class="line">$ scitex-dataset db build --dry-run</div>
 </div>
 </div>
 <p class="rubric">Usage</p>
@@ -1790,7 +1791,7 @@ remains pending.</p>
 <dl class="std option">
 <dt class="sig sig-object std" id="cmdoption-scitex-dataset-db-build-y">
 <span id="cmdoption-scitex-dataset-db-build-yes"></span><span class="sig-name descname"><span class="pre">-y</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--yes</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-scitex-dataset-db-build-y" title="Link to this definition"></a></dt>
-<dd><p>Suppress interactive confirmation (assume yes).</p>
+<dd><p>Accepted for compatibility. Has no effect.</p>
 </dd></dl>
 
 </section>
@@ -1804,7 +1805,7 @@ brings them back.</p>
 <div class="line">Example:</div>
 <div class="line-block">
 <div class="line">$ scitex-dataset db clear</div>
-<div class="line">$ scitex-dataset db clear –yes</div>
+<div class="line">$ scitex-dataset db clear --yes</div>
 </div>
 </div>
 <p class="rubric">Usage</p>
@@ -1822,11 +1823,13 @@ brings them back.</p>
 <section id="scitex-dataset-db-search">
 <h5>search<a class="headerlink" href="#scitex-dataset-db-search" title="Link to this heading"></a></h5>
 <p>Search the dataset index.</p>
+<p>The first connection can create missing index tables. Preview the
+destination without connecting with scitex-dataset db build --dry-run.</p>
 <div class="line-block">
 <div class="line">Example:</div>
 <div class="line-block">
-<div class="line">$ scitex-dataset db search “EEG”</div>
-<div class="line">$ scitex-dataset db search “MRI” -s openneuro -n 5</div>
+<div class="line">$ scitex-dataset db search &quot;EEG&quot;</div>
+<div class="line">$ scitex-dataset db search &quot;MRI&quot; -s openneuro -n 5</div>
 </div>
 </div>
 <p class="rubric">Usage</p>
@@ -1903,11 +1906,13 @@ brings them back.</p>
 <section id="scitex-dataset-db-show-stats">
 <h5>show-stats<a class="headerlink" href="#scitex-dataset-db-show-stats" title="Link to this heading"></a></h5>
 <p>Show index statistics.</p>
+<p>The first connection can create missing index tables. Preview the
+destination without connecting with scitex-dataset db build --dry-run.</p>
 <div class="line-block">
 <div class="line">Example:</div>
 <div class="line-block">
 <div class="line">$ scitex-dataset db show-stats</div>
-<div class="line">$ scitex-dataset db show-stats –json</div>
+<div class="line">$ scitex-dataset db show-stats --json</div>
 </div>
 </div>
 <p class="rubric">Usage</p>
@@ -1968,7 +1973,7 @@ $ {prog} docs get api  Show a specific page.</p>
 <p>Examples:
 $ {prog} docs get                    Show the package overview.
 $ {prog} docs get api                Show a specific page.
-$ {prog} docs get api –format json  Page as JSON.</p>
+$ {prog} docs get api --format json  Page as JSON.</p>
 </section>
 <section id="scitex-dataset-docs-list">
 <h5>list<a class="headerlink" href="#scitex-dataset-docs-list" title="Link to this heading"></a></h5>
@@ -1986,7 +1991,7 @@ $ {prog} docs get api –format json  Page as JSON.</p>
 
 <p>Examples:
 $ {prog} docs list         Human-readable list.
-$ {prog} docs list –json  Structured JSON.</p>
+$ {prog} docs list --json  Structured JSON.</p>
 </section>
 </section>
 <section id="scitex-dataset-general">
@@ -2009,7 +2014,7 @@ $ {prog} docs list –json  Structured JSON.</p>
 <div class="line-block">
 <div class="line">Example:</div>
 <div class="line-block">
-<div class="line">$ scitex-dataset general figshare fetch</div>
+<div class="line">$ scitex-dataset general figshare fetch -n 1</div>
 <div class="line">$ scitex-dataset general figshare fetch -n 10 -o figshare.json</div>
 </div>
 </div>
@@ -2021,13 +2026,13 @@ $ {prog} docs list –json  Structured JSON.</p>
 <dl class="std option">
 <dt class="sig sig-object std" id="cmdoption-scitex-dataset-general-figshare-fetch-n">
 <span id="cmdoption-scitex-dataset-general-figshare-fetch-max-datasets"></span><span class="sig-name descname"><span class="pre">-n</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--max-datasets</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;max_datasets&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-dataset-general-figshare-fetch-n" title="Link to this definition"></a></dt>
-<dd><p>Max datasets (0=all).</p>
+<dd><p>Maximum records returned. Default 0 requests all.</p>
 </dd></dl>
 
 <dl class="std option">
 <dt class="sig sig-object std" id="cmdoption-scitex-dataset-general-figshare-fetch-o">
 <span id="cmdoption-scitex-dataset-general-figshare-fetch-output"></span><span class="sig-name descname"><span class="pre">-o</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--output</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;output&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-dataset-general-figshare-fetch-o" title="Link to this definition"></a></dt>
-<dd><p>Output JSON file.</p>
+<dd><p>Save records as JSON. Replaces an existing file.</p>
 </dd></dl>
 
 <dl class="std option">
@@ -2098,11 +2103,13 @@ $ {prog} docs list –json  Structured JSON.</p>
 </section>
 <section id="scitex-dataset-general-huggingface-fetch">
 <h6>fetch<a class="headerlink" href="#scitex-dataset-general-huggingface-fetch" title="Link to this heading"></a></h6>
-<p>Snapshot-download an HF dataset or model.</p>
+<p>Download a full Hugging Face dataset or model snapshot.</p>
+<p>Check repository size and access first. Replace owner/dataset
+with the repository ID. For one file, use download-file instead.</p>
 <div class="line-block">
 <div class="line">Example:</div>
 <div class="line-block">
-<div class="line">$ scitex-dataset general huggingface fetch Anthropic/BioMysteryBench-full</div>
+<div class="line">$ scitex-dataset general huggingface fetch owner/dataset</div>
 </div>
 </div>
 <p class="rubric">Usage</p>
@@ -2136,7 +2143,7 @@ $ {prog} docs list –json  Structured JSON.</p>
 <dl class="std option">
 <dt class="sig sig-object std" id="cmdoption-scitex-dataset-general-huggingface-fetch-hf-home">
 <span class="sig-name descname"><span class="pre">--hf-home</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;hf_home&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-dataset-general-huggingface-fetch-hf-home" title="Link to this definition"></a></dt>
-<dd><p>Set HF_HOME. Use –local-dir for the cache.</p>
+<dd><p>Set HF_HOME. Use --local-dir for the cache.</p>
 </dd></dl>
 
 <dl class="std option">
@@ -2198,8 +2205,8 @@ $ {prog} docs list –json  Structured JSON.</p>
 <div class="line-block">
 <div class="line">Example:</div>
 <div class="line-block">
-<div class="line">$ scitex-dataset general huggingface search “biology”</div>
-<div class="line">$ scitex-dataset general huggingface search “EEG” –json</div>
+<div class="line">$ scitex-dataset general huggingface search &quot;biology&quot;</div>
+<div class="line">$ scitex-dataset general huggingface search &quot;EEG&quot; --json</div>
 </div>
 </div>
 <p class="rubric">Usage</p>
@@ -2247,7 +2254,7 @@ $ {prog} docs list –json  Structured JSON.</p>
 <div class="line-block">
 <div class="line">Example:</div>
 <div class="line-block">
-<div class="line">$ scitex-dataset general openml fetch</div>
+<div class="line">$ scitex-dataset general openml fetch -n 1</div>
 <div class="line">$ scitex-dataset general openml fetch -n 10 -o openml.json</div>
 </div>
 </div>
@@ -2259,13 +2266,13 @@ $ {prog} docs list –json  Structured JSON.</p>
 <dl class="std option">
 <dt class="sig sig-object std" id="cmdoption-scitex-dataset-general-openml-fetch-n">
 <span id="cmdoption-scitex-dataset-general-openml-fetch-max-datasets"></span><span class="sig-name descname"><span class="pre">-n</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--max-datasets</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;max_datasets&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-dataset-general-openml-fetch-n" title="Link to this definition"></a></dt>
-<dd><p>Max datasets (0=all).</p>
+<dd><p>Maximum records returned. Default 0 requests all.</p>
 </dd></dl>
 
 <dl class="std option">
 <dt class="sig sig-object std" id="cmdoption-scitex-dataset-general-openml-fetch-o">
 <span id="cmdoption-scitex-dataset-general-openml-fetch-output"></span><span class="sig-name descname"><span class="pre">-o</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--output</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;output&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-dataset-general-openml-fetch-o" title="Link to this definition"></a></dt>
-<dd><p>Output JSON file.</p>
+<dd><p>Save records as JSON. Replaces an existing file.</p>
 </dd></dl>
 
 <dl class="std option">
@@ -2278,7 +2285,7 @@ $ {prog} docs list –json  Structured JSON.</p>
 </section>
 <section id="scitex-dataset-general-reference">
 <h5>reference<a class="headerlink" href="#scitex-dataset-general-reference" title="Link to this heading"></a></h5>
-<p>Reference files — Well-known reference files (MNIST, …) pinned by sha256, fetched with license + citation provenance.</p>
+<p>Reference files — Well-known reference files (MNIST, ...) pinned by sha256, fetched with license + citation provenance.</p>
 <p class="rubric">Usage</p>
 <div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>scitex-dataset<span class="w"> </span>general<span class="w"> </span>reference<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span><span class="w"> </span><span class="o">[</span>COMMAND<span class="o">]</span><span class="w"> </span><span class="o">[</span>ARGS<span class="o">]</span>...
 </pre></div>
@@ -2289,8 +2296,8 @@ $ {prog} docs list –json  Structured JSON.</p>
 <div class="line-block">
 <div class="line">Example:</div>
 <div class="line-block">
-<div class="line">$ scitex-dataset general reference fetch mnist –dest ./data</div>
-<div class="line">$ scitex-dataset general reference fetch mnist –dest ./data –json</div>
+<div class="line">$ scitex-dataset general reference fetch mnist --dest ./data</div>
+<div class="line">$ scitex-dataset general reference fetch mnist --dest ./data --json</div>
 </div>
 </div>
 <p class="rubric">Usage</p>
@@ -2337,7 +2344,7 @@ $ {prog} docs list –json  Structured JSON.</p>
 <div class="line">Example:</div>
 <div class="line-block">
 <div class="line">$ scitex-dataset general reference list</div>
-<div class="line">$ scitex-dataset general reference list –json</div>
+<div class="line">$ scitex-dataset general reference list --json</div>
 </div>
 </div>
 <p class="rubric">Usage</p>
@@ -2366,7 +2373,7 @@ $ {prog} docs list –json  Structured JSON.</p>
 <div class="line-block">
 <div class="line">Example:</div>
 <div class="line-block">
-<div class="line">$ scitex-dataset general zenodo fetch</div>
+<div class="line">$ scitex-dataset general zenodo fetch -n 1</div>
 <div class="line">$ scitex-dataset general zenodo fetch -n 10 -o zenodo.json</div>
 </div>
 </div>
@@ -2378,13 +2385,13 @@ $ {prog} docs list –json  Structured JSON.</p>
 <dl class="std option">
 <dt class="sig sig-object std" id="cmdoption-scitex-dataset-general-zenodo-fetch-n">
 <span id="cmdoption-scitex-dataset-general-zenodo-fetch-max-datasets"></span><span class="sig-name descname"><span class="pre">-n</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--max-datasets</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;max_datasets&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-dataset-general-zenodo-fetch-n" title="Link to this definition"></a></dt>
-<dd><p>Max datasets (0=all).</p>
+<dd><p>Maximum records returned. Default 0 requests all.</p>
 </dd></dl>
 
 <dl class="std option">
 <dt class="sig sig-object std" id="cmdoption-scitex-dataset-general-zenodo-fetch-o">
 <span id="cmdoption-scitex-dataset-general-zenodo-fetch-output"></span><span class="sig-name descname"><span class="pre">-o</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--output</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;output&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-dataset-general-zenodo-fetch-o" title="Link to this definition"></a></dt>
-<dd><p>Output JSON file.</p>
+<dd><p>Save records as JSON. Replaces an existing file.</p>
 </dd></dl>
 
 <dl class="std option">
@@ -2410,7 +2417,7 @@ exists for audit compatibility and behaves identically.</p>
 <div class="line-block">
 <div class="line">Example:</div>
 <div class="line-block">
-<div class="line">scitex-dataset install-shell-completion –shell bash</div>
+<div class="line">scitex-dataset install-shell-completion --shell bash</div>
 </div>
 </div>
 <p class="rubric">Usage</p>
@@ -2455,7 +2462,7 @@ with signatures and optional docstrings.</p>
 <div class="line-block">
 <div class="line">scitex-dataset list-python-apis</div>
 <div class="line">scitex-dataset list-python-apis -v</div>
-<div class="line">scitex-dataset list-python-apis –json</div>
+<div class="line">scitex-dataset list-python-apis --json</div>
 </div>
 </div>
 <p class="rubric">Usage</p>
@@ -2523,7 +2530,7 @@ with signatures and optional docstrings.</p>
 <div class="line">Example:</div>
 <div class="line-block">
 <div class="line">$ scitex-dataset mcp install</div>
-<div class="line">$ scitex-dataset mcp install –claude-code</div>
+<div class="line">$ scitex-dataset mcp install --claude-code</div>
 </div>
 </div>
 <p class="rubric">Usage</p>
@@ -2554,13 +2561,13 @@ with signatures and optional docstrings.</p>
 <h5>list-tools<a class="headerlink" href="#scitex-dataset-mcp-list-tools" title="Link to this heading"></a></h5>
 <p>List available MCP tools.</p>
 <p>Verbosity: (none) names, -v signatures, -vv +description, -vvv full.
-Signatures are expanded by default; use -c/–compact for single line.</p>
+Signatures are expanded by default; use -c/--compact for single line.</p>
 <div class="line-block">
 <div class="line">Example:</div>
 <div class="line-block">
 <div class="line">$ scitex-dataset mcp list-tools</div>
 <div class="line">$ scitex-dataset mcp list-tools -vv</div>
-<div class="line">$ scitex-dataset mcp list-tools –json</div>
+<div class="line">$ scitex-dataset mcp list-tools --json</div>
 </div>
 </div>
 <p class="rubric">Usage</p>
@@ -2606,7 +2613,7 @@ Signatures are expanded by default; use -c/–compact for single line.</p>
 <div class="line">Example:</div>
 <div class="line-block">
 <div class="line">$ scitex-dataset mcp start</div>
-<div class="line">$ scitex-dataset mcp start –dry-run</div>
+<div class="line">$ scitex-dataset mcp start --dry-run</div>
 </div>
 </div>
 <p class="rubric">Usage</p>
@@ -2648,7 +2655,7 @@ Signatures are expanded by default; use -c/–compact for single line.</p>
 <div class="line-block">
 <div class="line">Example:</div>
 <div class="line-block">
-<div class="line">$ scitex-dataset medical clinicaltrials fetch</div>
+<div class="line">$ scitex-dataset medical clinicaltrials fetch -n 1</div>
 <div class="line">$ scitex-dataset medical clinicaltrials fetch -n 10 -o clinicaltrials.json</div>
 </div>
 </div>
@@ -2660,13 +2667,13 @@ Signatures are expanded by default; use -c/–compact for single line.</p>
 <dl class="std option">
 <dt class="sig sig-object std" id="cmdoption-scitex-dataset-medical-clinicaltrials-fetch-n">
 <span id="cmdoption-scitex-dataset-medical-clinicaltrials-fetch-max-datasets"></span><span class="sig-name descname"><span class="pre">-n</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--max-datasets</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;max_datasets&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-dataset-medical-clinicaltrials-fetch-n" title="Link to this definition"></a></dt>
-<dd><p>Max datasets (0=all).</p>
+<dd><p>Maximum records returned. Default 0 requests all.</p>
 </dd></dl>
 
 <dl class="std option">
 <dt class="sig sig-object std" id="cmdoption-scitex-dataset-medical-clinicaltrials-fetch-o">
 <span id="cmdoption-scitex-dataset-medical-clinicaltrials-fetch-output"></span><span class="sig-name descname"><span class="pre">-o</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--output</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;output&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-dataset-medical-clinicaltrials-fetch-o" title="Link to this definition"></a></dt>
-<dd><p>Output JSON file.</p>
+<dd><p>Save records as JSON. Replaces an existing file.</p>
 </dd></dl>
 
 <dl class="std option">
@@ -2698,7 +2705,7 @@ Signatures are expanded by default; use -c/–compact for single line.</p>
 <div class="line-block">
 <div class="line">Example:</div>
 <div class="line-block">
-<div class="line">$ scitex-dataset neuroscience dandi fetch</div>
+<div class="line">$ scitex-dataset neuroscience dandi fetch -n 1</div>
 <div class="line">$ scitex-dataset neuroscience dandi fetch -n 10 -o dandi.json</div>
 </div>
 </div>
@@ -2710,13 +2717,13 @@ Signatures are expanded by default; use -c/–compact for single line.</p>
 <dl class="std option">
 <dt class="sig sig-object std" id="cmdoption-scitex-dataset-neuroscience-dandi-fetch-n">
 <span id="cmdoption-scitex-dataset-neuroscience-dandi-fetch-max-datasets"></span><span class="sig-name descname"><span class="pre">-n</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--max-datasets</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;max_datasets&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-dataset-neuroscience-dandi-fetch-n" title="Link to this definition"></a></dt>
-<dd><p>Max datasets (0=all).</p>
+<dd><p>Maximum records returned. Default 0 requests all.</p>
 </dd></dl>
 
 <dl class="std option">
 <dt class="sig sig-object std" id="cmdoption-scitex-dataset-neuroscience-dandi-fetch-o">
 <span id="cmdoption-scitex-dataset-neuroscience-dandi-fetch-output"></span><span class="sig-name descname"><span class="pre">-o</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--output</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;output&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-dataset-neuroscience-dandi-fetch-o" title="Link to this definition"></a></dt>
-<dd><p>Output JSON file.</p>
+<dd><p>Save records as JSON. Replaces an existing file.</p>
 </dd></dl>
 
 <dl class="std option">
@@ -2740,7 +2747,7 @@ Signatures are expanded by default; use -c/–compact for single line.</p>
 <div class="line-block">
 <div class="line">Example:</div>
 <div class="line-block">
-<div class="line">$ scitex-dataset neuroscience gin fetch</div>
+<div class="line">$ scitex-dataset neuroscience gin fetch -n 1</div>
 <div class="line">$ scitex-dataset neuroscience gin fetch -n 10 -o gin.json</div>
 </div>
 </div>
@@ -2752,13 +2759,13 @@ Signatures are expanded by default; use -c/–compact for single line.</p>
 <dl class="std option">
 <dt class="sig sig-object std" id="cmdoption-scitex-dataset-neuroscience-gin-fetch-n">
 <span id="cmdoption-scitex-dataset-neuroscience-gin-fetch-max-datasets"></span><span class="sig-name descname"><span class="pre">-n</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--max-datasets</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;max_datasets&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-dataset-neuroscience-gin-fetch-n" title="Link to this definition"></a></dt>
-<dd><p>Max datasets (0=all).</p>
+<dd><p>Maximum records returned. Default 0 requests all.</p>
 </dd></dl>
 
 <dl class="std option">
 <dt class="sig sig-object std" id="cmdoption-scitex-dataset-neuroscience-gin-fetch-o">
 <span id="cmdoption-scitex-dataset-neuroscience-gin-fetch-output"></span><span class="sig-name descname"><span class="pre">-o</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--output</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;output&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-dataset-neuroscience-gin-fetch-o" title="Link to this definition"></a></dt>
-<dd><p>Output JSON file.</p>
+<dd><p>Save records as JSON. Replaces an existing file.</p>
 </dd></dl>
 
 <dl class="std option">
@@ -2782,7 +2789,7 @@ Signatures are expanded by default; use -c/–compact for single line.</p>
 <div class="line-block">
 <div class="line">Example:</div>
 <div class="line-block">
-<div class="line">$ scitex-dataset neuroscience openneuro fetch</div>
+<div class="line">$ scitex-dataset neuroscience openneuro fetch -n 1</div>
 <div class="line">$ scitex-dataset neuroscience openneuro fetch -n 10 -o openneuro.json</div>
 </div>
 </div>
@@ -2794,13 +2801,13 @@ Signatures are expanded by default; use -c/–compact for single line.</p>
 <dl class="std option">
 <dt class="sig sig-object std" id="cmdoption-scitex-dataset-neuroscience-openneuro-fetch-n">
 <span id="cmdoption-scitex-dataset-neuroscience-openneuro-fetch-max-datasets"></span><span class="sig-name descname"><span class="pre">-n</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--max-datasets</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;max_datasets&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-dataset-neuroscience-openneuro-fetch-n" title="Link to this definition"></a></dt>
-<dd><p>Max datasets (0=all).</p>
+<dd><p>Maximum records returned. Default 0 requests all.</p>
 </dd></dl>
 
 <dl class="std option">
 <dt class="sig sig-object std" id="cmdoption-scitex-dataset-neuroscience-openneuro-fetch-o">
 <span id="cmdoption-scitex-dataset-neuroscience-openneuro-fetch-output"></span><span class="sig-name descname"><span class="pre">-o</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--output</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;output&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-dataset-neuroscience-openneuro-fetch-o" title="Link to this definition"></a></dt>
-<dd><p>Output JSON file.</p>
+<dd><p>Save records as JSON. Replaces an existing file.</p>
 </dd></dl>
 
 <dl class="std option">
@@ -2830,7 +2837,7 @@ Signatures are expanded by default; use -c/–compact for single line.</p>
 <div class="line-block">
 <div class="line">Example:</div>
 <div class="line-block">
-<div class="line">$ scitex-dataset neuroscience physionet fetch</div>
+<div class="line">$ scitex-dataset neuroscience physionet fetch -n 1</div>
 <div class="line">$ scitex-dataset neuroscience physionet fetch -n 10 -o physionet.json</div>
 </div>
 </div>
@@ -2842,13 +2849,13 @@ Signatures are expanded by default; use -c/–compact for single line.</p>
 <dl class="std option">
 <dt class="sig sig-object std" id="cmdoption-scitex-dataset-neuroscience-physionet-fetch-n">
 <span id="cmdoption-scitex-dataset-neuroscience-physionet-fetch-max-datasets"></span><span class="sig-name descname"><span class="pre">-n</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--max-datasets</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;max_datasets&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-dataset-neuroscience-physionet-fetch-n" title="Link to this definition"></a></dt>
-<dd><p>Max datasets (0=all).</p>
+<dd><p>Maximum records returned. Default 0 requests all.</p>
 </dd></dl>
 
 <dl class="std option">
 <dt class="sig sig-object std" id="cmdoption-scitex-dataset-neuroscience-physionet-fetch-o">
 <span id="cmdoption-scitex-dataset-neuroscience-physionet-fetch-output"></span><span class="sig-name descname"><span class="pre">-o</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--output</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;output&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-dataset-neuroscience-physionet-fetch-o" title="Link to this definition"></a></dt>
-<dd><p>Output JSON file.</p>
+<dd><p>Save records as JSON. Replaces an existing file.</p>
 </dd></dl>
 
 <dl class="std option">
@@ -2880,7 +2887,7 @@ Signatures are expanded by default; use -c/–compact for single line.</p>
 <div class="line-block">
 <div class="line">Example:</div>
 <div class="line-block">
-<div class="line">$ scitex-dataset pharmacology chembl fetch</div>
+<div class="line">$ scitex-dataset pharmacology chembl fetch -n 1</div>
 <div class="line">$ scitex-dataset pharmacology chembl fetch -n 10 -o chembl.json</div>
 </div>
 </div>
@@ -2892,13 +2899,13 @@ Signatures are expanded by default; use -c/–compact for single line.</p>
 <dl class="std option">
 <dt class="sig sig-object std" id="cmdoption-scitex-dataset-pharmacology-chembl-fetch-n">
 <span id="cmdoption-scitex-dataset-pharmacology-chembl-fetch-max-datasets"></span><span class="sig-name descname"><span class="pre">-n</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--max-datasets</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;max_datasets&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-dataset-pharmacology-chembl-fetch-n" title="Link to this definition"></a></dt>
-<dd><p>Max datasets (0=all).</p>
+<dd><p>Maximum records returned. Default 0 requests all.</p>
 </dd></dl>
 
 <dl class="std option">
 <dt class="sig sig-object std" id="cmdoption-scitex-dataset-pharmacology-chembl-fetch-o">
 <span id="cmdoption-scitex-dataset-pharmacology-chembl-fetch-output"></span><span class="sig-name descname"><span class="pre">-o</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--output</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;output&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-dataset-pharmacology-chembl-fetch-o" title="Link to this definition"></a></dt>
-<dd><p>Output JSON file.</p>
+<dd><p>Save records as JSON. Replaces an existing file.</p>
 </dd></dl>
 
 <dl class="std option">
@@ -2922,7 +2929,7 @@ Signatures are expanded by default; use -c/–compact for single line.</p>
 <div class="line-block">
 <div class="line">Example:</div>
 <div class="line-block">
-<div class="line">$ scitex-dataset pharmacology moleculenet fetch</div>
+<div class="line">$ scitex-dataset pharmacology moleculenet fetch -n 1</div>
 <div class="line">$ scitex-dataset pharmacology moleculenet fetch -n 10 -o moleculenet.json</div>
 </div>
 </div>
@@ -2934,13 +2941,13 @@ Signatures are expanded by default; use -c/–compact for single line.</p>
 <dl class="std option">
 <dt class="sig sig-object std" id="cmdoption-scitex-dataset-pharmacology-moleculenet-fetch-n">
 <span id="cmdoption-scitex-dataset-pharmacology-moleculenet-fetch-max-datasets"></span><span class="sig-name descname"><span class="pre">-n</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--max-datasets</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;max_datasets&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-dataset-pharmacology-moleculenet-fetch-n" title="Link to this definition"></a></dt>
-<dd><p>Max datasets (0=all).</p>
+<dd><p>Maximum records returned. Default 0 requests all.</p>
 </dd></dl>
 
 <dl class="std option">
 <dt class="sig sig-object std" id="cmdoption-scitex-dataset-pharmacology-moleculenet-fetch-o">
 <span id="cmdoption-scitex-dataset-pharmacology-moleculenet-fetch-output"></span><span class="sig-name descname"><span class="pre">-o</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--output</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;output&gt;</span></span><a class="headerlink" href="#cmdoption-scitex-dataset-pharmacology-moleculenet-fetch-o" title="Link to this definition"></a></dt>
-<dd><p>Output JSON file.</p>
+<dd><p>Save records as JSON. Replaces an existing file.</p>
 </dd></dl>
 
 <dl class="std option">
@@ -2958,7 +2965,7 @@ Signatures are expanded by default; use -c/–compact for single line.</p>
 <div class="line-block">
 <div class="line">Example:</div>
 <div class="line-block">
-<div class="line">eval “$(scitex-dataset print-shell-completion –shell bash)”</div>
+<div class="line">eval &quot;$(scitex-dataset print-shell-completion --shell bash)&quot;</div>
 </div>
 </div>
 <p class="rubric">Usage</p>
@@ -2995,7 +3002,7 @@ Signatures are expanded by default; use -c/–compact for single line.</p>
 <div class="line">Example:</div>
 <div class="line-block">
 <div class="line">$ scitex-dataset skills get 02_quick-start</div>
-<div class="line">$ scitex-dataset skills get 04_cli-reference –json</div>
+<div class="line">$ scitex-dataset skills get 04_cli-reference --json</div>
 </div>
 </div>
 <p class="rubric">Usage</p>
@@ -3024,8 +3031,8 @@ Signatures are expanded by default; use -c/–compact for single line.</p>
 <div class="line">Example:</div>
 <div class="line-block">
 <div class="line">$ scitex-dataset skills install</div>
-<div class="line">$ scitex-dataset skills install -d ./my-skills/dataset –force</div>
-<div class="line">$ scitex-dataset skills install –dry-run</div>
+<div class="line">$ scitex-dataset skills install -d ./my-skills/dataset --force</div>
+<div class="line">$ scitex-dataset skills install --dry-run</div>
 </div>
 </div>
 <p class="rubric">Usage</p>
@@ -3070,7 +3077,7 @@ Signatures are expanded by default; use -c/–compact for single line.</p>
 <div class="line">Example:</div>
 <div class="line-block">
 <div class="line">$ scitex-dataset skills list</div>
-<div class="line">$ scitex-dataset skills list –json</div>
+<div class="line">$ scitex-dataset skills list --json</div>
 </div>
 </div>
 <p class="rubric">Usage</p>

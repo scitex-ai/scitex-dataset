@@ -24,7 +24,7 @@ from ._capsule_layout import (
     _OPERATOR_ROOT_FILES,
 )
 from ._identifiers import IDENTIFIER_POLICY, native_identifiers
-from ._leak_strip import InvalidReferenceSourceError, _answer_targets
+from ._leak_strip import _SCAN_EXTS, InvalidReferenceSourceError, _answer_targets
 from ._neutral_paths import PATH_POLICY
 from ._value_match import VALUE_MATCH_POLICY
 
@@ -228,6 +228,7 @@ def _qualify_materializations(
             "source_identity_sha256": _json_identity(source_identity),
             "masking_values_sha256": masking_identity,
             "value_policy": VALUE_MATCH_POLICY,
+            "value_scan_extensions": sorted(_SCAN_EXTS),
             "identifier_policy_sha256": _json_identity(
                 {
                     "policy": IDENTIFIER_POLICY,

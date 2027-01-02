@@ -52,6 +52,7 @@ from __future__ import annotations
 import json
 import os
 import stat
+import warnings
 from pathlib import Path
 
 from ._capsule_layout import (  # noqa: F401 - re-exported
@@ -95,6 +96,7 @@ from ._leak_strip import (  # noqa: F401 - re-exported
     _strip_leak_files,
     _strip_notebook_outputs,
 )
+from ._masked_places import find_masked_places, questions_to_check
 from ._materialization_identity import (  # noqa: F401 - re-exported
     _MATERIALIZATION_CONTRACT,
     StaleMaterializationError,
@@ -298,6 +300,13 @@ def write_for_solver_per_capsule(
     and actual cached files). Legacy or changed content refuses even with
     ``force=True``; use a fresh destination and preserve old outputs.
 
+    Every place where the mask replaces an answer is returned as
+    ``masked_places`` ({capsule: [{task_id, file, words, numbers, program,
+    breaks_python}]}, no answers) and kept in ``eval_dir/masked_places.json``.
+    ``questions_to_check`` names the questions whose answer was a word inside a
+    shipped program: masking may have made them unanswerable. They are named,
+    with a warning, not refused.
+
     ``only`` (friendly id ``capsule-NNN`` OR a native capsule id)
     restricts materialization to a single capsule's dir; the mapper is
     still written in full. Default materializes every capsule.
@@ -358,6 +367,7 @@ def write_for_solver_per_capsule(
     stripped_leaks: list[str] = []
     stripped_files: list[str] = []
     masked_values: list[str] = []
+    masked_places: dict[str, list[dict]] = {}
     cleared_notebooks: list[str] = []
     masked_identifiers: list[str] = []
     identifier_classes: dict[str, int] = {}
@@ -409,6 +419,15 @@ def write_for_solver_per_capsule(
         if answer_values or reference_values:
             cap_values = _capsule_reference_values(
                 rows, answer_values, reference_values
+            )
+            masked_places[row["dir"]] = find_masked_places(
+                input_dir,
+                {
+                    r["task_id"]: _capsule_reference_values(
+                        [r], answer_values, reference_values
+                    )
+                    for r in rows
+                },
             )
             masked_values.extend(_mask_value_leaks(input_dir, cap_values))
             _assert_no_value_leak(input_dir, cap_values, capsule=native)
@@ -463,9 +482,20 @@ def write_for_solver_per_capsule(
         assert_no_identifier_paths(capsule_dir, exact, patterns, capsule=native)
         materialized.append(str(capsule_dir))
 
-    renames_path = None
+    renames_path = places_path = None
     if eval_dir is not None:
         renames_path = _write_path_renames(Path(eval_dir), path_renames)
+        places_path = _write_operator_record(
+            Path(eval_dir), _MASKED_PLACES_FILENAME, masked_places
+        )
+    to_check = questions_to_check([p for found in masked_places.values() for p in found])
+    if to_check:
+        warnings.warn(
+            f"the answers of {len(to_check)} question(s) were words inside shipped "
+            "programs and are masked there now; such a question may have become "
+            f"unanswerable, please look at: {', '.join(to_check)}",
+            stacklevel=2,
+        )
 
     # Publish mapper only after preflight and successful selected writes.
     with index_path.open("w", encoding="utf-8", newline="\n") as fh:
@@ -502,6 +532,9 @@ def write_for_solver_per_capsule(
         "stripped_leaks": stripped_leaks,
         "stripped_files": stripped_files,
         "masked_values": masked_values,
+        "masked_places": masked_places,
+        "masked_places_file": places_path,
+        "questions_to_check": to_check,
         "cleared_notebooks": cleared_notebooks,
         "masked_identifiers": masked_identifiers,
         "identifier_classes": identifier_classes,
@@ -515,6 +548,7 @@ def write_for_solver_per_capsule(
 
 
 _PATH_RENAMES_FILENAME = "path_renames.json"
+_MASKED_PLACES_FILENAME = "masked_places.json"
 
 
 def _write_path_renames(eval_dir: Path, path_renames: dict[str, dict]) -> str:
@@ -525,14 +559,19 @@ def _write_path_renames(eval_dir: Path, path_renames: dict[str, dict]) -> str:
     ``for_solver/``. Entries of capsules not materialized in this run (cached
     or outside ``only``) are kept.
     """
+    return _write_operator_record(eval_dir, _PATH_RENAMES_FILENAME, path_renames)
+
+
+def _write_operator_record(eval_dir: Path, name: str, by_capsule: dict) -> str:
+    """Merge ``{capsule: record}`` into the operator-side JSON file ``name``."""
     eval_dir.mkdir(parents=True, exist_ok=True)
-    path = eval_dir / _PATH_RENAMES_FILENAME
+    path = eval_dir / name
     merged: dict = {}
     if path.is_file() and not path.is_symlink():
         loaded = json.loads(path.read_text(encoding="utf-8"))
         if isinstance(loaded, dict):
             merged = loaded
-    merged.update(path_renames)
+    merged.update(by_capsule)
     path.write_text(
         json.dumps(merged, indent=2, sort_keys=True, ensure_ascii=False) + "\n",
         encoding="utf-8",

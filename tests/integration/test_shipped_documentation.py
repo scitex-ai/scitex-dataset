@@ -2,6 +2,7 @@
 
 import ast
 import asyncio
+import html
 import json
 import os
 import re
@@ -132,6 +133,29 @@ def test_mcp_examples_use_registered_names(page, heading):
     names = set(re.findall(pattern, reference, re.MULTILINE))
     # Assert
     assert examples and examples <= names
+
+
+@pytest.mark.parametrize(
+    "page, pattern",
+    [
+        ("02_quick-start.md", r"^- `scitex_dataset\.(\w+)` — (.+)$"),
+        ("03_python-api.md", r"^\| `scitex_dataset\.(\w+)` \| (.+) \|$"),
+    ],
+)
+def test_guides_group_sources_by_python_module(page, pattern):
+    # Arrange
+    from scitex_dataset._sources import SOURCE_INFO
+
+    guide = (GUIDES / page).read_text(encoding="utf-8")
+    expected = {}
+    for source in SOURCE_INFO.values():
+        module = source["domain"].replace("-", "_")
+        expected.setdefault(module, set()).add(source["name"])
+    # Act
+    rows = re.findall(pattern, guide, re.MULTILINE)
+    actual = {module: set(names.split(", ")) for module, names in rows}
+    # Assert
+    assert actual == expected
 
 
 def test_catalog_guides_cover_registered_sources():
@@ -282,6 +306,37 @@ def test_shipped_cli_reference_contains_rendered_commands(command):
     anchors = set(re.findall(r'id="([^"]+)"', reference.read_text()))
     # Assert
     assert "scitex-dataset-" + command in anchors
+
+
+@pytest.fixture
+def cli_examples():
+    page = (MANUAL / "cli_reference.html").read_text(encoding="utf-8")
+    return [
+        html.unescape(line)
+        for line in re.findall(r'<div class="line">(.*?)</div>', page)
+        if "scitex-dataset" in line
+    ]
+
+
+@pytest.mark.parametrize(
+    "command",
+    ["$ scitex-dataset db build --dry-run", '$ scitex-dataset db search "EEG"'],
+)
+def test_cli_examples_include_copyable_commands(cli_examples, command):
+    # Arrange
+    # Act
+    found = command in cli_examples
+    # Assert
+    assert found
+
+
+def test_cli_examples_preserve_shell_punctuation(cli_examples):
+    # Arrange
+    typographic = re.compile(r"[–“”‘’]")
+    # Act
+    changed = [cmd for cmd in cli_examples if typographic.search(cmd)]
+    # Assert
+    assert not changed
 
 
 def test_cli_reference_omits_build_environment_version():
