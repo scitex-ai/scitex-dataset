@@ -1,7 +1,7 @@
 ---
 description: |
   [TOPIC] Installation
-  [DETAILS] pip install scitex-dataset. Pulls httpx + click + scitex-dev + scitex-config. Optional [mcp] adds MCP server.
+  [DETAILS] Install the base package, check it offline, and choose optional extras.
 tags: [scitex-dataset-installation]
 ---
 
@@ -10,10 +10,10 @@ tags: [scitex-dataset-installation]
 ## Standard
 
 ```bash
-pip install scitex-dataset
+python -m pip install scitex-dataset
 ```
 
-Pulls `httpx>=0.24`, `click>=8.0`, `scitex-dev`, and `scitex-config`.
+Run `python -m pip show scitex-dataset`. The `Requires` line lists the direct dependencies of the installed version.
 
 ## Optional extras
 
@@ -29,23 +29,27 @@ Pulls `httpx>=0.24`, `click>=8.0`, `scitex-dev`, and `scitex-config`.
 > Note: the umbrella ``scitex`` package is installed separately via ``pip install scitex`` — it is not a ``scitex-dataset`` extra.
 
 ```bash
-pip install 'scitex-dataset[mcp]'
+python -m pip install 'scitex-dataset[mcp]'
 ```
 
-## Verify
+## Verify offline
+
+Use the same Python interpreter as for installation.
 
 ```bash
-python -c "import scitex_dataset; print(scitex_dataset.__version__)"
-scitex-dataset --version
-scitex-dataset --help
+python -m scitex_dataset --version
+python -m scitex_dataset pharmacology moleculenet fetch -n 1 -v
 ```
+
+Look for `Delaney (ESOL)` and `Fetched 1 catalog record`. No file is saved.
+Use `python -m scitex_dataset --help` if your shell cannot find `scitex-dataset`.
 
 ## Editable install (development)
 
 ```bash
 git clone https://github.com/scitex-ai/scitex-dataset.git
 cd scitex-dataset
-pip install -e '.[dev]'
+python -m pip install -e '.[dev]'
 ```
 
 ## Umbrella alternative
