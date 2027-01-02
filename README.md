@@ -2,14 +2,14 @@
 
 <p align="center">
   <a href="https://scitex.ai">
-    <img src="https://raw.githubusercontent.com/scitex-ai/scitex-dataset/v0.18.1/docs/scitex-icon-navy-inverted.png" alt="SciTeX" width="80">
+    <img src="https://raw.githubusercontent.com/scitex-ai/scitex-dataset/v0.19.0/docs/scitex-icon-navy-inverted.png" alt="SciTeX" width="80">
   </a>
 </p>
 
 <p align="center"><b>Unified access to neuroscience and scientific datasets</b></p>
 
 <p align="center">
-  <a href="https://scitex-dataset.readthedocs.io/">Full Documentation</a> · <code>uv pip install scitex-dataset[all]</code>
+  Version 0.19.0 · <a href="https://scitex-dataset.readthedocs.io/">Full Documentation</a> · <code>uv pip install scitex-dataset[all]</code>
 </p>
 
 <!-- scitex-badges:start -->
@@ -364,7 +364,7 @@ The SciTeX ecosystem follows the Four Freedoms for Scientific Research, inspired
 ---
 
 <p align="center">
-  <a href="https://scitex.ai" target="_blank"><img src="https://raw.githubusercontent.com/scitex-ai/scitex-dataset/v0.18.1/docs/scitex-icon-navy-inverted.png" alt="SciTeX" width="40"/></a>
+  <a href="https://scitex.ai" target="_blank"><img src="https://raw.githubusercontent.com/scitex-ai/scitex-dataset/v0.19.0/docs/scitex-icon-navy-inverted.png" alt="SciTeX" width="40"/></a>
 </p>
 
 <!-- EOF -->
