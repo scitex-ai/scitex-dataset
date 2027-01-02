@@ -253,10 +253,18 @@ of the latest verification.
 scitex-dataset --help-recursive             # Show all commands
 
 # Grammar: scitex-dataset <domain> <dataset> <action>
-scitex-dataset neuroscience openneuro fetch -n 100 -o datasets.json -v
-scitex-dataset neuroscience dandi fetch -n 50 -o dandi.json -v
-scitex-dataset neuroscience physionet fetch -n 50 -v
-scitex-dataset general zenodo fetch -q "neuroscience" -n 20
+# Preview one catalog record offline. This does not download the study files.
+scitex-dataset pharmacology moleculenet fetch -n 1 -v
+
+# Online previews. A source may send more than one record over the network.
+scitex-dataset neuroscience openneuro fetch -n 1 -v
+scitex-dataset neuroscience dandi fetch -n 1 -v
+scitex-dataset general zenodo fetch -q "neuroscience" -n 1 -v
+scitex-dataset neuroscience physionet fetch --help  # A live request reads the full list.
+
+# To save JSON, choose a new filename. A successful fetch replaces an existing file.
+# If no records come back, the old file stays unchanged.
+# scitex-dataset neuroscience openneuro fetch -n 1 -o datasets.json
 
 # HuggingFace (general/huggingface noun-group has 4 verbs)
 # Check size and access before downloading a whole repository.
