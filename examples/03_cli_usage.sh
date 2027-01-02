@@ -13,7 +13,9 @@ OUTPUT_DIR="$SCRIPT_DIR/03_cli_usage_out"
 usage() {
     echo "Usage: $(basename "$0") [-h]"
     echo ""
-    echo "Demonstrate scitex-dataset CLI commands."
+    echo "Fetch OpenNeuro metadata and search the Hub."
+    echo "Requires internet access and scitex-dataset[huggingface]."
+    echo "Replaces 03_cli_usage_out/datasets.json beside this script."
     echo ""
     echo "Options:"
     echo "  -h, --help    Show this help message and exit"
@@ -36,7 +38,7 @@ echo "=== OpenNeuro Help ==="
 scitex-dataset neuroscience openneuro fetch --help
 
 echo
-echo "=== Fetching metadata for 10 datasets ==="
+echo "Saving up to 10 records to $OUTPUT_DIR/datasets.json (overwrites existing file)"
 scitex-dataset neuroscience openneuro fetch -n 10 -o "$OUTPUT_DIR/datasets.json" -v
 
 echo

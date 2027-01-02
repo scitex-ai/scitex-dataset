@@ -9,7 +9,8 @@ This file deliberately stays dependency-light so it can run in a fresh
 venv with only `pip install scitex-dataset`.
 
 Usage:
-    python quickstart.py
+    From the repository root, run python examples/quickstart.py.
+    The filtered sample contains only ds-001 (MRI).
 """
 
 from __future__ import annotations
