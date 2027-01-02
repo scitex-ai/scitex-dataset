@@ -15,14 +15,14 @@ Usage::
     scitex-dataset mcp start
 """
 
+from importlib.metadata import PackageNotFoundError, metadata
 from pathlib import Path
 
 try:
     from fastmcp import FastMCP
 except ImportError as exc:
     raise ImportError(
-        "fastmcp not installed. MCP support needs it: "
-        "pip install scitex-dataset[mcp]"
+        "fastmcp not installed. MCP support needs it: pip install scitex-dataset[mcp]"
     ) from exc
 
 from .._branding import get_mcp_instructions, get_mcp_server_name
@@ -36,13 +36,25 @@ mcp = FastMCP(
 register_all_tools(mcp)
 
 
+def _readme(package_dir: Path) -> str:
+    """Prefer current checkout edits, otherwise read the wheel description."""
+    if package_dir.parent.name == "src":
+        root = package_dir.parent.parent
+        if (root / "pyproject.toml").is_file() and (root / "README.md").is_file():
+            return (root / "README.md").read_text(encoding="utf-8")
+    try:
+        description = metadata("scitex-dataset").get("Description")
+    except PackageNotFoundError:
+        description = None
+    if description:
+        return description
+    return "scitex-dataset: Unified interface for scientific dataset discovery."
+
+
 @mcp.resource("scitex-dataset://readme")
 def get_readme() -> str:
     """Get package README."""
-    readme_path = Path(__file__).parent.parent.parent.parent / "README.md"
-    if readme_path.exists():
-        return readme_path.read_text()
-    return "scitex-dataset: Unified interface for scientific dataset discovery."
+    return _readme(Path(__file__).parent.parent)
 
 
 if __name__ == "__main__":

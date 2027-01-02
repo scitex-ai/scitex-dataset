@@ -74,6 +74,15 @@ def test_list_references_includes_mnist():
     assert expected in ids
 
 
+def test_list_references_isolates_file_lists_and_records():
+    # Arrange
+    original = _ref.REFERENCES["mnist-idx"]["files"]
+    # Act
+    files = next(row["files"] for row in list_references() if row["id"] == "mnist-idx")
+    # Assert
+    assert files == original and files is not original and files[0] is not original[0]
+
+
 def test_every_reference_pins_a_lowercase_sha256():
     # Arrange
     pattern = re.compile(r"^[0-9a-f]{64}$")

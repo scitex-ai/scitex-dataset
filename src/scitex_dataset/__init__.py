@@ -149,7 +149,7 @@ def list_sources() -> dict:
 
 
 def filter_results(datasets, **kwargs):
-    """Filter and rank dataset dicts — matches ``filter_results`` MCP tool."""
+    """Filter and rank dataset dicts. Omit limit for all matches or use 0 for none."""
     from .search import search_datasets as _search
     from .search import sort_datasets as _sort
 
@@ -157,7 +157,7 @@ def filter_results(datasets, **kwargs):
     limit = kwargs.pop("limit", None)
     out = _search(datasets, **kwargs)
     out = _sort(out, by=sort_by, descending=True)
-    return out[:limit] if limit else out
+    return out[:limit] if limit is not None else out
 
 
 # Public Python API surface — kept in lock-step with the MCP tool set

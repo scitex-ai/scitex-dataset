@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_dataset.general.huggingface &mdash; scitex-dataset v0.19.1</title>
+  <title>scitex_dataset.general.huggingface &mdash; scitex-dataset v0.19.2</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -14,7 +14,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6f83b549"></script>
+      <script src="../../../_static/documentation_options.js?v=587b3f23"></script>
       <script src="../../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -240,6 +240,7 @@
 <li class="toctree-l4"><a class="reference internal" href="../../../api/scitex_dataset.html#scitex_dataset.general.huggingface.format_dataset"><code class="docutils literal notranslate"><span class="pre">format_dataset()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api/scitex_dataset.html#scitex_dataset.general.huggingface.dataset_info"><code class="docutils literal notranslate"><span class="pre">dataset_info()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api/scitex_dataset.html#scitex_dataset.general.huggingface.download_file"><code class="docutils literal notranslate"><span class="pre">download_file()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../api/scitex_dataset.html#scitex_dataset.general.huggingface._repository_metadata"><code class="docutils literal notranslate"><span class="pre">_repository_metadata()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api/scitex_dataset.html#scitex_dataset.general.huggingface._resolve_local_dir"><code class="docutils literal notranslate"><span class="pre">_resolve_local_dir()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api/scitex_dataset.html#scitex_dataset.general.huggingface._resolve_token"><code class="docutils literal notranslate"><span class="pre">_resolve_token()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../api/scitex_dataset.html#scitex_dataset.general.huggingface._resume_options"><code class="docutils literal notranslate"><span class="pre">_resume_options()</span></code></a></li>
@@ -360,7 +361,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.._config</span><span class="w"> </span><span class="kn">import</span> <span class="n">runtime_dir</span> <span class="k">as</span> <span class="n">_runtime_dir</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.._config</span><span class="w"> </span><span class="kn">import</span> <span class="n">user_root</span> <span class="k">as</span> <span class="n">_user_root</span>
@@ -502,12 +503,16 @@
     <span class="c1"># Regenerable cache data belongs under &lt;scope-root&gt;/runtime/ per the</span>
     <span class="c1"># local-state-directories standard.</span>
     <span class="n">repo_name</span> <span class="o">=</span> <span class="n">repo_id</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"/"</span><span class="p">,</span> <span class="s2">"_"</span><span class="p">)</span>
-    <span class="n">new_path</span> <span class="o">=</span> <span class="n">_runtime_dir</span><span class="p">()</span> <span class="o">/</span> <span class="s2">"huggingface"</span> <span class="o">/</span> <span class="n">repo_name</span>
+    <span class="n">runtime</span> <span class="o">=</span> <span class="n">_runtime_dir</span><span class="p">()</span>
+    <span class="n">new_path</span> <span class="o">=</span> <span class="n">runtime</span> <span class="o">/</span> <span class="s2">"huggingface"</span> <span class="o">/</span> <span class="n">repo_name</span>
 
     <span class="c1"># Back-compat: migrate from legacy ~/.scitex/dataset/huggingface/&lt;repo_name&gt;/</span>
     <span class="c1"># to the canonical runtime location (rule §8 of the local-state-directories</span>
     <span class="c1"># skill). Only kicks in at user scope where legacy data could exist.</span>
-    <span class="n">old_path</span> <span class="o">=</span> <span class="n">_user_root</span><span class="p">()</span> <span class="o">/</span> <span class="s2">"huggingface"</span> <span class="o">/</span> <span class="n">repo_name</span>
+    <span class="n">user</span> <span class="o">=</span> <span class="n">_user_root</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">runtime</span> <span class="o">!=</span> <span class="n">user</span> <span class="o">/</span> <span class="s2">"runtime"</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">new_path</span>
+    <span class="n">old_path</span> <span class="o">=</span> <span class="n">user</span> <span class="o">/</span> <span class="s2">"huggingface"</span> <span class="o">/</span> <span class="n">repo_name</span>
     <span class="k">if</span> <span class="n">old_path</span><span class="o">.</span><span class="n">exists</span><span class="p">()</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">new_path</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
         <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
             <span class="sa">f</span><span class="s2">"Migrating HuggingFace cache from </span><span class="si">{</span><span class="n">old_path</span><span class="si">}</span><span class="s2"> to </span><span class="si">{</span><span class="n">new_path</span><span class="si">}</span><span class="s2"> "</span>
@@ -678,8 +683,8 @@
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    dict</span>
-<span class="sd">        Dataset metadata: id, name, description, downloads, likes, private,</span>
-<span class="sd">        gated, size_gb, created_at, last_modified, etc.</span>
+<span class="sd">        Repository metadata: id, name, description, downloads, likes, private,</span>
+<span class="sd">        gated, url, created_at and last_modified.</span>
 <span class="sd">    """</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">huggingface_hub</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataset_info</span> <span class="k">as</span> <span class="n">hf_dataset_info</span>
@@ -697,23 +702,31 @@
         <span class="k">else</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Unknown repo_type: </span><span class="si">{</span><span class="n">repo_type</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
-        <span class="c1"># Extract key fields</span>
-        <span class="k">return</span> <span class="p">{</span>
-            <span class="s2">"id"</span><span class="p">:</span> <span class="n">info</span><span class="o">.</span><span class="n">id</span><span class="p">,</span>
-            <span class="s2">"name"</span><span class="p">:</span> <span class="n">info</span><span class="o">.</span><span class="n">id</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span>
-            <span class="s2">"description"</span><span class="p">:</span> <span class="n">info</span><span class="o">.</span><span class="n">description</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">,</span>
-            <span class="s2">"downloads"</span><span class="p">:</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">info</span><span class="p">,</span> <span class="s2">"downloads"</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">,</span>
-            <span class="s2">"likes"</span><span class="p">:</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">info</span><span class="p">,</span> <span class="s2">"likes"</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">,</span>
-            <span class="s2">"private"</span><span class="p">:</span> <span class="n">info</span><span class="o">.</span><span class="n">private</span> <span class="ow">or</span> <span class="kc">False</span><span class="p">,</span>
-            <span class="s2">"gated"</span><span class="p">:</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">info</span><span class="p">,</span> <span class="s2">"gated"</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span> <span class="ow">or</span> <span class="kc">False</span><span class="p">,</span>
-            <span class="s2">"url"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"https://huggingface.co/</span><span class="si">{</span><span class="n">repo_type</span><span class="si">}</span><span class="s2">s/</span><span class="si">{</span><span class="n">repo_id</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
-            <span class="s2">"created_at"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">info</span><span class="o">.</span><span class="n">created_at</span><span class="p">)</span> <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">info</span><span class="p">,</span> <span class="s2">"created_at"</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
-            <span class="s2">"last_modified"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">info</span><span class="o">.</span><span class="n">last_modified</span><span class="p">)</span>
-            <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">info</span><span class="p">,</span> <span class="s2">"last_modified"</span><span class="p">)</span>
-            <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="p">}</span>
+        <span class="k">return</span> <span class="n">_repository_metadata</span><span class="p">(</span><span class="n">info</span><span class="p">,</span> <span class="n">repo_type</span><span class="p">)</span>
     <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Failed to fetch info for </span><span class="si">{</span><span class="n">repo_id</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span></div>
+
+
+
+<div class="viewcode-block" id="_repository_metadata">
+<a class="viewcode-back" href="../../../api/scitex_dataset.html#scitex_dataset.general.huggingface._repository_metadata">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">_repository_metadata</span><span class="p">(</span><span class="n">info</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">repo_type</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Map a Hub DatasetInfo or ModelInfo to the fields shared by callers."""</span>
+    <span class="n">prefix</span> <span class="o">=</span> <span class="s2">"datasets/"</span> <span class="k">if</span> <span class="n">repo_type</span> <span class="o">==</span> <span class="s2">"dataset"</span> <span class="k">else</span> <span class="s2">""</span>
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s2">"id"</span><span class="p">:</span> <span class="n">info</span><span class="o">.</span><span class="n">id</span><span class="p">,</span>
+        <span class="s2">"name"</span><span class="p">:</span> <span class="n">info</span><span class="o">.</span><span class="n">id</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span>
+        <span class="s2">"description"</span><span class="p">:</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">info</span><span class="p">,</span> <span class="s2">"description"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">,</span>
+        <span class="s2">"downloads"</span><span class="p">:</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">info</span><span class="p">,</span> <span class="s2">"downloads"</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="s2">"likes"</span><span class="p">:</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">info</span><span class="p">,</span> <span class="s2">"likes"</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="s2">"private"</span><span class="p">:</span> <span class="n">info</span><span class="o">.</span><span class="n">private</span> <span class="ow">or</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="s2">"gated"</span><span class="p">:</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">info</span><span class="p">,</span> <span class="s2">"gated"</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span> <span class="ow">or</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="s2">"url"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"https://huggingface.co/</span><span class="si">{</span><span class="n">prefix</span><span class="si">}{</span><span class="n">info</span><span class="o">.</span><span class="n">id</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+        <span class="s2">"created_at"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">info</span><span class="o">.</span><span class="n">created_at</span><span class="p">)</span> <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">info</span><span class="p">,</span> <span class="s2">"created_at"</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="s2">"last_modified"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">info</span><span class="o">.</span><span class="n">last_modified</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">info</span><span class="p">,</span> <span class="s2">"last_modified"</span><span class="p">)</span>
+        <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">}</span></div>
 
 
 

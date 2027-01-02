@@ -25,6 +25,7 @@ Example
 
 from __future__ import annotations
 
+from copy import deepcopy
 from pathlib import Path
 from typing import Any, Dict, List, Union
 
@@ -159,8 +160,8 @@ def match_reference(sha256s) -> List[str]:
 
 
 def list_references() -> List[Dict[str, Any]]:
-    """Return every registered reference file as ``{"id": ..., **entry}`` dicts."""
-    return [{"id": key, **entry} for key, entry in REFERENCES.items()]
+    """Return independent copies of the registered entries, including file lists."""
+    return [{"id": key, **deepcopy(entry)} for key, entry in REFERENCES.items()]
 
 
 def fetch_reference(

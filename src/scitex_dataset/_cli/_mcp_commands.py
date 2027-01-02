@@ -64,7 +64,8 @@ def mcp_start(dry_run: bool, yes: bool) -> None:
             f"fastmcp not installed. Install: pip install scitex-dataset[mcp]\n{e}"
         ) from e
 
-    click.echo("Starting scitex-dataset MCP server...")
+    # The client parses every stdout line as a JSON-RPC message.
+    click.echo("Starting scitex-dataset MCP server...", err=True)
     mcp_server.run()
 
 

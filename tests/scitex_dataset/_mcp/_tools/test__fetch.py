@@ -1,41 +1,49 @@
-"""Mirror test for ``src/scitex_dataset/_mcp/_tools/_fetch.py``."""
+"""Check the catalog tools as seen by an MCP client."""
 
-from __future__ import annotations
+import asyncio
 
+import pytest
+from fastmcp import Client, FastMCP
 
-class _MockMCP:
-    """Hand-rolled MCP server stub used for tool registration assertions."""
-
-    def __init__(self):
-        self.tools = {}
-
-    def tool(self, *a, **k):
-        del a, k
-
-        def deco(fn):
-            self.tools[fn.__name__] = fn
-            return fn
-
-        return deco
+from scitex_dataset._mcp._tools._fetch import register_fetch_tools
 
 
-def test_register_fetch_tools_attaches_ten_catalog_tools():
+@pytest.fixture(scope="module")
+def catalog_tools():
+    server = FastMCP("catalog")
+    register_fetch_tools(server)
+
+    async def discover():
+        async with Client(server) as client:
+            return await client.list_tools()
+
+    return asyncio.run(discover())
+
+
+def test_register_fetch_tools_attaches_ten_catalog_tools(catalog_tools):
     # Arrange
-    from scitex_dataset._mcp._tools._fetch import register_fetch_tools
-
-    m = _MockMCP()
+    expected = 10
     # Act
-    register_fetch_tools(m)
+    count = len(catalog_tools)
     # Assert
-    assert len(m.tools) == 10
+    assert count == expected
 
 
-def test_register_fetch_tools_attaches_only_fetch_suffixed_names():
+def test_register_fetch_tools_attaches_only_fetch_suffixed_names(catalog_tools):
     # Arrange
-    from scitex_dataset._mcp._tools._fetch import register_fetch_tools
-
-    m = _MockMCP()
+    suffix = "_fetch"
     # Act
-    register_fetch_tools(m)
+    names = [tool.name for tool in catalog_tools]
     # Assert
-    assert all(name.endswith("_fetch") for name in m.tools)
+    assert all(name.endswith(suffix) for name in names)
+
+
+def test_catalog_descriptions_distinguish_metadata_from_files(catalog_tools):
+    # Arrange
+    expected = "metadata only"
+    # Act
+    unclear = [
+        tool.name for tool in catalog_tools if expected not in tool.description.lower()
+    ]
+    # Assert
+    assert unclear == []

@@ -78,15 +78,13 @@ scientific repositories:
 - list_sources: List the supported sources
 - db_build / db_search / db_show_stats: Full-text dataset index in the shared store
 
-**Typical Workflow:**
-1. Fetch datasets: records = [format_dataset(r) for r in openneuro_fetch(max_datasets=100)]
-2. Filter results: filter_results(records, modality="mri", min_subjects=20)
-3. Or build the index: db_build() then db_search("alzheimer EEG")
+**Find MRI studies with at least 20 participants**
+1. Call openneuro_fetch(max_datasets=100) to retrieve up to 100 metadata records.
+2. Pass the returned list directly to filter_results as the datasets argument.
+   Set modality="mri" and min_subjects=20. This filters only the retrieved records.
 
-**Tips:**
-- Use max_datasets to limit API calls during exploration
-- Build the index once for faster repeated searches across every host
-- Combine modality and subject filters for targeted results
+For repeated searches, use db_search(query="motor imagery") on an existing index.
+Use db_build(sources=["openneuro"]) to refresh OpenNeuro in the shared index.
 """
 
 

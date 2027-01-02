@@ -19,7 +19,12 @@ def register_reference_tools(mcp) -> None:
         timeout: float = 60.0,
         replace: bool = False,
     ) -> Dict[str, Any]:
-        """Download one file by URL, verify its sha256, cache it and return a provenance record (url, sha256, size_bytes, path, retrieved_at, cached) - use whenever the user needs a specific data file fetched reproducibly with integrity checking. A verified existing copy is reused; a checksum mismatch raises and the partial file is removed. Drop-in replacement for wget/curl + manual sha256sum, pooch.retrieve, or keras.utils.get_file."""
+        """Fetch one file by URL and verify its SHA-256.
+
+        A matching file in dest_dir is reused. A different file is kept
+        unless replace=True and the new download passes verification.
+        The result includes path, size_bytes, sha256, url and cached.
+        """
         from ..._fetch_file import fetch_file as _fetch_file
 
         return _fetch_file(
@@ -38,7 +43,12 @@ def register_reference_tools(mcp) -> None:
         timeout: float = 60.0,
         replace: bool = False,
     ) -> Dict[str, Any]:
-        """Fetch a well-known reference dataset file (e.g. "mnist") pinned by sha256 and return its provenance record including license and citation - use whenever the user asks for MNIST or another registered reference dataset with provenance. Drop-in replacement for keras.datasets.mnist.load_data() / torchvision.datasets.MNIST downloads."""
+        """Fetch a registered dataset into dest_dir and verify each file.
+
+        Pass an id from list_references as name. For mnist, the result is
+        one record with path, license and citation. For mnist-idx, read
+        the four records in the files list. Load the saved files separately.
+        """
         from ...general.reference import fetch_reference as _fetch_reference
 
         fetched = _fetch_reference(name, dest_dir, timeout=timeout, replace=replace)
@@ -49,7 +59,11 @@ def register_reference_tools(mcp) -> None:
 
     @mcp.tool()
     def list_references() -> List[Dict[str, Any]]:
-        """List the registered reference files (id, url, sha256, size, license, citation) - use whenever the user asks which reference datasets (MNIST, ...) scitex-dataset can fetch with provenance."""
+        """List registered reference datasets with their ids, licenses and citations.
+
+        For a single file, read url, sha256 and size_bytes on the entry.
+        For multi-file datasets, read these fields on each item in files.
+        """
         from ...general.reference import list_references as _list_references
 
         return _list_references()

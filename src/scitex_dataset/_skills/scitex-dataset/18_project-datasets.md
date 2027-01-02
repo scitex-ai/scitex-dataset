@@ -4,29 +4,72 @@ tags: [scitex-dataset-project-datasets]
 ---
 # Open datasets in a project, the Dataset app and the dataset API
 
-One operation set, three surfaces — Python, REST (`/api/v1/dataset/`) and MCP
-(`dataset_<resource>_<verb>`):
+In Python, `project` is a local folder. For REST and MCP use `owner/slug`.
+REST paths start with `/api/v1/dataset/`. Each name in braces is also the
+MCP argument name. For example, to check the MNIST cache, call
+`dataset_cache_entries_get` with `{"cache_entry_id": "reference:mnist-idx"}`.
+A `not-cached` result means the cache has no copy. This check does not download MNIST.
 
 | Python (`sd.`) | REST | MCP tool |
 |---|---|---|
 | `datasets_list(q, repository=, domain=, modality=, license=, min_size_bytes=, max_size_bytes=)` | `GET datasets` | `dataset_datasets_list` |
 | `datasets_get(dataset)` | `GET datasets/{dataset_id}` | `dataset_datasets_get` |
-| `cache_entries_get(dataset)` | `GET cache-entries/{id}` | `dataset_cache_entries_get` |
+| `cache_entries_get(dataset)` | `GET cache-entries/{cache_entry_id}` | `dataset_cache_entries_get` |
 | `project_datasets_list(project)` | `GET project-datasets?project=owner/slug` | `dataset_project_datasets_list` |
 | `project_datasets_create(project, dataset, local_dir=)` | `POST project-datasets` | `dataset_project_datasets_create` |
-| `project_datasets_fetch(project, dataset, wait=)` | `POST project-datasets/{id}/fetch` (202 job) | `dataset_project_datasets_fetch` |
-| `jobs_get(project, job)` | `GET jobs/{job_id}?project=` | `dataset_jobs_get` |
-| `curated_datasets_list()` / `curated_datasets_get(benchmark)` | `GET curated-datasets[/{id}]` | `dataset_curated_datasets_*` |
+| `project_datasets_fetch(project, dataset, local_dir=, wait=)` | `POST project-datasets/{project_dataset_id}/fetch` (202 job) | `dataset_project_datasets_fetch` |
+| `jobs_get(project, job)` | `GET jobs/{job_id}?project=owner/slug` | `dataset_jobs_get` |
+| `curated_datasets_list()` | `GET curated-datasets` | `dataset_curated_datasets_list` |
+| `curated_datasets_get(benchmark)` | `GET curated-datasets/{curated_dataset_id}` | `dataset_curated_datasets_get` |
 
-Catalog search requires a configured PostgreSQL index.
+For a fetch, pass the dataset ID as `project_dataset_id` and specify
+`project`. Only Python accepts `wait=True`. With REST or MCP, use the
+returned job ID as `job_id` and supply the same `project` to check progress.
+
+## Find a dataset without connecting to the index
+
+Search the bundled references and print the matching dataset IDs.
 
 ```python
 import scitex_dataset as sd
 
-hits = sd.datasets_list("eeg motor imagery", limit=5)["results"]
-sd.project_datasets_create(".", "reference:mnist-idx")          # pins it
-sd.project_datasets_fetch(".", "reference:mnist-idx", wait=True)  # cache -> data/mnist-idx
+response = sd.datasets_list("mnist", repository="reference")
+print([hit["key"] for hit in response["results"]])
 ```
+
+For a wider search, omit `repository`. If `response["index"]["status"]`
+is `"unavailable"`, only matching references can appear in the results.
+
+## Register a dataset, then download it
+
+Run this in a new project directory. Registration writes the project
+manifest without downloading the files.
+
+```python
+import scitex_dataset as sd
+
+dataset = "reference:mnist-idx"
+folder = "data/digits"
+entry = sd.project_datasets_create(".", dataset, local_dir=folder)
+print(entry["local_dir"])
+```
+
+To download the files, continue in the same Python session. Pass the same
+`local_dir` under `data/` again. Omitting it on fetch selects the default
+folder (`data/mnist-idx`) even if you registered a different folder.
+
+```python
+job = sd.project_datasets_fetch(".", dataset, local_dir=folder, wait=True)
+if job["state"] != "done":
+    raise RuntimeError(job["message"])
+print(job["local_dir"])
+```
+
+Both calls print `data/digits`. You can also fetch directly, which registers
+the dataset for you. In Python, omit `wait=True` to run in the background
+and check progress with `sd.jobs_get(".", job["id"])`.
+
+## Project records and storage
 
 - A dataset id is `<repository>:<accession>` (`openneuro:ds004362`,
   `reference:mnist-idx`); `/` in an accession is written `~` in a URL.
